@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 6 : Avant la séance</h1>
-  <p class="subtitle">Ce que l’on voit est-il assez solide pour être affirmé ?</p>
+  <p class="subtitle">Peut-on confier la lecture à une machine ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1071,9 +1071,10 @@ Thierry Warin, PhD
 <h2>Plan · Avant le cours</h2>
 <ol type="1">
 <li>Ce qu’il faut faire, et combien de temps cela prend</li>
-<li>Lire : la déclaration de l’ASA sur les valeurs p</li>
-<li>Revoir cinq notions</li>
-<li>Préparer les données</li>
+<li>Lire : Stammbach et al. (2023), <em>Environmental Claims Detection</em></li>
+<li>Inspecter une page HTML</li>
+<li>Vérifier les outils</li>
+<li>Coder dix phrases à la main</li>
 <li>Autovérification</li>
 <li>L’IA générative pour préparer la séance</li>
 </ol>
@@ -1084,22 +1085,22 @@ Thierry Warin, PhD
 <div class="column" style="width:33%;">
 <h3 id="la-stratégie">La stratégie</h3>
 <ul>
-<li>Passer d’une différence <strong>observée</strong> à une différence que l’on peut <strong>affirmer</strong></li>
-<li>Dire ce qu’une corrélation entre R-D et rentabilité ne permet pas de recommander</li>
+<li>Traiter ce que les entreprises <strong>écrivent</strong> comme une donnée : rapports annuels, communiqués, sites web</li>
+<li>Distinguer une entreprise qui <strong>parle</strong> d’environnement d’une entreprise qui <strong>affirme</strong> quelque chose</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="le-python">Le Python</h3>
 <ul>
-<li><code>describe</code>, <code>quantile</code>, <code>skew</code></li>
-<li><code>scipy.stats</code> : intervalles de confiance, tests t, corrélations</li>
-<li><code>statsmodels</code> : une première régression</li>
+<li><code>requests</code> et <code>BeautifulSoup</code> : d’une page web à un DataFrame</li>
+<li>Une fonction <code>classer(texte) -&gt; dict</code>, qui interroge un modèle de langage</li>
+<li>Un cache : ne jamais demander deux fois la même chose</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="la-méthode">La méthode</h3>
 <ul>
-<li>Choisir moyenne ou médiane</li>
-<li>Lire une valeur p sans lui faire dire ce qu’elle ne dit pas</li>
-<li>Repérer la variable confondante et les observations non indépendantes</li>
+<li>API d’abord, scraping ensuite — et poliment</li>
+<li>Une mesure produite par un LLM se <strong>valide</strong> contre un codage humain</li>
+<li>Une variable mesurée avec erreur se lit avec prudence</li>
 </ul>
 </div></div>
 </section>
@@ -1108,37 +1109,32 @@ Thierry Warin, PhD
 <h1>Avant la séance</h1>
 
 </section>
-<section id="ce-que-lon-voit-est-il-assez-solide-pour-être-affirmé" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>Ce que l’on voit est-il assez solide pour être affirmé ?</h3>
+<section id="quand-une-entreprise-parle-denvironnement-affirme-t-elle-quelque-chose" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Quand une entreprise parle d’environnement, affirme-t-elle quelque chose ?</h3>
 </section>
 <section id="ce-quil-faut-faire-et-combien-de-temps-cela-prend" class="slide level2 scrollable">
 <h2>Ce qu’il faut faire, et combien de temps cela prend</h2>
 <table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <tbody>
 <tr class="odd">
 <td><strong>1</strong></td>
-<td>Lire la déclaration de l’ASA</td>
-<td>30 min</td>
+<td>Lire Stammbach et al. (2023)</td>
+<td>35 min</td>
 </tr>
 <tr class="even">
 <td><strong>2</strong></td>
-<td>Revoir cinq notions</td>
-<td>30 min</td>
+<td>Inspecter une page HTML dans votre navigateur</td>
+<td>15 min</td>
 </tr>
 <tr class="odd">
 <td><strong>3</strong></td>
-<td>Préparer les données et exécuter le script de vérification</td>
+<td>Vérifier les outils</td>
 <td>15 min</td>
 </tr>
 <tr class="even">
 <td><strong>4</strong></td>
-<td>Lire trois graphiques de la galerie PyStatlas</td>
-<td>15 min</td>
+<td>Coder dix phrases à la main</td>
+<td>20 min</td>
 </tr>
 <tr class="odd">
 <td><strong>5</strong></td>
@@ -1148,13 +1144,13 @@ Thierry Warin, PhD
 </tbody>
 </table>
 <div class="warn">
-<p>Le cours suppose les cinq étapes faites. La pratique suppose que votre <code>.venv</code> contient <code>scipy</code> et <code>statsmodels</code> — c’est le cas si vous avez installé <code>requirements.txt</code> à la séance 1.</p>
+<p>La séance ne demande <strong>ni clé d’API, ni abonnement, ni installation lourde</strong> : les réponses des modèles de langage sont déjà enregistrées dans le dépôt. Un modèle à vous est un plus, pas une condition.</p>
 </div>
 </section>
 <section id="lire" class="slide level2 scrollable">
 <h2>1 · Lire</h2>
-<p><strong>Wasserstein, R. L. et Lazar, N. A. (2016), <em>The ASA Statement on p-Values: Context, Process, and Purpose</em>, The American Statistician, 70(2), 129-133.</strong> <a href="https://doi.org/10.1080/00031305.2016.1154108">doi.org/10.1080/00031305.2016.1154108</a> — en libre accès.</p>
-<p>Annotez quatre choses :</p>
+<p><strong>Stammbach, D., Webersinke, N., Bingler, J. A., Kraus, M. et Leippold, M. (2023), <em>Environmental Claims Detection</em>.</strong> <a href="https://doi.org/10.48550/arXiv.2209.00507">doi.org/10.48550/arXiv.2209.00507</a> — en libre accès.</p>
+<p>Lisez l’introduction, la construction du jeu de données et l’annexe sur les consignes d’annotation. Annotez quatre choses :</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -1163,111 +1159,143 @@ Thierry Warin, PhD
 <tbody>
 <tr class="odd">
 <td><strong>1</strong></td>
-<td>Les six principes, chacun en une phrase <strong>à vous</strong></td>
+<td>La <strong>définition</strong> d’une allégation environnementale, et d’où elle vient</td>
 </tr>
 <tr class="even">
 <td><strong>2</strong></td>
-<td>Le principe le plus souvent violé dans la presse d’affaires, selon vous</td>
+<td><strong>Qui</strong> a codé les phrases, et combien de personnes par phrase</td>
 </tr>
 <tr class="odd">
 <td><strong>3</strong></td>
-<td>Ce que les auteurs recommandent de rapporter <strong>à la place</strong>, ou <strong>en plus</strong>, d’une valeur p</td>
+<td>Comment l’<strong>accord</strong> entre codeurs est mesuré, et ce qu’il vaut</td>
 </tr>
 <tr class="even">
 <td><strong>4</strong></td>
-<td>Un exemple de manchette qui viole l’un des principes</td>
+<td>Une phrase que vous auriez codée autrement</td>
 </tr>
 </tbody>
 </table>
 <div class="muted">
-<p>Lecture complémentaire, facultative : Miller et Bamberger (2016), sur la valeur des résultats nuls et des réplications, <em>Academy of Management Discoveries</em>, <a href="https://doi.org/10.5465/amd.2016.0115">10.5465/amd.2016.0115</a>.</p>
+<p>Lecture complémentaire, facultative : Gentzkow, Kelly et Taddy (2019), <em>Text as Data</em>, Journal of Economic Literature, <a href="https://doi.org/10.1257/jel.20181020">10.1257/jel.20181020</a>, sections 1 et 2.</p>
 </div>
 </section>
-<section id="revoir-cinq-notions" class="slide level2 scrollable">
-<h2>2 · Revoir cinq notions</h2>
-<p>On s’en servira sans les redémontrer.</p>
-<ul>
-<li><strong>Moyenne et médiane.</strong> La moyenne est le point d’équilibre ; la médiane, le milieu du classement.</li>
-<li><strong>Écart type.</strong> <span class="math inline">\(s = \sqrt{\frac{1}{n-1}\sum_i (x_i - \bar x)^2}\)</span> — notez le <span class="math inline">\(n-1\)</span>.</li>
-<li><strong>Quantiles.</strong> Le quartile Q1 laisse 25 % des observations en dessous.</li>
-<li><strong>Corrélation.</strong> Un nombre entre −1 et +1 qui mesure une relation linéaire.</li>
-<li><strong>Une droite.</strong> <span class="math inline">\(y = \beta_0 + \beta_1 x\)</span> : ce que veulent dire l’ordonnée à l’origine et la pente.</li>
-</ul>
-<div class="step">
-<p>Si l’une de ces notions vous échappe, travaillez-la <strong>avant</strong> le cours avec votre IA, en lui demandant de vous interroger plutôt que de vous expliquer.</p>
-</div>
-</section>
-<section id="préparer-les-données" class="slide level2 scrollable">
-<h2>3 · Préparer les données</h2>
-<p>Depuis la racine du dépôt, <code>.venv</code> activé :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href></a></span>
-<span id="cb1-3"><a href></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises.csv&quot;</span>)</span>
-<span id="cb1-4"><a href></a>entreprises[<span class="st">&quot;roa&quot;</span>] <span class="op">=</span> entreprises[<span class="st">&quot;resultat_net&quot;</span>] <span class="op">/</span> entreprises[<span class="st">&quot;actifs_totaux&quot;</span>]</span>
-<span id="cb1-5"><a href></a>entreprises[<span class="st">&quot;marge&quot;</span>] <span class="op">=</span> entreprises[<span class="st">&quot;resultat_net&quot;</span>] <span class="op">/</span> entreprises[<span class="st">&quot;chiffre_affaires&quot;</span>]</span>
-<span id="cb1-6"><a href></a>entreprises[<span class="st">&quot;intensite_rd&quot;</span>] <span class="op">=</span> entreprises[<span class="st">&quot;rd&quot;</span>] <span class="op">/</span> entreprises[<span class="st">&quot;chiffre_affaires&quot;</span>]</span>
-<span id="cb1-7"><a href></a></span>
-<span id="cb1-8"><a href></a>e23 <span class="op">=</span> entreprises[entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>]</span>
-<span id="cb1-9"><a href></a><span class="bu">print</span>(e23[[<span class="st">&quot;roa&quot;</span>, <span class="st">&quot;marge&quot;</span>, <span class="st">&quot;intensite_rd&quot;</span>]].describe().<span class="bu">round</span>(<span class="dv">3</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="muted">
-<p>Combien d’entreprises ont une <code>intensite_rd</code> manquante en 2023 ? Lesquelles ? Notez-le : c’est la première limite de toute analyse de la R-D sur ces données.</p>
-</div>
-</section>
-<section id="lire-trois-graphiques-de-la-galerie" class="slide level2 scrollable">
-<h2>4 · Lire trois graphiques de la galerie</h2>
-<p>La galerie PyStatlas, vue à la séance 5, montre chaque notion de la séance 6 sur de vraies données de sciences sociales. Ouvrez ces trois pages :</p>
+<section id="inspecter-une-page-html" class="slide level2 scrollable">
+<h2>2 · Inspecter une page HTML</h2>
+<p>Ouvrez <a href="https://warint.github.io/pystatlas/fr/distributions/index.html">warint.github.io/pystatlas/fr/distributions/index.html</a>. Clic droit sur le titre d’un graphique → <strong>Inspecter</strong>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb1-1"><a href></a><span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;card&quot;</span><span class="ot"> href</span><span class="op">=</span><span class="st">&quot;../distributions/histogram-density/&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb1-2"><a href></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;card-body&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb1-3"><a href></a>    <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;kicker&quot;</span><span class="dt">&gt;</span>Distributions<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="cb1-4"><a href></a>    <span class="dt">&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Histogramme avec densité<span class="dt">&lt;/</span><span class="kw">h3</span><span class="dt">&gt;</span></span>
+<span id="cb1-5"><a href></a>    <span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Histogramme, densité par noyau et courbe normale ajustée…<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb1-6"><a href></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-7"><a href></a><span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th></th>
-<th>Page</th>
-<th>L’exemple</th>
+<th>À repérer</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>1</strong></td>
-<td><a href="https://warint.github.io/pystatlas/fr/inference-uncertainty/confidence-intervals/">Ce que veut dire un IC à 95 %</a></td>
-<td>cent sondages tirés des 944 répondants de l’enquête électorale américaine de 1996</td>
+<td><strong>Balise</strong></td>
+<td><code>&lt;a&gt;</code>, <code>&lt;h3&gt;</code>, <code>&lt;p&gt;</code> : le type d’élément</td>
 </tr>
 <tr class="even">
-<td><strong>2</strong></td>
-<td><a href="https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/">Graphique d’estimation</a></td>
-<td>criminalité violente des États pauvres et moins pauvres</td>
+<td><strong>Attribut</strong></td>
+<td><code>href=&quot;…&quot;</code>, <code>class=&quot;…&quot;</code> : ce que la balise porte</td>
 </tr>
 <tr class="odd">
-<td><strong>3</strong></td>
-<td><a href="https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/">Graphique de coefficients</a></td>
-<td>ce qui prédit la criminalité violente des États</td>
+<td><strong>Classe</strong></td>
+<td><code>card</code>, <code>kicker</code> : le nom que l’auteur du site a donné à un type d’élément</td>
 </tr>
 </tbody>
 </table>
-<p>Pour chacune, notez : la <strong>question</strong> posée ; ce que dit le <strong>sous-titre</strong> (n, statistique, intervalle, p) ; une phrase que le graphique <strong>autorise</strong> et une qu’il <strong>n’autorise pas</strong>.</p>
+<div class="step">
+<p>Combien de vignettes la page contient-elle ? Notez le nombre : on le retrouvera en classe, en une ligne de Python.</p>
+</div>
+</section>
+<section id="vérifier-les-outils" class="slide level2 scrollable">
+<h2>3 · Vérifier les outils</h2>
+<p>Depuis la racine du dépôt, <code>.venv</code> activé :</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb2-2"><a href></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import bs4, requests; print(&#39;bs4&#39;, bs4.__version__)&quot;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Facultatif : un modèle de langage à vous.</strong> Une seule des deux voies suffit.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Voie</th>
+<th>Ce qu’il faut</th>
+<th>Coût</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Modèle local</strong></td>
+<td><a href="https://ollama.com">Ollama</a>, puis <code>ollama pull qwen3:4b</code> (2,5 Go)</td>
+<td>gratuit ; 8 Go de mémoire vive recommandés</td>
+</tr>
+<tr class="even">
+<td><strong>API</strong></td>
+<td>une clé d’un fournisseur de votre choix, dans une <strong>variable d’environnement</strong></td>
+<td>quelques cents pour la séance</td>
+</tr>
+</tbody>
+</table>
+<div class="warn">
+<p>Une clé d’API est un mot de passe relié à une carte de crédit. Elle ne s’écrit <strong>jamais</strong> dans un script, un carnet ou un dépôt Git.</p>
+</div>
+</section>
+<section id="coder-dix-phrases-à-la-main" class="slide level2 scrollable">
+<h2>4 · Coder dix phrases à la main</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-2"><a href></a></span>
+<span id="cb3-3"><a href></a>phrases <span class="op">=</span> pd.read_csv(<span class="st">&quot;06-scraping-et-textes/02-pratique/donnees/allegations_env.csv&quot;</span>)</span>
+<span id="cb3-4"><a href></a>pd.set_option(<span class="st">&quot;display.max_colwidth&quot;</span>, <span class="va">None</span>)</span>
+<span id="cb3-5"><a href></a><span class="bu">print</span>(phrases.loc[:<span class="dv">9</span>, [<span class="st">&quot;id&quot;</span>, <span class="st">&quot;texte&quot;</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))    <span class="co"># sans la colonne des experts</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Pour chaque phrase, <strong>oui</strong> ou <strong>non</strong> : <em>contient-elle une allégation environnementale ?</em></p>
+<div class="step">
+<p>Notez les deux phrases sur lesquelles vous avez hésité, et <strong>pourquoi</strong>. Ne regardez la colonne <code>expert</code> qu’ensuite. Vos hésitations sont la matière première du cours.</p>
+</div>
 <div class="muted">
-<p>Inutile d’exécuter ces scripts : on les adaptera en classe à nos entreprises.</p>
+<p>Les phrases sont en anglais : ce sont de vrais extraits de rapports d’entreprises cotées.</p>
 </div>
 </section>
 <section id="autovérification" class="slide level2 scrollable">
 <h2>5 · Autovérification</h2>
 <p>Répondez <strong>par écrit</strong>. Rien n’est remis, mais le cours suppose que vous avez essayé.</p>
 <ol type="1">
-<li>Pourquoi la moyenne des chiffres d’affaires est-elle bien plus grande que leur médiane ?</li>
-<li>Une valeur p de 0,11 : que <strong>pouvez</strong>-vous en conclure, et que <strong>ne pouvez</strong>-vous pas en conclure ?</li>
-<li>Si l’on quadruple la taille d’un échantillon, que devient l’erreur type de la moyenne ?</li>
-<li>Les entreprises qui font beaucoup de R-D sont plus rentables. Proposez <strong>deux</strong> explications qui ne passent pas par « la R-D cause la rentabilité ».</li>
+<li>Une API et une page web donnent la même information. Laquelle utilisez-vous, et pourquoi ?</li>
+<li>À quoi sert le fichier <code>robots.txt</code> d’un site ? Est-il une loi ?</li>
+<li>Vous et un·e collègue codez 100 phrases ; vous êtes d’accord sur 90. Est-ce un bon accord si 95 phrases sur 100 sont des « non » évidents ?</li>
+<li>Un modèle de langage vous rend une citation « tirée du texte ». Comment vérifiez-vous, en une ligne de Python, qu’elle s’y trouve vraiment ?</li>
 </ol>
 </section>
 <section id="lia-générative-pour-préparer-la-séance" class="slide level2 scrollable">
 <h2>L’IA générative pour préparer la séance</h2>
 <p>Un partenaire d’étude, pas un corrigé. Requêtes qui fonctionnent :</p>
 <ul>
-<li>« Pose-moi cinq questions pour vérifier que je sais ce qu’est un intervalle de confiance. Ne me donne pas les réponses avant que j’aie répondu. »</li>
-<li>« Explique la différence entre le test t de Student et celui de Welch, avec un exemple chiffré. »</li>
-<li>« Donne-moi une phrase fausse, mais plausible, sur une valeur p, et laisse-moi trouver l’erreur. »</li>
+<li>« Explique-moi la différence entre une balise, un attribut et une classe en HTML, avec un exemple de six lignes. Puis pose-moi trois questions. »</li>
+<li>« Voici dix phrases et mon codage. Ne me donne pas le tien : demande-moi de justifier les trois qui te semblent les plus discutables. »</li>
+<li>« Donne-moi un exemple où deux codeurs sont d’accord 90 fois sur 100 et où leur kappa de Cohen est pourtant proche de zéro. »</li>
 </ul>
 <blockquote>
-<p><strong>Règle permanente du cours.</strong> Chaque fois que l’IA intervient dans un travail remis, vous indiquez ce que vous lui avez demandé et ce que vous avez vérifié, et comment.</p>
+<p><strong>Règle permanente du cours.</strong> Chaque fois que l’IA intervient dans un travail remis, vous indiquez ce que vous lui avez demandé et ce que vous avez vérifié, et comment. À partir de cette séance, la règle vaut aussi quand l’IA est <strong>votre instrument de mesure</strong>.</p>
 </blockquote>
+</section>
+<section id="et-la-proposition" class="slide level2 scrollable">
+<h2>Et la proposition</h2>
+<p>La <strong>proposition</strong> de votre travail individuel (plan d’action, implémentation technique, analyse de faisabilité — 20 %) est à remettre <strong>avant la séance 7</strong>.</p>
+<div class="get">
+<p>Si votre question passe par des textes — rapports annuels, communiqués, avis de clients, offres d’emploi —, la séance 6 vous donne les deux paragraphes qui manquent souvent : <strong>comment vous collecterez</strong> les textes, et <strong>comment vous validerez</strong> la mesure qu’un modèle en tirera.</p>
+</div>
+<div class="muted">
+<p>Consigne : <code>EVALUATION.md</code>, à la racine du dépôt.</p>
+</div>
 
 </section></section>
     </div>

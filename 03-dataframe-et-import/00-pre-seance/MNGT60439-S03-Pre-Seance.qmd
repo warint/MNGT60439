@@ -1,0 +1,295 @@
+---
+title: "Séance 3 : Avant la séance"
+subtitle: "Le DataFrame et l'importation des données"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 03 pré-séance · Thierry Warin, PhD · HEC Montréal"
+---
+
+## Plan · Avant le cours {.center .scrollable}
+
+1. Ce qu'il faut faire, et combien de temps cela prend
+2. Lire : McKinney, sur le DataFrame et sur le chargement des données
+3. Revoir quatre notions de gestion, ouvrir les données
+4. Votre identité pour la SEC ; les certificats (macOS)
+5. **Demander votre compte WRDS** — à faire dès aujourd'hui
+6. Tester l'accès aux sources
+7. Autovérification, et l'IA pour se préparer
+
+## À quoi sert la séance 3 {.scrollable}
+::::: columns
+
+:::: {.column width="33%"}
+
+### La stratégie
+
+- Distinguer **taille** (résultat net) et **performance** (marge, ROA, ROE)
+- Dire pourquoi un classement change quand on change de mesure
+- Savoir d'où vient chaque chiffre : producteur, unité, date, licence
+
+::::
+
+:::: {.column width="33%"}
+
+### Le Python
+
+- Sélectionner, filtrer, créer des colonnes, `groupby().agg()`
+- `pd.read_csv` et ses options ; `requests.get` et le JSON
+- `pd.read_sql`, DuckDB, et le paquet `wrds`
+
+::::
+
+:::: {.column width="33%"}
+
+### La méthode
+
+- Vérifier la **forme** d'un résultat après chaque opération
+- Télécharger **une fois**, relire en local (le cache)
+- Ne jamais écrire une clé, un mot de passe ou un courriel dans le code
+
+::::
+
+:::::
+
+# Avant la séance {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Quelles entreprises créent le plus de valeur — et d'où viennent les chiffres ?
+:::
+
+## Ce qu'il faut faire, et combien de temps cela prend {.scrollable}
+
+| | | |
+|---|---|---|
+| **1** | **Demander votre compte WRDS** (l'approbation prend quelques jours) | 10 min |
+| **2** | Lire McKinney (2022), chapitres 5 et 6 | 60 min |
+| **3** | Revoir quatre ratios ; ouvrir `data/entreprises.csv` | 20 min |
+| **4** | Définir votre `SEC_USER_AGENT` ; régler les certificats (macOS) | 10 min |
+| **5** | Installer le paquet `wrds` ; tester l'accès aux sources | 15 min |
+| **6** | Autovérification, par écrit | 15 min |
+
+::: {.warn}
+Le cours suppose que votre environnement de la séance 2 fonctionne. Si
+`verifier_environnement.py` affichait encore un **ÉCHEC**, réglez-le d'abord. Un certificat
+manquant ou une SEC qui refuse votre requête, cela se règle à la maison, pas pendant l'atelier.
+:::
+
+## 1 · Demander votre compte WRDS {.scrollable}
+
+*Wharton Research Data Services* donne accès à **Compustat** (états financiers) et à **CRSP**
+(cours et rendements), les bases de référence de la recherche en stratégie et en finance. HEC
+Montréal y est abonnée.
+
+1. Ouvrez <https://wrds-www.wharton.upenn.edu/register/>
+2. Choisissez **HEC Montréal** comme établissement, et inscrivez-vous avec votre courriel
+   **@hec.ca**
+3. La demande est approuvée par le représentant WRDS de l'École : comptez **quelques jours**
+4. À la première connexion, activez l'authentification à deux facteurs que WRDS demande
+
+::: {.warn}
+Faites-le **aujourd'hui**. Sans compte approuvé, vous suivrez la démonstration WRDS sans pouvoir
+la refaire — et votre projet en aura probablement besoin.
+:::
+
+::: {.muted}
+En cas de difficulté : le service de la bibliothèque de HEC Montréal gère les accès aux bases de
+données.
+:::
+
+## 2 · Lire {.scrollable}
+
+**McKinney, W. (2022).** *Python for Data Analysis*, 3ᵉ éd., O'Reilly — en accès libre :
+
+- chapitre 5, « Getting Started with pandas » : <https://wesmckinney.com/book/pandas-basics>
+- chapitre 6, « Data Loading, Storage, and File Formats » : <https://wesmckinney.com/book/accessing-data>
+
+| | Annotez |
+|---|---|
+| **1** | La différence entre une Series et un DataFrame, en une phrase |
+| **2** | À quoi sert l'index |
+| **3** | Trois options de `read_csv` que vous ne connaissiez pas |
+| **4** | Ce que renvoie une API web, et dans quel format |
+
+::: {.muted}
+Pour aller plus loin : McKinney (2010), l'article qui a présenté pandas
+([doi:10.25080/Majora-92bf1922-00a](https://doi.org/10.25080/Majora-92bf1922-00a)) ; Bosma et van
+Witteloostuijn (2024), sur les nouvelles sources de données en affaires internationales
+([doi:10.1057/s41267-024-00687-6](https://doi.org/10.1057/s41267-024-00687-6)).
+:::
+
+## 3 · Quatre notions de gestion {.scrollable}
+
+| Ratio | Formule | Question |
+|---|---|---|
+| **Marge nette** | résultat net / chiffre d'affaires | Que reste-t-il de chaque dollar vendu ? |
+| **ROA** | résultat net / actifs totaux | Que rapporte chaque dollar d'actifs ? |
+| **ROE** | résultat net / capitaux propres | Que rapporte chaque dollar des actionnaires ? |
+| **Intensité R-D** | dépenses de R-D / chiffre d'affaires | Quelle part des ventes va à l'innovation ? |
+
+::: {.muted}
+Si l'une vous est peu familière, demandez à votre assistant IA un exemple chiffré — puis refaites
+le calcul vous-même.
+:::
+
+## 3 · Ouvrir les données {.scrollable}
+
+Dans VS Code, à la racine du dépôt, `.venv` activé :
+
+```python
+import pandas as pd
+
+entreprises = pd.read_csv("data/entreprises.csv")
+print(entreprises.shape)
+print(entreprises.head())
+print(entreprises["secteur"].value_counts())
+```
+
+Notez **trois observations** : quelles colonnes ont des valeurs manquantes ? dans quelle unité
+sont les montants ? une ligne représente-t-elle une entreprise, ou autre chose ?
+
+Puis ouvrez `data/entreprises_fr.csv` dans un **éditeur de texte** (pas Excel) et regardez la
+première ligne.
+
+## 4 · Votre identité pour la SEC {.scrollable}
+
+La SEC (le régulateur boursier américain) sert gratuitement tous les états financiers déposés.
+Elle exige que chaque programme qui l'interroge **s'identifie** : votre nom et **votre** courriel.
+
+```bash
+# macOS / Linux : ajoutez cette ligne à ~/.zshrc, puis rouvrez le terminal
+export SEC_USER_AGENT="Prénom Nom prenom.nom@hec.ca"
+
+# Windows (PowerShell), puis rouvrez le terminal
+setx SEC_USER_AGENT "Prénom Nom prenom.nom@hec.ca"
+```
+
+Vérifiez : `echo $SEC_USER_AGENT` (macOS) ou `echo $env:SEC_USER_AGENT` (Windows). Relancez VS
+Code : il lit les variables d'environnement à son démarrage.
+
+::: {.warn}
+Votre courriel va dans une **variable d'environnement**, jamais dans un script que vous
+partagez ou que vous remettez. Le code le lira avec `os.environ["SEC_USER_AGENT"]`.
+:::
+
+## 4 · Les certificats (macOS seulement) {.scrollable}
+
+Avec le Python de python.org, `pd.read_csv("https://…")` peut échouer avec :
+
+```text
+[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate
+```
+
+**Correctif durable**, une fois pour toutes :
+
+Finder → **Applications** → **Python 3.x** → double-cliquez **`Install Certificates.command`**
+
+**Correctif d'un soir**, dans le terminal où vous lancez Python :
+
+```bash
+export SSL_CERT_FILE=$(python -c "import certifi; print(certifi.where())")
+```
+
+Si `verifier_environnement.py` (séance 2) affichait **ÉCHEC** sur la ligne « CSV en ligne »,
+c'est ce problème.
+
+## 5 · Installer le paquet `wrds` {.scrollable}
+
+Dans le terminal, `.venv` activé :
+
+```bash
+python -m pip install -r requirements.txt       # apporte psycopg2-binary et sqlalchemy
+python -m pip install --no-deps wrds
+python -c "import wrds, pandas; print(pandas.__version__)"     # doit afficher 3.x
+```
+
+::: {.warn}
+N'oubliez pas `--no-deps`. La version 3.5 du paquet `wrds` réclame pandas < 2.3 : installée sans
+cette option, elle **rétrograde** le pandas 3 du cours, et une partie du code des séances cesse
+de fonctionner.
+:::
+
+Si votre compte est déjà approuvé, la première connexion se fait ainsi (elle propose de créer le
+fichier `.pgpass`, qui range votre mot de passe **hors** du projet) :
+
+```python
+import wrds
+db = wrds.Connection(wrds_username="votre_identifiant")
+```
+
+## 5 · Tester l'accès aux sources {.scrollable}
+
+Depuis la racine du dépôt, `.venv` activé, exécutez ce bloc (un fichier `test_sources.py`) :
+
+```python
+import os, requests, pandas as pd
+
+ua = os.environ.get("SEC_USER_AGENT")
+print("SEC_USER_AGENT défini :", ua is not None)
+
+r = requests.get("https://api.worldbank.org/v2/country/CAN?format=json", timeout=15)
+print("Banque mondiale :", r.status_code)
+
+r = requests.get("https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
+                 headers={"User-Agent": ua or "test"}, timeout=30)
+print("SEC EDGAR :", r.status_code)
+
+co2 = pd.read_csv("https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+                  nrows=5)
+print("Our World in Data :", co2.shape)
+```
+
+Attendu : `True`, `200`, `200`, `(5, 79)` ou un nombre de colonnes voisin. Sinon, apportez la
+sortie en classe.
+
+## 6 · Autovérification {.scrollable}
+
+Répondez **par écrit**. Vous ne remettez rien, mais le cours suppose que vous avez essayé.
+
+1. `df["ventes"]` et `df[["ventes"]]` : quelle différence de type, et pourquoi ?
+2. Pourquoi écrit-on `(a > 0) & (b < 5)` et non `a > 0 and b < 5` ?
+3. Une entreprise a des capitaux propres négatifs et un profit positif. Que vaut son ROE, et que
+   vaut-il comme information ?
+4. Walmart n'a aucune valeur dans la colonne `rd`. Doit-on la remplacer par 0 ?
+5. Quel est le séparateur de colonnes de `data/entreprises_fr.csv` ? Le séparateur décimal ?
+6. Que veulent dire les codes de statut `200`, `404`, `429` ?
+7. Pourquoi ne faut-il **jamais** écrire une clé d'API ou un mot de passe dans un script versionné ?
+
+## L'IA générative pour se préparer {.scrollable}
+
+Demandez-lui d'**expliquer**, de vous **interroger**, de **vous contredire** :
+
+- « Explique la différence entre `.loc` et `.iloc` dans pandas avec un tableau de trois
+  entreprises. Ne me donne pas plus de six lignes de code. »
+- « Pose-moi cinq questions sur `groupby` dans pandas, une à la fois, et corrige mes réponses. »
+- « Explique-moi ce qu'est une API REST avec une analogie de restaurant, puis donne-moi les
+  limites de l'analogie. »
+- « Voici le JSON renvoyé par une API (je colle les 20 premières lignes). Décris sa structure :
+  où sont les données, où sont les métadonnées ? »
+
+::: {.warn}
+Le code d'une IA vise souvent une ancienne version de pandas (`df.append`,
+`SettingWithCopyWarning`) et **invente** volontiers des noms de tables ou de colonnes WRDS.
+Vérifiez contre la documentation : `db.describe_table(...)` fait foi, pas l'IA.
+:::
+
+> **Règle permanente du cours.** Chaque fois que l'IA intervient dans un travail remis, vous
+> indiquez ce que vous lui avez demandé et **ce que vous avez vérifié, et comment**.

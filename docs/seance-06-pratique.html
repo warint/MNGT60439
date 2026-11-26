@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 6 : Pratique</h1>
-  <p class="subtitle">Les entreprises qui investissent en R-D sont-elles plus rentables ?</p>
+  <p class="subtitle">Peut-on confier la lecture à une machine ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1067,18 +1067,19 @@ Thierry Warin, PhD
 </div>
 
 </section>
-<section id="plan-latelier" class="slide level2 center scrollable">
-<h2>Plan · L’atelier</h2>
+<section id="plan-la-pratique" class="slide level2 center scrollable">
+<h2>Plan · La pratique</h2>
 <ol type="1">
 <li>Quatre-vingt-dix minutes</li>
 <li>Avant de commencer</li>
-<li>Décrire — 15 min</li>
-<li>Comparer — 20 min</li>
-<li>Relier — 20 min</li>
-<li>Casser une hypothèse — 15 min</li>
-<li>Écrire — 20 min</li>
+<li>Collecter — 20 min</li>
+<li>Coder à la main — 20 min</li>
+<li>Comparer à la machine — 20 min</li>
+<li>Utiliser — 15 min</li>
+<li>Écrire — 15 min</li>
 <li>Ce qui coûte des points</li>
-<li>Après le cours : les premiers pas, travail 2</li>
+<li>Deux minutes à la classe</li>
+<li>Après le cours : la proposition</li>
 </ol>
 </section>
 <section>
@@ -1086,8 +1087,8 @@ Thierry Warin, PhD
 <h1>Pratique</h1>
 
 </section>
-<section id="les-entreprises-qui-investissent-en-r-d-sont-elles-plus-rentables" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>Les entreprises qui investissent en R-D sont-elles plus rentables ?</h3>
+<section id="peut-on-confier-à-une-machine-la-lecture-de-ce-que-les-entreprises-disent-de-lenvironnement" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Peut-on confier à une machine la lecture de ce que les entreprises disent de l’environnement ?</h3>
 </section>
 <section id="quatre-vingt-dix-minutes" class="slide level2 scrollable">
 <h2>Quatre-vingt-dix minutes</h2>
@@ -1099,170 +1100,161 @@ Thierry Warin, PhD
 </colgroup>
 <tbody>
 <tr class="odd">
-<td><strong>00–15</strong></td>
-<td>Décrire</td>
-<td>le ROA, et qui publie sa R-D</td>
+<td><strong>00–20</strong></td>
+<td>Collecter</td>
+<td>cinq pages web → un DataFrame</td>
 </tr>
 <tr class="even">
-<td><strong>15–35</strong></td>
-<td>Comparer</td>
-<td>forte R-D contre faible R-D : écart, test, intervalle</td>
+<td><strong>20–40</strong></td>
+<td>Coder à la main</td>
+<td>30 phrases, chacun·e de son côté ; votre accord</td>
 </tr>
 <tr class="odd">
-<td><strong>35–55</strong></td>
-<td>Relier</td>
-<td>corrélations, régression, avec et sans secteur</td>
+<td><strong>40–60</strong></td>
+<td>Comparer à la machine</td>
+<td>accord, kappa, désaccords lus un par un</td>
 </tr>
 <tr class="even">
-<td><strong>55–70</strong></td>
-<td>Casser</td>
-<td>une hypothèse, délibérément</td>
+<td><strong>60–75</strong></td>
+<td>Utiliser</td>
+<td>la part d’allégations, selon qui mesure</td>
 </tr>
 <tr class="odd">
-<td><strong>70–90</strong></td>
+<td><strong>75–90</strong></td>
 <td>Écrire, et présenter</td>
-<td>200 mots, puis deux minutes à la classe</td>
+<td>200 mots, puis <strong>deux minutes</strong> à la classe</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>On travaille en équipes de deux — les mêmes que pour les premiers pas. La personne qui présente est tirée <strong>au hasard</strong> : préparez-vous tous les deux.</p>
+<p>On travaille en <strong>équipes de trois</strong> — celles des présentations de cas. Toutes les équipes présentent ; la note (3, 4 ou 5) entre dans les six meilleures de la session.</p>
 </div>
 </section>
 <section id="avant-de-commencer" class="slide level2 scrollable">
 <h2>Avant de commencer</h2>
 <p>Ouvrez le dossier du dépôt dans VS Code, vérifiez que l’interpréteur <code>.venv</code> est sélectionné, puis ouvrez le fichier de départ :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href></a>06-statistiques-de-base/02-pratique/starter/seance06_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href></a><span class="ex">python</span> 06-statistiques-de-base/02-pratique/starter/seance06_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href></a>06-scraping-et-textes/02-pratique/starter/seance06_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href></a><span class="ex">python</span> 06-scraping-et-textes/02-pratique/starter/seance06_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="muted">
 <p>Le fichier ne s’exécute pas tant que les <code>...</code> ne sont pas remplacés : c’est voulu. Avancez cellule par cellule (<code># %%</code>, puis <code>Maj + Entrée</code>).</p>
 </div>
-<p>Gardez la galerie ouverte dans un onglet : <strong><a href="https://warint.github.io/pystatlas/fr/">warint.github.io/pystatlas/fr</a></strong>. Deux de vos résultats se <strong>montrent</strong> avec un graphique de la galerie, adapté comme à la séance 5.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>plt.style.use(<span class="st">&quot;05-representer-les-donnees/pystatlas.mplstyle&quot;</span>)   <span class="co"># déjà dans le fichier</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</section>
-<section id="décrire-15-min" class="slide level2 scrollable">
-<h2>1 · Décrire — 15 min</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href></a>ANNEE <span class="op">=</span> <span class="dv">2023</span>      <span class="co"># fixée AVANT de regarder les résultats</span></span>
-<span id="cb4-2"><a href></a>coupe <span class="op">=</span> entreprises[entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> ANNEE].copy()</span>
-<span id="cb4-3"><a href></a>coupe[<span class="st">&quot;roa&quot;</span>].agg([<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;std&quot;</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="step">
-<p>Fixez l’année <strong>avant</strong> de calculer quoi que ce soit, et écrivez pourquoi en commentaire. Changer d’année jusqu’à obtenir un résultat qui vous plaît s’appelle du <em>p-hacking</em>.</p>
-</div>
-<div class="check">
-<p>Neuf entreprises ne publient pas de R-D. Lesquelles ? Est-ce le hasard, ou une <strong>différence de modèle d’affaires</strong> ? Votre réponse sur la R-D ne porte que sur celles qui la publient.</p>
+<p><strong>Ni clé d’API ni connexion.</strong> Les pages web et les réponses des modèles sont dans <code>02-pratique/donnees/</code>. Inscrivez d’abord votre numéro d’équipe : <code>EQUIPE = …</code> fixe le tirage de vos 30 phrases.</p>
 </div>
 </section>
-<section id="comparer-20-min" class="slide level2 scrollable">
-<h2>2 · Comparer — 20 min</h2>
-<p>Coupez les entreprises qui publient leur R-D en deux groupes autour de la <strong>médiane</strong> de l’intensité de R-D.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a>test <span class="op">=</span> stats.ttest_ind(groupe_fort, groupe_faible, equal_var<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Rapportez, dans cet ordre :</p>
+<section id="collecter-20-min" class="slide level2 scrollable">
+<h2>1 · Collecter — 20 min</h2>
+<p>Cinq pages de la galerie PyStatlas, enregistrées telles que téléchargées. Complétez <code>lire_vignettes</code> :</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a><span class="kw">def</span> lire_vignettes(html: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">dict</span>]:</span>
+<span id="cb3-2"><a href></a>    soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">&quot;lxml&quot;</span>)</span>
+<span id="cb3-3"><a href></a>    famille <span class="op">=</span> ...</span>
+<span id="cb3-4"><a href></a>    <span class="cf">return</span> [{<span class="st">&quot;famille&quot;</span>: famille, <span class="st">&quot;titre&quot;</span>: ..., <span class="st">&quot;resume&quot;</span>: ..., <span class="st">&quot;url&quot;</span>: ...}</span>
+<span id="cb3-5"><a href></a>            <span class="cf">for</span> v <span class="kw">in</span> soupe.select(...)]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="tight">
 <ol type="1">
-<li>L’écart de ROA, <strong>en points</strong></li>
-<li>Son intervalle de confiance à 95 % (bootstrap, 5 000 tirages)</li>
-<li>La valeur p du test de Welch</li>
+<li>Lisez <code>pystatlas_robots.txt</code> avec <code>RobotFileParser</code> : le site autorise-t-il les robots ?</li>
+<li>Bouclez sur les cinq pages ; obtenez <strong>un</strong> DataFrame.</li>
+<li>Combien de graphiques par famille ? Combien de résumés contiennent « intervalle » ?</li>
 </ol>
 </div>
+<div class="check">
+<p>Ouvrez une des pages dans le navigateur, <strong>Inspecter</strong>, et vérifiez un titre à la main. Un scraping que l’on n’a pas comparé à la page est un scraping que l’on ne connaît pas.</p>
+</div>
+</section>
+<section id="coder-à-la-main-20-min" class="slide level2 scrollable">
+<h2>2 · Coder à la main — 20 min</h2>
+<p>Le fichier crée <code>sorties/s06_codage_equipeXX.csv</code> : vos 30 phrases et trois colonnes vides.</p>
+<div class="tight">
+<ol type="1">
+<li><strong>Chacun·e de son côté</strong>, sans parler : 1 si la phrase contient une allégation environnementale, 0 sinon.</li>
+<li>Enregistrez, relancez la cellule.</li>
+<li>Complétez <code>accord</code> et <code>kappa</code>, puis calculez-les pour chaque paire de codeurs.</li>
+<li>Le codage de l’équipe est la <strong>majorité</strong> des trois : comparez-le aux experts.</li>
+</ol>
+</div>
+<p><span class="math display">\[
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = p_a\,p_b + (1 - p_a)(1 - p_b)
+\]</span></p>
 <div class="warn">
-<p>Un groupe de onze entreprises, c’est peu. Si l’intervalle contient zéro, dites-le : c’est la réponse.</p>
-</div>
-<div class="step">
-<p><strong>Montrez-le.</strong> Adaptez le <a href="https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/">graphique d’estimation</a> de la galerie : <code>low</code> et <code>high</code> sont déjà vos deux groupes dans le fichier. Enregistrez <code>sorties/s06_comparer.png</code>.</p>
+<p>Ne regardez pas la colonne <code>expert</code> avant d’avoir fini. Et ne vous mettez pas d’accord avant de coder : c’est votre <strong>désaccord</strong> que l’on mesure.</p>
 </div>
 </section>
-<section id="relier-20-min" class="slide level2 scrollable">
-<h2>3 · Relier — 20 min</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href></a>stats.pearsonr(donnees[<span class="st">&quot;intensite_rd&quot;</span>], donnees[<span class="st">&quot;roa&quot;</span>])</span>
-<span id="cb6-2"><a href></a>stats.spearmanr(donnees[<span class="st">&quot;intensite_rd&quot;</span>], donnees[<span class="st">&quot;roa&quot;</span>])</span>
-<span id="cb6-3"><a href></a></span>
-<span id="cb6-4"><a href></a>m1 <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd&quot;</span>, data<span class="op">=</span>donnees).fit()</span>
-<span id="cb6-5"><a href></a>m2 <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd + C(secteur)&quot;</span>, data<span class="op">=</span>donnees).fit()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="step">
-<p>Faites le <strong>nuage de points</strong> avant de lire un seul coefficient — avec le <a href="https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/">nuage de points avec statistiques</a> de la galerie (<code>x</code>, <code>y</code> déjà préparés dans le fichier : collez le script tel quel). Nommez les deux entreprises les plus éloignées de la tendance. Enregistrez <code>sorties/s06_relier.png</code>.</p>
+<section id="comparer-à-la-machine-20-min" class="slide level2 scrollable">
+<h2>3 · Comparer à la machine — 20 min</h2>
+<p><code>classements_llm.csv</code> : les réponses de deux modèles ouverts, sous trois consignes, aux 265 phrases.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href></a>bilan <span class="op">=</span> ...      <span class="co"># par (modele, consigne) : n, accord, kappa, part de « oui »</span></span>
+<span id="cb4-2"><a href></a>pd.crosstab(meilleur[<span class="st">&quot;expert&quot;</span>], meilleur[<span class="st">&quot;allegation&quot;</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="tight">
+<ol type="1">
+<li>Un tableau : accord, kappa et part de « oui », par modèle et par consigne.</li>
+<li>Le tableau croisé de la meilleure combinaison : faux positifs, faux négatifs.</li>
+<li><strong>Lisez dix désaccords.</strong> Rangez chacun : (a) le modèle se trompe ; (b) le codage des experts se discute ; (c) la phrase est ambiguë.</li>
+<li>Les extraits : se trouvent-ils <strong>mot pour mot</strong> dans la phrase ?</li>
+</ol>
 </div>
 <div class="check">
-<p>Le coefficient change-t-il quand on ajoute le secteur ? Si oui, le secteur confondait la relation — dites dans quel sens.</p>
+<p>Deux des mesures ont un taux d’accord d’environ 75 % et ne servent pourtant à rien. Lesquelles, et pourquoi ? Votre kappa entre humains est-il meilleur que celui de la machine avec les experts ?</p>
 </div>
-</section>
-<section id="casser-une-hypothèse-15-min" class="slide level2 scrollable">
-<h2>4 · Casser une hypothèse — 15 min</h2>
-<p>Choisissez <strong>une</strong> expérience :</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>Expérience</th>
-<th>Ce qu’elle teste</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>a</strong></td>
-<td>Retirez l’entreprise la plus extrême, refaites la section 3</td>
-<td>La robustesse aux valeurs extrêmes</td>
-</tr>
-<tr class="even">
-<td><strong>b</strong></td>
-<td>Empilez <strong>toutes</strong> les années, d’abord naïvement, puis avec <code>cov_type=&quot;cluster&quot;</code></td>
-<td>L’indépendance des observations</td>
-</tr>
-</tbody>
-</table>
 <div class="muted">
-<p>Pour (b), le <a href="https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/">graphique de coefficients</a> montre d’un coup d’œil le même coefficient avec deux intervalles — comme la diapositive « Un coefficient, trois incertitudes » du cours.</p>
-</div>
-<div class="check">
-<p>C’est la partie qui compte le plus. Une équipe qui montre comment son résultat s’effondre le comprend ; une équipe qui ne montre que sa solidité ne le sait pas encore.</p>
+<p>Vous avez un modèle à vous ? Écrivez une consigne <code>v3</code> dans <code>classer_textes.py</code> et classez vos 30 phrases. Fixez la consigne <strong>avant</strong> de regarder l’accord.</p>
 </div>
 </section>
-<section id="écrire-20-min" class="slide level2 scrollable">
-<h2>5 · Écrire — 20 min</h2>
-<p>200 mots dans <code>reponse.md</code>, déposé sur ZoneCours avec votre script :</p>
+<section id="utiliser-15-min" class="slide level2 scrollable">
+<h2>4 · Utiliser — 15 min</h2>
+<p>La question de stratégie : <strong>quelle part de ce que les entreprises disent de l’environnement est une allégation ?</strong> La réponse dépend de qui mesure.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a><span class="kw">def</span> part_et_ic(x, tirages<span class="op">=</span><span class="dv">2_000</span>):</span>
+<span id="cb5-2"><a href></a>    ...     <span class="co"># la part de 1, et son intervalle bootstrap à 95 % (séance 5)</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Une figure, <code>sorties/s06_accord.png</code> : un point et son intervalle par mesure — experts, chaque modèle sous chaque consigne —, et une ligne verticale à la part des experts.</p>
+<div class="step">
+<p>L’intervalle bootstrap dit l’incertitude d’<strong>échantillonnage</strong>. Il ne dit rien de l’erreur de <strong>mesure</strong> : une mesure fausse a un intervalle étroit autour d’une valeur fausse.</p>
+</div>
+</section>
+<section id="écrire-15-min" class="slide level2 scrollable">
+<h2>5 · Écrire — 15 min</h2>
+<p>200 mots dans <code>reponse.md</code>, déposé sur ZoneCours avec votre script, votre fichier de codage et la figure :</p>
 <div class="tight">
 <ul>
-<li>L’écart, <strong>en unités</strong>, et son intervalle — avec vos deux figures (<code>s06_comparer.png</code>, <code>s06_relier.png</code>)</li>
-<li>L’hypothèse que vous avez cassée, et ce qu’elle a fait à votre réponse</li>
-<li>Ce que ce résultat <strong>ne vous autorise pas</strong> à recommander à un dirigeant</li>
+<li>Votre accord <strong>entre vous</strong> (kappa), et avec les experts</li>
+<li>La meilleure mesure automatique : son kappa, et ce qu’elle rate</li>
+<li>La part d’allégations qu’elle donne, contre celle des experts</li>
+<li>Ce que vous ne lui confieriez <strong>pas</strong>, et ce qu’il faudrait pour le lui confier</li>
 </ul>
 </div>
 <div class="muted">
-<p>Et la règle permanente : une sortie de l’IA que vous avez vérifiée, et comment.</p>
+<p>Et la règle permanente : une sortie de l’IA que vous avez vérifiée, et comment. Aujourd’hui, vous en avez vérifié plusieurs centaines.</p>
 </div>
 </section>
 <section id="ce-qui-coûte-des-points" class="slide level2 scrollable">
 <h2>Ce qui coûte des points</h2>
 <div class="tight">
 <ul>
-<li>Un <code>describe()</code> collé sans interprétation</li>
-<li>« Significatif » sans l’écart en unités ni l’intervalle</li>
-<li>« Pas significatif, donc aucun effet »</li>
-<li>Un panel de quinze années traité comme 343 entreprises indépendantes</li>
-<li>« La R-D cause la rentabilité » — ou l’inverse — à partir d’une corrélation</li>
-<li>Une année choisie après avoir vu les résultats</li>
+<li>Un taux d’accord sans kappa</li>
+<li>« Le modèle a raison trois fois sur quatre », quand il répond toujours non</li>
+<li>Une consigne retouchée jusqu’à ce que l’accord monte, puis évaluée sur les <strong>mêmes</strong> phrases</li>
+<li>Un extrait que personne n’a cherché dans la phrase</li>
+<li>« La machine se trompe » sans avoir relu les phrases — parfois, ce sont les experts</li>
+<li>Une clé d’API dans le script</li>
 </ul>
 </div>
 </section>
 <section id="deux-minutes-à-la-classe" class="slide level2 scrollable">
 <h2>Deux minutes à la classe</h2>
-<p>Une équipe tirée au hasard répond, sans diapositive :</p>
+<p>Chaque équipe de trois, sans diapositive — la figure à l’écran si vous le souhaitez :</p>
 <blockquote>
-<p>En 2023, les entreprises à forte intensité de R-D ont un ROA de <strong>___ points</strong> plus élevé / plus faible, avec un intervalle de <strong>[___ ; ___]</strong>. Quand on <strong><strong><em><strong>, la réponse </strong></em></strong></strong>. Nous ne pouvons pas conclure que **___**.</p>
+<p>Entre nous, le kappa est de <strong><strong><em><strong>. La meilleure mesure automatique atteint </strong></em></strong></strong> avec les experts ; elle rate surtout <strong><strong><em><strong>. Elle voit </strong></em></strong> %</strong> d’allégations, les experts <strong>___ %</strong>. Nous lui confierions <strong><strong><em><strong>, mais pas </strong></em></strong></strong>, tant que **___**.</p>
 </blockquote>
-</section>
-<section id="après-le-cours-les-premiers-pas-travail-2" class="slide level2 scrollable">
-<h2>Après le cours : les premiers pas, travail 2</h2>
-<p>Vous avez maintenant tous les outils des séances 1 à 6 : <strong>importer, nettoyer, décrire, représenter, tester</strong>.</p>
 <div class="get">
-<p><strong>Livrable (5 %, équipes de deux).</strong> Une question de stratégie, vos propres données, deux graphiques, un test interprété honnêtement, un fichier <code>.py</code> qui s’exécute de bout en bout. Consigne et grille : <code>06-statistiques-de-base/PREMIERS-PAS-TRAVAIL-2.md</code>.</p>
+<p><strong>Noté 3 (correct), 4 (très bon) ou 5 (excellent).</strong> Les six meilleures notes de l’équipe sur la session comptent pour 30 %. Un message, un appui, une limite. Détails : <code>EVALUATION.md</code>.</p>
+</div>
+</section>
+<section id="après-le-cours-la-proposition" class="slide level2 scrollable">
+<h2>Après le cours : la proposition</h2>
+<p>La <strong>proposition</strong> de votre travail individuel est à remettre <strong>avant la séance 7</strong> : plan d’action, implémentation technique, analyse de faisabilité (20 %).</p>
+<div class="get">
+<p>Si votre travail collecte des textes ou les fait coder par un modèle de langage, la proposition répond à quatre questions : <strong>d’où</strong> viennent les textes et avez-vous le droit de les collecter ; <strong>combien</strong> y en a-t-il ; <strong>comment</strong> validerez-vous la mesure (combien de textes codés à la main, par qui) ; <strong>combien</strong> cela coûtera, en dollars et en heures.</p>
 </div>
 <div class="muted">
-<p>Les séances 7 à 11 passent aux articles et aux études de cas. Votre code Python reste l’outil du projet final.</p>
+<p>Le défi : <code>construire_corpus.py</code> construit le corpus des paragraphes « climat » des rapports 10-K des 32 entreprises du cours. Il exige de vous déclarer à la SEC (<code>SEC_USER_AGENT</code>). La séance 7 est une séance de coaching sur la proposition, par tables de dix.</p>
 </div>
 
 </section></section>

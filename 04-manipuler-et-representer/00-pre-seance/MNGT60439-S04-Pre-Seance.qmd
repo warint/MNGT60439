@@ -1,0 +1,240 @@
+---
+title: "Séance 4 : Avant la séance"
+subtitle: "Des données utilisables se fabriquent ; un graphique est un argument"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+jupyter: mngt60439
+execute:
+  echo: true
+  warning: false
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 04 pré-séance · Thierry Warin, PhD · HEC Montréal"
+---
+
+```{python}
+#| include: false
+import os
+os.chdir("../..")
+```
+
+## Plan · Avant le cours {.center .scrollable}
+
+1. Ce qu'il faut faire, et combien de temps cela prend
+2. Lire : Wickham (2014), Anscombe (1973), MacKinlay (1997)
+3. Les notions à revoir
+4. Mettre les cours boursiers en cache
+5. Parcourir la galerie PyStatlas, produire un premier graphique
+6. L'autovérification
+7. L'IA générative pour se préparer
+
+## À quoi sert la séance 4 {.scrollable}
+::::: columns
+
+:::: {.column width="33%"}
+
+### La stratégie
+
+- Comparer une entreprise à **son** secteur, la même année
+- Mesurer la réaction de la Bourse à une annonce d'acquisition
+- Choisir le graphique qu'un comité de direction lira **sans aide**
+
+::::
+
+:::: {.column width="33%"}
+
+### Le Python
+
+- `.str`, `astype`, `pd.to_numeric`, `drop_duplicates`
+- `merge` avec `validate=` et `indicator=` ; `pivot`, `melt`
+- `groupby().agg()`, `groupby().transform()`, `pct_change`
+- Adapter un script de la galerie **PyStatlas**
+- `np.polyfit` : le modèle de marché
+
+::::
+
+:::: {.column width="33%"}
+
+### La méthode
+
+- Compter les lignes avant et après chaque jointure
+- Titrer par le **message** ; la **statistique** en sous-titre
+- Fixer la fenêtre d'événement **avant** de regarder le résultat
+
+::::
+
+:::::
+
+# Avant la séance {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Une séance dense : la préparation n'est pas facultative
+:::
+
+## Ce qu'il faut faire, et combien de temps cela prend
+
+| | | |
+|---|---|---|
+| **1** | Lire Wickham (2014, sections 1 à 3), Anscombe (1973) et MacKinlay (1997, sections 1 à 5) | 75 min |
+| **2** | Revoir cinq notions | 15 min |
+| **3** | Mettre les cours boursiers en cache | 10 min |
+| **4** | Parcourir la galerie PyStatlas et produire **un** graphique | 25 min |
+| **5** | Faire l'autovérification | 20 min |
+
+::: {.warn}
+Le cours suppose les cinq étapes faites. La pratique suppose les cours boursiers déjà sur
+votre machine : le réseau de la salle ne suffit pas toujours à trente téléchargements
+simultanés.
+:::
+
+## 1 · Lire
+
+**Wickham, H. (2014). *Tidy Data*.** *Journal of Statistical Software*, 59(10), 1–23.
+<https://doi.org/10.18637/jss.v059.i10> — sections 1 à 3. Les exemples sont en R : lisez pour
+l'**argument**.
+
+**Anscombe, F. J. (1973). Graphs in Statistical Analysis.** *The American Statistician*, 27(1),
+17–21. <https://doi.org/10.1080/00031305.1973.10478966> — cinq pages.
+
+**MacKinlay, A. C. (1997). Event Studies in Economics and Finance.** *Journal of Economic
+Literature*, 35(1), 13–39 — sections 1 à 5 (jusqu'au modèle de marché et à la mesure des
+rendements anormaux). Passez sur les formules de variance : elles reviennent à la séance 5.
+
+| | À annoter |
+|---|---|
+| **1** | Les trois règles des données « rangées » (Wickham) |
+| **2** | L'argument d'Anscombe, en une phrase |
+| **3** | Chez MacKinlay : la **fenêtre d'estimation**, la **fenêtre d'événement**, et pourquoi elles ne se chevauchent pas |
+| **4** | La différence entre le modèle « à rendement moyen constant » et le **modèle de marché** |
+
+## 2 · Les notions à revoir
+
+- **Une clé** : la ou les colonnes qui identifient une ligne de façon unique. Dans
+  `entreprises.csv`, c'est (`ticker`, `annee`).
+- **Une jointure** : associer deux tables par leur clé. Que se passe-t-il quand une clé
+  apparaît **deux fois** d'un côté ?
+- **Format long et format large** : une ligne par entreprise × année, ou une colonne par année ?
+- **Un rendement** : $r_t = P_t / P_{t-1} - 1$. Pourquoi ne peut-on pas le calculer pour le
+  premier jour ?
+- **Une droite** $y = a + b\,x$ : que mesurent l'ordonnée à l'origine $a$ et la pente $b$ ?
+
+## 3 · Mettre les cours boursiers en cache
+
+Depuis la racine du dépôt, `.venv` activé :
+
+```python
+from pathlib import Path
+import pandas as pd
+import yfinance as yf
+
+Path("data/cache").mkdir(parents=True, exist_ok=True)
+for t in ["SPY", "MSFT", "PFE", "JNJ", "XOM", "CVX", "AMZN", "INTC", "MRK"]:
+    d = yf.download(t, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
+    d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
+    d.to_parquet(f"data/cache/{t}.parquet")
+    print(t, d.shape)
+```
+
+Chaque ligne doit afficher environ **650** jours de Bourse. `data/cache/` n'est jamais versionné.
+
+::: {.muted}
+`CERTIFICATE_VERIFY_FAILED` sur macOS ? Voir la séance 2 : `Install Certificates.command`.
+:::
+
+## 4 · Parcourir la galerie PyStatlas
+
+**[warint.github.io/pystatlas/fr](https://warint.github.io/pystatlas/fr/)** — une soixantaine de
+graphiques statistiques, rangés par famille de questions, chacun avec son code Python complet.
+
+Ouvrez le **[nuage de pluie](https://warint.github.io/pystatlas/fr/distributions/raincloud/)** et le
+**[nuage de points avec statistiques](https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/)**.
+Pour chacun, notez :
+
+| | |
+|---|---|
+| **1** | La **question** à laquelle le graphique répond, en une phrase |
+| **2** | La ligne du script qui charge les **données** — celle que vous remplacerez |
+| **3** | La **statistique** affichée en sous-titre (n, test, taille d'effet) |
+| **4** | Le **titre** : décrit-il le sujet, ou affirme-t-il un message ? |
+
+::: {.muted}
+Le texte des pages est en français ; le code et les figures sont en anglais. Les adapter en
+français fait partie du travail.
+:::
+
+## 4 (suite) · Un premier graphique, chez vous
+
+```{python}
+#| output-location: column
+#| fig-width: 6
+#| fig-height: 4
+import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
+
+plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")
+Path("sorties").mkdir(exist_ok=True)
+pays = pd.read_csv("data/pays.csv")
+usa = pays[pays["iso3"] == "USA"]
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(usa["annee"], usa["pib_hab_usd"] / 1000)
+ax.set_title("États-Unis : PIB par habitant")
+ax.set_ylabel("milliers de $ US courants")
+fig.savefig("sorties/usa_pib_hab.png")
+plt.show()
+```
+
+**À faire :** ajoutez le Canada, avec une couleur différente et une étiquette au bout de chaque
+ligne (`ax.text`). Réécrivez le titre pour qu'il **affirme** quelque chose. Apportez le PNG.
+
+## 5 · Autovérification
+
+Par écrit, avant le cours. Vous ne la remettez pas, mais le cours suppose que vous l'avez tentée.
+
+1. `pd.to_numeric(["12", "n.d.", "3,5"], errors="coerce")` : que renvoie-t-il, et pourquoi
+   `"3,5"` pose-t-il problème ?
+2. Une table de 480 lignes est jointe (`how="left"`) à une table où une clé apparaît deux fois.
+   Combien de lignes peut-on obtenir ? Comment `validate="m:1"` vous protège-t-il ?
+3. Pourquoi `df["chiffre_affaires"].pct_change()` sur tout le panel donne-t-il une croissance
+   absurde pour la première année de chaque entreprise ?
+4. Pourquoi Anscombe a-t-il construit quatre jeux de données **identiques** en statistiques résumées ?
+5. Une barre peut-elle commencer à 50 ? Une ligne ? Pourquoi la réponse diffère-t-elle ?
+6. Un titre a un bêta de 1,5. Le marché perd 2 % le jour d'une annonce et le titre perd 3 %.
+   Quel est le rendement anormal « ajusté du marché » ? Et selon le modèle de marché (α = 0) ?
+7. Pourquoi la fenêtre d'estimation doit-elle se terminer **avant** la fenêtre d'événement ?
+
+## 6 · L'IA générative pour se préparer
+
+Un partenaire d'étude, pas un corrigé. Des requêtes qui fonctionnent :
+
+- « Explique la différence entre `groupby().agg()` et `groupby().transform()` avec un exemple
+  de six lignes. »
+- « Voici le script PyStatlas du nuage de pluie. Explique-moi chaque bloc, ligne par ligne. »
+- « Pose-moi cinq questions pour vérifier que je comprends la différence entre fenêtre
+  d'estimation et fenêtre d'événement. »
+
+> **Règle permanente du cours.** Chaque usage de l'IA dans un travail remis est déclaré : ce que
+> vous avez demandé, ce que vous avez vérifié, et comment.
+
+::: {.warn}
+Les IA génèrent souvent du code seaborn ancien (`distplot`, retiré), et des études d'événement
+dont la fenêtre d'estimation **chevauche** l'événement. Vérifiez les indices des fenêtres.
+:::

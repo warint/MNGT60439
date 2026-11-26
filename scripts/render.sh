@@ -4,6 +4,7 @@
 #   scripts/render.sh          tout
 #   scripts/render.sh livre    le livre seulement
 #   scripts/render.sh 03       les trois jeux de diapositives de la séance 03
+#   scripts/render.sh fiches   les fiches aide-mémoire Python (PDF) des treize séances
 #
 # Exige : .venv avec requirements.txt, le noyau Jupyter « mngt60439 », Quarto.
 set -euo pipefail
@@ -46,8 +47,10 @@ render_book() {
 
 case "${1:-tout}" in
   livre) render_book ;;
+  fiches) "$PY" scripts/build_cheatsheets.py ;;
   tout)
-    for n in 01 02 03 04 05 06; do render_decks "$n"; done
+    for n in 02 03 04 05 06; do render_decks "$n"; done
+    "$PY" scripts/build_cheatsheets.py
     render_book ;;
   *) render_decks "$1" ;;
 esac

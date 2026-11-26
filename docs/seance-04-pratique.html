@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 4 : Pratique</h1>
-  <p class="subtitle">Qui sont les vrais concurrents de mon entreprise — et que dit la Bourse de ses acquisitions ?</p>
+  <p class="subtitle">Mon entreprise face à son secteur — et que dit la Bourse de neuf acquisitions, une fois le marché retiré ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1073,13 +1073,12 @@ Thierry Warin, PhD
 <li>Quatre-vingt-dix minutes</li>
 <li>Avant de commencer</li>
 <li>Comparer à son secteur</li>
-<li>Un tableau de synthèse</li>
-<li>Remodeler</li>
-<li>Nettoyer un fichier d’annonces</li>
-<li>Que dit la Bourse ?</li>
+<li>Nettoyer un fichier d’annonces, et le joindre</li>
+<li>Le modèle de marché et les rendements anormaux</li>
+<li>Deux figures</li>
 <li>Ce que le calcul ne permet pas de conclure</li>
-<li>Remettre</li>
-<li>Ce qui coûte des points</li>
+<li>Deux minutes devant la classe</li>
+<li>Remettre ; ce qui coûte des points</li>
 </ol>
 </section>
 <section>
@@ -1087,8 +1086,8 @@ Thierry Warin, PhD
 <h1>Pratique</h1>
 
 </section>
-<section id="qui-sont-les-vrais-concurrents-de-mon-entreprise-et-que-dit-la-bourse-de-ses-acquisitions" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>Qui sont les vrais concurrents de mon entreprise — et que dit la Bourse de ses acquisitions ?</h3>
+<section id="mon-entreprise-face-à-son-secteur-et-que-dit-la-bourse-de-neuf-acquisitions-une-fois-le-marché-retiré" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Mon entreprise face à son secteur — et que dit la Bourse de neuf acquisitions, une fois le marché retiré ?</h3>
 </section>
 <section id="quatre-vingt-dix-minutes" class="slide level2">
 <h2>Quatre-vingt-dix minutes</h2>
@@ -1100,53 +1099,54 @@ Thierry Warin, PhD
 </colgroup>
 <tbody>
 <tr class="odd">
-<td><strong>00–20</strong></td>
+<td><strong>00–15</strong></td>
 <td>Comparer</td>
-<td>votre entreprise à <strong>son</strong> secteur, la même année (<code>transform</code>)</td>
+<td>votre entreprise à <strong>son</strong> secteur, la même année (<code>transform</code>, <code>agg</code>)</td>
 </tr>
 <tr class="even">
-<td><strong>20–30</strong></td>
-<td>Résumer</td>
-<td>un tableau par secteur (<code>groupby().agg()</code>)</td>
+<td><strong>15–30</strong></td>
+<td>Nettoyer, joindre</td>
+<td>un fichier d’annonces de F&amp;A mal formé (<code>.str</code>, <code>to_numeric</code>, <code>merge</code>)</td>
 </tr>
 <tr class="odd">
-<td><strong>30–40</strong></td>
-<td>Remodeler</td>
-<td>du long au large, et retour (<code>pivot</code>, <code>melt</code>)</td>
-</tr>
-<tr class="even">
-<td><strong>40–60</strong></td>
-<td>Nettoyer</td>
-<td>un fichier d’annonces de F&amp;A mal formé, puis le joindre</td>
-</tr>
-<tr class="odd">
-<td><strong>60–80</strong></td>
+<td><strong>30–55</strong></td>
 <td>Mesurer</td>
-<td>la réaction boursière autour de chaque annonce (<code>concat</code>)</td>
+<td>le modèle de marché, les rendements anormaux, le RAC de chaque annonce (<code>polyfit</code>, <code>concat</code>)</td>
+</tr>
+<tr class="even">
+<td><strong>55–75</strong></td>
+<td>Représenter</td>
+<td>une figure adaptée de la galerie PyStatlas, une figure du RAC</td>
+</tr>
+<tr class="odd">
+<td><strong>75–80</strong></td>
+<td>Écrire</td>
+<td>ce que le calcul ne permet pas de conclure</td>
 </tr>
 <tr class="even">
 <td><strong>80–90</strong></td>
-<td>Écrire, et dire</td>
-<td>ce que le calcul ne permet pas de conclure — deux minutes</td>
+<td>Dire</td>
+<td><strong>deux minutes</strong> par équipe — c’est la présentation notée</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>À deux, sur <strong>un seul</strong> clavier ; on change de clavier à chaque section. La personne qui présente est tirée au sort.</p>
+<p>Équipes de <strong>trois</strong>, sur <strong>un seul</strong> clavier ; on change de clavier à chaque section. La personne qui présente est tirée au sort : préparez-vous tous les trois.</p>
 </div>
 </section>
 <section id="avant-de-commencer" class="slide level2">
 <h2>Avant de commencer</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href></a><span class="ex">python</span> 01-installer-la-plateforme/00-pre-seance/verifier_environnement.py   <span class="co"># tout en OK</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Ouvrez le fichier de départ et choisissez <strong>votre entreprise</strong> parmi les 32 :</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href></a>04-manipuler-les-donnees/02-pratique/starter/seance04_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>MON_ENTREPRISE <span class="op">=</span> <span class="st">&quot;KO&quot;</span>     <span class="co"># un ticker de data/entreprises.csv</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href></a><span class="ex">python</span> 02-installer-la-plateforme/00-pre-seance/verifier_environnement.py   <span class="co"># tout en OK</span></span>
+<span id="cb1-2"><a href></a><span class="fu">cp</span> 04-manipuler-et-representer/02-pratique/starter/seance04_atelier.py sorties/</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Travaillez dans <strong>votre copie</strong>, cellule par cellule (<code># %%</code>, puis <code>Maj + Entrée</code>). Le fichier se place lui-même à la racine du dépôt. Choisissez <strong>votre entreprise</strong> parmi les 32 :</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a>MON_ENTREPRISE <span class="op">=</span> <span class="st">&quot;KO&quot;</span>     <span class="co"># un ticker de data/entreprises.csv</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ouvrez la galerie dans un onglet : <strong><a href="https://warint.github.io/pystatlas/fr/">warint.github.io/pystatlas/fr</a></strong>.</p>
 <div class="step">
-<p>Si vous avez exécuté la pré-séance, les cours boursiers sont déjà dans <code>data/cache/</code> et la partie 5 fonctionne sans Internet.</p>
+<p>Si vous avez fait la pré-séance, les cours boursiers sont déjà dans <code>data/cache/</code> et la partie 3 fonctionne sans Internet.</p>
 </div>
 </section>
-<section id="comparer-à-son-secteur-20-min" class="slide level2">
-<h2>1 · Comparer à son secteur — 20 min</h2>
+<section id="comparer-à-son-secteur-15-min" class="slide level2">
+<h2>1 · Comparer à son secteur — 15 min</h2>
 <p><span class="math display">\[\text{écart au secteur}_{i,t} = \text{ROA}_{i,t} - \overline{\text{ROA}}_{\text{secteur}(i),t}\]</span></p>
 <table class="caption-top">
 <colgroup>
@@ -1168,32 +1168,16 @@ Thierry Warin, PhD
 </tr>
 <tr class="even">
 <td><strong>d</strong></td>
-<td>Combien d’entreprises dans votre secteur ? Que vaut une moyenne sur trois firmes ?</td>
+<td>Pour 2023, un tableau par secteur avec <code>groupby().agg()</code> : <code>n</code>, <code>roa_moyen</code>, <code>roa_median</code></td>
 </tr>
 </tbody>
 </table>
 <div class="muted">
-<p><code>agg</code> rend une ligne par groupe ; <code>transform</code> rend une valeur par ligne. Ici, vous voulez comparer <strong>chaque</strong> ligne à son groupe : c’est <code>transform</code>.</p>
+<p><code>agg</code> rend une ligne par groupe ; <code>transform</code> rend une valeur par ligne. Combien d’entreprises dans votre secteur ? Que vaut une moyenne sur trois firmes ?</p>
 </div>
 </section>
-<section id="un-tableau-de-synthèse-10-min" class="slide level2">
-<h2>2 · Un tableau de synthèse — 10 min</h2>
-<p>Pour 2023, une ligne par secteur :</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href></a>(entreprises[entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>]</span>
-<span id="cb4-2"><a href></a> .groupby(<span class="st">&quot;secteur&quot;</span>)</span>
-<span id="cb4-3"><a href></a> .agg(n<span class="op">=</span>(<span class="st">&quot;ticker&quot;</span>, <span class="st">&quot;nunique&quot;</span>), roa_moyen<span class="op">=</span>(...), roa_median<span class="op">=</span>(...), rd_publiee<span class="op">=</span>(...)))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p><strong>Question :</strong> dans quels secteurs la moyenne et la médiane du ROA s’écartent-elles le plus ? Quelle entreprise tire la moyenne ?</p>
-</section>
-<section id="remodeler-10-min" class="slide level2">
-<h2>3 · Remodeler — 10 min</h2>
-<ol type="1">
-<li><code>pivot</code> : une ligne par année, <strong>une colonne par entreprise de votre secteur</strong>, valeurs = ROA.</li>
-<li><code>melt</code> : remettez-le au format long.</li>
-</ol>
-<p><strong>Question :</strong> combien de lignes après <code>melt</code> ? Retrouvez ce nombre par un calcul (années × entreprises) — c’est votre vérification.</p>
-</section>
-<section id="nettoyer-un-fichier-dannonces-20-min" class="slide level2">
-<h2>4 · Nettoyer un fichier d’annonces — 20 min</h2>
+<section id="nettoyer-un-fichier-dannonces-15-min" class="slide level2">
+<h2>2 · Nettoyer un fichier d’annonces — 15 min</h2>
 <p><code>02-pratique/donnees/annonces_fa.csv</code> : neuf annonces d’acquisition réelles, saisies comme on les reçoit.</p>
 <table class="caption-top">
 <colgroup>
@@ -1231,41 +1215,95 @@ Thierry Warin, PhD
 </table>
 <p>Puis joignez <code>entreprise</code> et <code>secteur</code> de l’acquéreur : <code>merge(..., how=&quot;left&quot;, validate=&quot;m:1&quot;, indicator=True)</code>. <strong>Même nombre de lignes avant et après</strong>, sinon arrêtez-vous.</p>
 <div class="warn">
-<p>Vérifiez <strong>une</strong> date d’annonce dans le communiqué de presse de l’entreprise. Une base de données de F&amp;A n’est jamais plus fiable que sa saisie.</p>
+<p>Vérifiez <strong>une</strong> date d’annonce dans le communiqué de presse de l’entreprise. Une étude d’événement n’est jamais plus fiable que ses dates.</p>
 </div>
 </section>
-<section id="que-dit-la-bourse-20-min" class="slide level2">
-<h2>5 · Que dit la Bourse ? — 20 min</h2>
-<p>La fonction <code>fenetre()</code> du fichier de départ calcule le rendement <strong>anormal naïf</strong> :</p>
-<p><span class="math display">\[\text{anormal}_t = r_{\text{acquéreur},t} - r_{\text{SPY},t}, \qquad \text{cumul} = \sum_{-5}^{t} \text{anormal}\]</span></p>
+<section id="le-modèle-de-marché-25-min" class="slide level2">
+<h2>3 · Le modèle de marché — 25 min</h2>
+<p><span class="math display">\[R_{i,t} = \alpha_i + \beta_i R_{m,t} + \varepsilon_{i,t} \qquad AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}) \qquad RAC_i = \sum_{t=-5}^{+5} AR_{i,t}\]</span></p>
 <ol type="1">
-<li>Complétez les deux <code>TODO</code> de <code>fenetre()</code>.</li>
+<li>Complétez les quatre <code>TODO</code> de <code>modele_marche()</code> : fenêtre d’estimation (jours −130 à −11), <code>np.polyfit</code>, rendement anormal, cumul.</li>
 <li>Appliquez-la à chaque annonce, ajoutez une colonne <code>cible</code>, <strong>empilez</strong> avec <code>pd.concat</code>.</li>
-<li>Un tableau : le cumul au jour +5, par annonce, trié.</li>
-<li>Un graphique : une ligne par annonce → <code>sorties/seance04_car.png</code>.</li>
+<li>Un tableau, une ligne par annonce : <code>beta</code>, <code>rac_naif</code>, <code>rac</code>, <code>bruit_11j</code> — trié par <code>rac</code>.</li>
+<li><strong>Pour quelles annonces</strong> le simple ajustement du marché et le modèle de marché divergent-ils le plus ? Regardez leur bêta, et ce que le marché a fait dans la fenêtre.</li>
 </ol>
 <div class="muted">
-<p>L’annonce de Merck tombe un <strong>dimanche</strong>. <code>searchsorted</code> prend le jour de Bourse suivant ; <code>get_loc</code>, utilisé en cours, aurait échoué. Lisez l’erreur avant de la contourner.</p>
+<p>L’annonce de Merck tombe un <strong>dimanche</strong> : <code>searchsorted</code> prend le jour de Bourse suivant. Les fenêtres sont fixées dans la signature de la fonction — <strong>n’y touchez pas</strong> après avoir vu les résultats.</p>
 </div>
 </section>
-<section id="ce-que-le-calcul-ne-permet-pas-de-conclure-10-min" class="slide level2">
-<h2>6 · Ce que le calcul ne permet pas de conclure — 10 min</h2>
+<section id="deux-figures-20-min" class="slide level2">
+<h2>4 · Deux figures — 20 min</h2>
+<p><strong>Figure 1 — le modèle de marché d’une annonce de votre choix.</strong> <a href="https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/">Nuage de points avec statistiques</a> : rendements du marché (x) et du titre (y) sur la fenêtre d’<strong>estimation</strong>. Les données et la statistique sont prêtes dans la cellule ; vous collez le bloc <strong>figure</strong> de la galerie et vous réécrivez les textes. → <code>sorties/seance04_modele.png</code></p>
+<p><strong>Figure 2 — le RAC des neuf annonces.</strong> Du matplotlib simple : une ligne par annonce, jours −5 à +5, ligne verticale à 0, <strong>étiquette au bout de chaque ligne</strong> plutôt qu’une légende. → <code>sorties/seance04_rac.png</code></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rappel : les quatre gestes</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Trouver · Copier</strong></td>
+<td>La page est indiquée dans la cellule ; ne gardez que le bloc qui commence à <code>fig</code></td>
+</tr>
+<tr class="even">
+<td><strong>Remplacer</strong></td>
+<td>Gardez les noms <code>x</code>, <code>y</code>, <code>res</code>, <code>ci</code>, <code>fit</code>, <code>grid</code>, <code>band</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Réécrire</strong></td>
+<td>Titre-message (le bêta sort du code), axes en %, sous-titre en français, source</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ce-que-le-calcul-ne-permet-pas-de-conclure-5-min" class="slide level2">
+<h2>5 · Ce que le calcul ne permet pas de conclure — 5 min</h2>
 <p>En trois à cinq lignes, dans un commentaire à la fin du script :</p>
 <ul>
-<li>pourquoi ces cumuls <strong>ne prouvent pas</strong> qu’une acquisition crée ou détruit de la valeur ;</li>
-<li>au moins <strong>deux</strong> limites (modèle de marché, nombre d’annonces, absence de test, fuites, autres nouvelles le même jour…) ;</li>
-<li>ce qu’une <strong>étude d’événement</strong> (MacKinlay, 1997) ferait de plus — mes collègues y reviendront.</li>
+<li>pourquoi ces RAC <strong>ne prouvent pas</strong> qu’une acquisition crée ou détruit de la valeur ;</li>
+<li>au moins <strong>deux</strong> limites (nombre d’annonces, événements confondants dans la fenêtre, date de l’annonce, bêta estimé, absence de test, valeur pour la cible ignorée…) ;</li>
+<li>ce qu’il faudrait pour conclure — le test (séance 5), l’échantillon (cas F&amp;A, séance 8).</li>
 </ul>
-<p><strong>Deux minutes devant la classe :</strong> votre entreprise, son vrai groupe de comparaison, et une annonce.</p>
+</section>
+<section id="deux-minutes-devant-la-classe-la-présentation-notée" class="slide level2">
+<h2>6 · Deux minutes devant la classe — la présentation notée</h2>
+<p>Chaque équipe de trois, <strong>deux minutes</strong>, une seule figure à l’écran :</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Un message</strong></td>
+<td>« Une fois le marché retiré, l’annonce de … s’accompagne d’un RAC de … % »</td>
+</tr>
+<tr class="even">
+<td><strong>Un appui</strong></td>
+<td>Votre figure 2 (ou la figure 1), avec le chiffre qui sort du code</td>
+</tr>
+<tr class="odd">
+<td><strong>Une limite</strong></td>
+<td>Ce que ce chiffre ne permet pas de conclure</td>
+</tr>
+</tbody>
+</table>
+<p>Note : <strong>3</strong> (correct), <strong>4</strong> (très bon), <strong>5</strong> (excellent). Les <strong>six meilleures</strong> notes de l’équipe sur la session comptent pour 30 % — voir <a href="https://github.com/warint/MNGT60439/blob/main/EVALUATION.md"><code>EVALUATION.md</code></a>.</p>
 </section>
 <section id="remettre" class="slide level2">
 <h2>Remettre</h2>
 <p>Sur ZoneCours, avant la fin de la journée :</p>
 <ul>
-<li><code>seance04_atelier.py</code>, qui <strong>s’exécute de haut en bas sans erreur</strong> ;</li>
-<li><code>sorties/seance04_car.png</code>.</li>
+<li>votre copie de <code>seance04_atelier.py</code>, qui <strong>s’exécute de haut en bas sans erreur</strong> ;</li>
+<li><code>sorties/seance04_modele.png</code> et <code>sorties/seance04_rac.png</code>.</li>
 </ul>
-<p>Compte pour la <strong>participation</strong>. Si vous avez utilisé l’IA, déclarez-le en tête du script : la requête, et ce que vous avez vérifié.</p>
+<p>Si vous avez utilisé l’IA, déclarez-le en tête du script : la requête, et ce que vous avez vérifié.</p>
 </section>
 <section id="ce-qui-coûte-des-points" class="slide level2">
 <h2>Ce qui coûte des points</h2>
@@ -1280,24 +1318,28 @@ Thierry Warin, PhD
 <td>Les doublons silencieux faussent tout ce qui suit</td>
 </tr>
 <tr class="even">
-<td>Un <code>fillna(0)</code> sans justification</td>
-<td>Une absence de publication n’est pas un zéro</td>
+<td>Une fenêtre d’estimation qui chevauche l’événement</td>
+<td>L’annonce contamine le « normal »</td>
 </tr>
 <tr class="odd">
-<td>Un <code>shift</code> ou un <code>pct_change</code> sans <code>groupby</code></td>
-<td>La croissance d’une entreprise calculée sur celle d’une autre</td>
+<td>Une fenêtre d’événement ajustée après avoir vu le résultat</td>
+<td>C’est fabriquer le résultat</td>
 </tr>
 <tr class="even">
-<td>Une moyenne de secteur sans le nombre d’entreprises</td>
-<td>Trois firmes ne font pas un secteur</td>
+<td>Un titre qui décrit (« RAC par annonce ») au lieu d’affirmer</td>
+<td></td>
 </tr>
 <tr class="odd">
+<td>Un axe sans unité, une figure sans source, du texte resté en anglais</td>
+<td></td>
+</tr>
+<tr class="even">
 <td>« L’acquisition a créé de la valeur »</td>
-<td>Deux mots de trop pour un calcul naïf sur neuf annonces</td>
+<td>Trois mots de trop pour neuf annonces et aucun test</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Séance 5 :</strong> représenter les données — montrer, sans tromper.</p>
+<p><strong>Séance 5 :</strong> statistiques, régression, panel et effets fixes — le test qui manque aujourd’hui.</p>
 
 </section></section>
     </div>

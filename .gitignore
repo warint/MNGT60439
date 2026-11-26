@@ -33,3 +33,5 @@ sorties/
 
 # Téléchargements mis en cache par les scripts (séances 3 et 4)
 data/cache/
+* [0-9][0-9]
+* [0-9][0-9].*

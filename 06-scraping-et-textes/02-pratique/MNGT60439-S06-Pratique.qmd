@@ -1,0 +1,231 @@
+---
+title: "Séance 6 : Pratique"
+subtitle: "Peut-on confier la lecture à une machine ?"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 06 pratique · Thierry Warin, PhD · HEC Montréal"
+---
+
+## Plan · La pratique {.center .scrollable}
+
+1. Quatre-vingt-dix minutes
+2. Avant de commencer
+3. Collecter — 20 min
+4. Coder à la main — 20 min
+5. Comparer à la machine — 20 min
+6. Utiliser — 15 min
+7. Écrire — 15 min
+8. Ce qui coûte des points
+9. Deux minutes à la classe
+10. Après le cours : la proposition
+
+# Pratique {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Peut-on confier à une machine la lecture de ce que les entreprises disent de l'environnement ?
+:::
+
+## Quatre-vingt-dix minutes {.scrollable}
+
+| | | |
+|---|---|---|
+| **00–20** | Collecter | cinq pages web → un DataFrame |
+| **20–40** | Coder à la main | 30 phrases, chacun·e de son côté ; votre accord |
+| **40–60** | Comparer à la machine | accord, kappa, désaccords lus un par un |
+| **60–75** | Utiliser | la part d'allégations, selon qui mesure |
+| **75–90** | Écrire, et présenter | 200 mots, puis **deux minutes** à la classe |
+
+::: {.warn}
+On travaille en **équipes de trois** — celles des présentations de cas. Toutes les équipes
+présentent ; la note (3, 4 ou 5) entre dans les six meilleures de la session.
+:::
+
+## Avant de commencer {.scrollable}
+
+Ouvrez le dossier du dépôt dans VS Code, vérifiez que l'interpréteur `.venv` est sélectionné,
+puis ouvrez le fichier de départ :
+
+```text
+06-scraping-et-textes/02-pratique/starter/seance06_atelier.py
+```
+
+```bash
+python 06-scraping-et-textes/02-pratique/starter/seance06_atelier.py
+```
+
+::: {.muted}
+Le fichier ne s'exécute pas tant que les `...` ne sont pas remplacés : c'est voulu. Avancez
+cellule par cellule (`# %%`, puis `Maj + Entrée`).
+:::
+
+::: {.step}
+**Ni clé d'API ni connexion.** Les pages web et les réponses des modèles sont dans
+`02-pratique/donnees/`. Inscrivez d'abord votre numéro d'équipe : `EQUIPE = …` fixe le tirage de
+vos 30 phrases.
+:::
+
+## 1 · Collecter — 20 min {.scrollable}
+
+Cinq pages de la galerie PyStatlas, enregistrées telles que téléchargées. Complétez
+`lire_vignettes` :
+
+```python
+def lire_vignettes(html: str) -> list[dict]:
+    soupe = BeautifulSoup(html, "lxml")
+    famille = ...
+    return [{"famille": famille, "titre": ..., "resume": ..., "url": ...}
+            for v in soupe.select(...)]
+```
+
+::: {.tight}
+1. Lisez `pystatlas_robots.txt` avec `RobotFileParser` : le site autorise-t-il les robots ?
+2. Bouclez sur les cinq pages ; obtenez **un** DataFrame.
+3. Combien de graphiques par famille ? Combien de résumés contiennent « intervalle » ?
+:::
+
+::: {.check}
+Ouvrez une des pages dans le navigateur, **Inspecter**, et vérifiez un titre à la main. Un
+scraping que l'on n'a pas comparé à la page est un scraping que l'on ne connaît pas.
+:::
+
+## 2 · Coder à la main — 20 min {.scrollable}
+
+Le fichier crée `sorties/s06_codage_equipeXX.csv` : vos 30 phrases et trois colonnes vides.
+
+::: {.tight}
+1. **Chacun·e de son côté**, sans parler : 1 si la phrase contient une allégation environnementale, 0 sinon.
+2. Enregistrez, relancez la cellule.
+3. Complétez `accord` et `kappa`, puis calculez-les pour chaque paire de codeurs.
+4. Le codage de l'équipe est la **majorité** des trois : comparez-le aux experts.
+:::
+
+$$
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = p_a\,p_b + (1 - p_a)(1 - p_b)
+$$
+
+::: {.warn}
+Ne regardez pas la colonne `expert` avant d'avoir fini. Et ne vous mettez pas d'accord avant de
+coder : c'est votre **désaccord** que l'on mesure.
+:::
+
+## 3 · Comparer à la machine — 20 min {.scrollable}
+
+`classements_llm.csv` : les réponses de deux modèles ouverts, sous trois consignes, aux 265 phrases.
+
+```python
+bilan = ...      # par (modele, consigne) : n, accord, kappa, part de « oui »
+pd.crosstab(meilleur["expert"], meilleur["allegation"])
+```
+
+::: {.tight}
+1. Un tableau : accord, kappa et part de « oui », par modèle et par consigne.
+2. Le tableau croisé de la meilleure combinaison : faux positifs, faux négatifs.
+3. **Lisez dix désaccords.** Rangez chacun : (a) le modèle se trompe ; (b) le codage des experts se discute ; (c) la phrase est ambiguë.
+4. Les extraits : se trouvent-ils **mot pour mot** dans la phrase ?
+:::
+
+::: {.check}
+Deux des mesures ont un taux d'accord d'environ 75 % et ne servent pourtant à rien. Lesquelles,
+et pourquoi ? Votre kappa entre humains est-il meilleur que celui de la machine avec les experts ?
+:::
+
+::: {.muted}
+Vous avez un modèle à vous ? Écrivez une consigne `v3` dans `classer_textes.py` et classez vos
+30 phrases. Fixez la consigne **avant** de regarder l'accord.
+:::
+
+## 4 · Utiliser — 15 min {.scrollable}
+
+La question de stratégie : **quelle part de ce que les entreprises disent de l'environnement est
+une allégation ?** La réponse dépend de qui mesure.
+
+```python
+def part_et_ic(x, tirages=2_000):
+    ...     # la part de 1, et son intervalle bootstrap à 95 % (séance 5)
+```
+
+Une figure, `sorties/s06_accord.png` : un point et son intervalle par mesure — experts, chaque
+modèle sous chaque consigne —, et une ligne verticale à la part des experts.
+
+::: {.step}
+L'intervalle bootstrap dit l'incertitude d'**échantillonnage**. Il ne dit rien de l'erreur de
+**mesure** : une mesure fausse a un intervalle étroit autour d'une valeur fausse.
+:::
+
+## 5 · Écrire — 15 min {.scrollable}
+
+200 mots dans `reponse.md`, déposé sur ZoneCours avec votre script, votre fichier de codage et la
+figure :
+
+::: {.tight}
+- Votre accord **entre vous** (kappa), et avec les experts
+- La meilleure mesure automatique : son kappa, et ce qu'elle rate
+- La part d'allégations qu'elle donne, contre celle des experts
+- Ce que vous ne lui confieriez **pas**, et ce qu'il faudrait pour le lui confier
+:::
+
+::: {.muted}
+Et la règle permanente : une sortie de l'IA que vous avez vérifiée, et comment. Aujourd'hui, vous
+en avez vérifié plusieurs centaines.
+:::
+
+## Ce qui coûte des points {.scrollable}
+
+::: {.tight}
+- Un taux d'accord sans kappa
+- « Le modèle a raison trois fois sur quatre », quand il répond toujours non
+- Une consigne retouchée jusqu'à ce que l'accord monte, puis évaluée sur les **mêmes** phrases
+- Un extrait que personne n'a cherché dans la phrase
+- « La machine se trompe » sans avoir relu les phrases — parfois, ce sont les experts
+- Une clé d'API dans le script
+:::
+
+## Deux minutes à la classe {.scrollable}
+
+Chaque équipe de trois, sans diapositive — la figure à l'écran si vous le souhaitez :
+
+> Entre nous, le kappa est de **___**. La meilleure mesure automatique atteint **___** avec les
+> experts ; elle rate surtout **___**. Elle voit **___ %** d'allégations, les experts **___ %**.
+> Nous lui confierions **___**, mais pas **___**, tant que **___**.
+
+::: {.get}
+**Noté 3 (correct), 4 (très bon) ou 5 (excellent).** Les six meilleures notes de l'équipe sur la
+session comptent pour 30 %. Un message, un appui, une limite. Détails : `EVALUATION.md`.
+:::
+
+## Après le cours : la proposition {.scrollable}
+
+La **proposition** de votre travail individuel est à remettre **avant la séance 7** : plan
+d'action, implémentation technique, analyse de faisabilité (20 %).
+
+::: {.get}
+Si votre travail collecte des textes ou les fait coder par un modèle de langage, la proposition
+répond à quatre questions : **d'où** viennent les textes et avez-vous le droit de les collecter ;
+**combien** y en a-t-il ; **comment** validerez-vous la mesure (combien de textes codés à la main,
+par qui) ; **combien** cela coûtera, en dollars et en heures.
+:::
+
+::: {.muted}
+Le défi : `construire_corpus.py` construit le corpus des paragraphes « climat » des rapports 10-K
+des 32 entreprises du cours. Il exige de vous déclarer à la SEC (`SEC_USER_AGENT`). La séance 7
+est une séance de coaching sur la proposition, par tables de dix.
+:::

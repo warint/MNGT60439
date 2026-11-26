@@ -43,7 +43,7 @@ Puis `Ctrl/Cmd + Maj + P` → **Python: Select Interpreter** → l'interpréteur
 ## Vérifier
 
 ```bash
-python 01-installer-la-plateforme/00-pre-seance/verifier_environnement.py
+python 02-installer-la-plateforme/00-pre-seance/verifier_environnement.py
 ```
 
 ## Dépannage

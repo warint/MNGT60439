@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>1&nbsp; Installer la plateforme – Données et stratégie avec Python</title>
+<title>1&nbsp; La stratégie avant les données – Données et stratégie avec Python</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -19,41 +19,6 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 /* CSS for citations */
 div.csl-bib-body { }
@@ -78,7 +43,7 @@ div.csl-indent {
 }</style>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -124,9 +89,6 @@ div.csl-indent {
     "search-label": "Recherche"
   }
 }</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -140,7 +102,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-01.html">Python pour la stratégie</a></li><li class="breadcrumb-item"><a href="./seance-01.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-01.html">Le cadre</a></li><li class="breadcrumb-item"><a href="./seance-01.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
@@ -177,7 +139,7 @@ div.csl-indent {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Python pour la stratégie</span></a>
+ <span class="menu-text">Le cadre</span></a>
           <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
@@ -186,37 +148,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./seance-01.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-02.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Le DataFrame, la table de l’analyste</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-03.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Importer des données</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-04.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Manipuler les données : nettoyer, joindre, remodeler, agréger</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-05.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Représenter les données</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-06.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistiques de base : décrire, comparer, relier</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></span></a>
   </div>
 </li>
       </ul>
@@ -224,7 +156,7 @@ div.csl-indent {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
- <span class="menu-text">Articles et études de cas</span></a>
+ <span class="menu-text">Python pour la stratégie</span></a>
           <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Basculer la section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
@@ -232,8 +164,32 @@ div.csl-indent {
       <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./seances-07-13.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : les séances 7 à 13</span></span></a>
+  <a href="./seance-02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le DataFrame et l’importation des données</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Manipuler et représenter les données ; le modèle de marché</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistiques et régression : du test t aux données de panel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Web scraping et analyse de textes par LLM</span></span></a>
   </div>
 </li>
       </ul>
@@ -241,12 +197,29 @@ div.csl-indent {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
- <span class="menu-text">Annexes</span></a>
+ <span class="menu-text">Cas, coaching et travail individuel</span></a>
           <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Basculer la section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autres-seances.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : cas, coaching et travail individuel</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./installation.html" class="sidebar-item-text sidebar-link">
@@ -277,21 +250,18 @@ div.csl-indent {
     <h2 id="toc-title">Table des matières</h2>
    
   <ul>
-  <li><a href="#dune-manchette-à-une-question" id="toc-dune-manchette-à-une-question" class="nav-link active" data-scroll-target="#dune-manchette-à-une-question"><span class="header-section-number">1.1</span> D’une manchette à une question</a></li>
-  <li><a href="#la-plateforme-quatre-pièces" id="toc-la-plateforme-quatre-pièces" class="nav-link" data-scroll-target="#la-plateforme-quatre-pièces"><span class="header-section-number">1.2</span> La plateforme : quatre pièces</a></li>
-  <li><a href="#python-en-quelques-lignes" id="toc-python-en-quelques-lignes" class="nav-link" data-scroll-target="#python-en-quelques-lignes"><span class="header-section-number">1.3</span> Python en quelques lignes</a></li>
-  <li><a href="#le-premier-tableau-de-données" id="toc-le-premier-tableau-de-données" class="nav-link" data-scroll-target="#le-premier-tableau-de-données"><span class="header-section-number">1.4</span> Le premier tableau de données</a></li>
-  <li><a href="#une-première-réponse-et-ses-limites" id="toc-une-première-réponse-et-ses-limites" class="nav-link" data-scroll-target="#une-première-réponse-et-ses-limites"><span class="header-section-number">1.5</span> Une première réponse, et ses limites</a></li>
-  <li><a href="#lia-générative-comme-partenaire-détude" id="toc-lia-générative-comme-partenaire-détude" class="nav-link" data-scroll-target="#lia-générative-comme-partenaire-détude"><span class="header-section-number">1.6</span> L’IA générative comme partenaire d’étude</a></li>
+  <li><a href="#un-cadre-est-une-liste-de-questions" id="toc-un-cadre-est-une-liste-de-questions" class="nav-link active" data-scroll-target="#un-cadre-est-une-liste-de-questions"><span class="header-section-number">1.1</span> Un cadre est une liste de questions</a></li>
+  <li><a href="#des-forces-aux-mesures" id="toc-des-forces-aux-mesures" class="nav-link" data-scroll-target="#des-forces-aux-mesures"><span class="header-section-number">1.2</span> Des forces aux mesures</a></li>
+  <li><a href="#ce-que-le-cadre-ne-remplace-pas" id="toc-ce-que-le-cadre-ne-remplace-pas" class="nav-link" data-scroll-target="#ce-que-le-cadre-ne-remplace-pas"><span class="header-section-number">1.3</span> Ce que le cadre ne remplace pas</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/warint/MNGT60439/blob/main/book/seance-01.qmd" class="toc-action"><i class="bi bi-github"></i>Voir la source</a></li><li><a href="https://github.com/warint/MNGT60439/issues/new" class="toc-action"><i class="bi empty"></i>Faire part d'un problème</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-01.html">Python pour la stratégie</a></li><li class="breadcrumb-item"><a href="./seance-01.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-01.html">Le cadre</a></li><li class="breadcrumb-item"><a href="./seance-01.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></h1>
+<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></h1>
 </div>
 
 
@@ -308,365 +278,86 @@ div.csl-indent {
 </header>
 
 
-<section id="dune-manchette-à-une-question" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="dune-manchette-à-une-question"><span class="header-section-number">1.1</span> D’une manchette à une question</h2>
-<p>« Tesla est vraiment bonne pour l’environnement. » La phrase circule, elle est plausible, et elle ne peut être ni confirmée ni infirmée telle quelle. Pour qu’une donnée puisse lui répondre, il faut d’abord préciser trois choses.</p>
-<p><em>Par rapport à quoi ?</em> Un véhicule électrique se compare à un véhicule thermique de même catégorie, à la moyenne du parc, au transport en commun — et la réponse change selon le comparateur. <em>Selon quelle mesure ?</em> Les émissions à l’usage, à la fabrication (la batterie pèse lourd) ou sur l’ensemble du cycle de vie ne racontent pas la même histoire. <em>Pour qui, et où ?</em> Une voiture électrique rechargée au Québec, où l’électricité est presque entièrement hydraulique, n’a pas le même bilan qu’en Pologne, où le charbon domine encore.</p>
-<p>Ce travail de réécriture est la première compétence du cours. Il ne demande aucun code. Mais dès qu’une question est précise, il faut des données, et un outil pour les lire. Ce chapitre installe cet outil.</p>
+<p>La première séance du cours, donnée par Russell Fralich, ne contient pas une ligne de code. Elle présente les cadres avec lesquels on analyse une industrie et son environnement : les cinq forces de Porter, l’analyse PESTEL et quelques autres. Ce court chapitre n’en refait pas l’exposé. Il fait le pont avec la suite du livre : un cadre fournit des questions, et chaque question, pour recevoir une réponse, doit devenir une mesure.</p>
+<section id="un-cadre-est-une-liste-de-questions" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="un-cadre-est-une-liste-de-questions"><span class="header-section-number">1.1</span> Un cadre est une liste de questions</h2>
+<p>Les cinq forces de Porter <span class="citation" data-cites="porter2008">(<a href="#ref-porter2008" role="doc-biblioref">2008</a>)</span> décrivent ce qui détermine la rentabilité d’une industrie : la rivalité entre les concurrents en place, la menace de nouveaux entrants, la menace des produits de substitution, le pouvoir de négociation des fournisseurs et celui des clients. L’analyse PESTEL passe en revue le macro-environnement : politique, économique, socioculturel, technologique, écologique, légal.</p>
+<p>Ni l’un ni l’autre ne dit quoi conclure. « La rivalité est forte dans l’automobile » est une affirmation du même type que les manchettes de l’avant-propos : plausible, et invérifiable tant qu’on n’a pas dit <em>forte par rapport à quoi</em> et <em>mesurée comment</em>. Le travail du cours commence exactement là.</p>
 </section>
-<section id="la-plateforme-quatre-pièces" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="la-plateforme-quatre-pièces"><span class="header-section-number">1.2</span> La plateforme : quatre pièces</h2>
-<p>Travailler avec des données en Python mobilise quatre éléments qu’il est utile de distinguer, parce que la plupart des problèmes d’installation viennent de leur confusion.</p>
+<section id="des-forces-aux-mesures" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="des-forces-aux-mesures"><span class="header-section-number">1.2</span> Des forces aux mesures</h2>
+<p>Le <a href="#tbl-forces" class="quarto-xref">Table&nbsp;<span>1.1</span></a> propose, pour chaque force, une mesure possible et l’endroit du livre où l’on apprend à la construire. Aucune de ces mesures n’<em>est</em> la force : chacune en est un indicateur imparfait, et c’est en les confrontant que l’analyse avance.</p>
+<div id="tbl-forces" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-forces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.1: Des cinq forces à des mesures possibles
+</figcaption>
+<div aria-describedby="tbl-forces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Pièce</th>
-<th>Ce que c’est</th>
+<th>Force</th>
+<th>Une question mesurable</th>
+<th>Une mesure possible</th>
+<th>Dans ce livre</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Python</strong></td>
-<td>Le langage, et l’<em>interpréteur</em> qui exécute le code</td>
+<td>Rivalité entre concurrents</td>
+<td>Les marges du secteur sont-elles faibles, et convergent-elles ?</td>
+<td>Marge nette par entreprise et par secteur ; dispersion des marges</td>
+<td>Chapitres 2 et 3</td>
 </tr>
 <tr class="even">
-<td><strong>Les paquets</strong></td>
-<td>Du code écrit par d’autres (<code>pandas</code>, <code>matplotlib</code>…), que l’on importe</td>
+<td>Menace de nouveaux entrants</td>
+<td>Entrer coûte-t-il cher ?</td>
+<td>Intensité des investissements et de la R-D rapportés aux ventes</td>
+<td>Chapitres 3 et 5</td>
 </tr>
 <tr class="odd">
-<td><strong>L’environnement virtuel</strong></td>
-<td>Une installation de Python propre à un projet, avec ses paquets et leurs versions</td>
+<td>Produits de substitution</td>
+<td>Les entreprises nomment-elles elles-mêmes leurs substituts ?</td>
+<td>Ce que disent les facteurs de risque des rapports annuels</td>
+<td>Chapitre 6</td>
 </tr>
 <tr class="even">
-<td><strong>L’éditeur</strong> (VS Code)</td>
-<td>Le logiciel où l’on écrit et exécute le code</td>
+<td>Pouvoir des fournisseurs</td>
+<td>Un choc chez un fournisseur se voit-il dans le cours de l’acheteur ?</td>
+<td>Rendement anormal autour de l’annonce</td>
+<td>Chapitre 4</td>
+</tr>
+<tr class="odd">
+<td>Pouvoir des clients</td>
+<td>La rentabilité résiste-t-elle quand la demande se concentre ?</td>
+<td>Évolution des marges dans le temps, au sein d’une même entreprise</td>
+<td>Chapitre 5</td>
 </tr>
 </tbody>
 </table>
-<p>L’environnement virtuel est la pièce la moins intuitive. Sans lui, tous les projets d’un ordinateur partagent les mêmes paquets ; le jour où deux projets exigent des versions incompatibles, l’un des deux cesse de fonctionner. Avec lui, chaque projet a son dossier <code>.venv</code>, et la liste de ses paquets tient dans un fichier, <code>requirements.txt</code>, que n’importe qui peut réinstaller à l’identique :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv                       <span class="co"># Windows : py -m venv .venv</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate                   <span class="co"># Windows : .venv\Scripts\activate</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="warn">
-<p><strong>Le piège des certificats sous macOS.</strong> L’installateur de python.org n’installe pas les certificats racines utilisés par le module <code>ssl</code>. Tant que le script <code>Install Certificates.command</code> (dans <code>Applications/Python 3.x</code>) n’a pas été exécuté, une instruction comme <code>pd.read_csv("https://…")</code> échoue avec <code>CERTIFICATE_VERIFY_FAILED</code>, alors même que le navigateur accède sans difficulté à la même adresse. Le script <code>verifier_environnement.py</code> de la séance 1 teste précisément ce cas.</p>
 </div>
-</section>
-<section id="python-en-quelques-lignes" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="python-en-quelques-lignes"><span class="header-section-number">1.3</span> Python en quelques lignes</h2>
-<p>Python se lit presque comme de l’anglais. Le signe <code>=</code> range une valeur dans un nom :</p>
-<div id="9e748e59" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>chiffre_affaires <span class="op">=</span> <span class="dv">96_773</span>   <span class="co"># Tesla, 2023, millions de $ US</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>resultat_net <span class="op">=</span> <span class="dv">14_974</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>marge_nette <span class="op">=</span> resultat_net <span class="op">/</span> chiffre_affaires</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Marge nette de Tesla en 2023 : </span><span class="sc">{</span>marge_nette<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Marge nette de Tesla en 2023 : 15.5%</code></pre>
-</div>
-</div>
-<p>Chaque valeur a un <strong>type</strong>. Les plus courants sont l’entier (<code>int</code>), le nombre à virgule (<code>float</code>), le texte (<code>str</code>) et le booléen (<code>bool</code>). La confusion entre un nombre et du texte qui ressemble à un nombre est l’erreur la plus fréquente lors de l’importation de données :</p>
-<div id="18b4a2ac" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">2023</span> <span class="op">+</span> <span class="dv">1</span>, <span class="st">"2023"</span> <span class="op">+</span> <span class="st">"1"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>2024 20231</code></pre>
-</div>
-</div>
-<p>Deux structures suffisent pour commencer. La <strong>liste</strong> range des valeurs dans un ordre ; le <strong>dictionnaire</strong> associe des clés à des valeurs :</p>
-<div id="6b3d2564" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>constructeurs <span class="op">=</span> [<span class="st">"Tesla"</span>, <span class="st">"Ford"</span>, <span class="st">"General Motors"</span>]</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>ventes_2023 <span class="op">=</span> {<span class="st">"Tesla"</span>: <span class="dv">96_773</span>, <span class="st">"Ford"</span>: <span class="dv">176_191</span>, <span class="st">"General Motors"</span>: <span class="dv">157_658</span>}</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom <span class="kw">in</span> constructeurs:</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:15s}</span><span class="ss"> </span><span class="sc">{</span>ventes_2023[nom]<span class="sc">:&gt;9,}</span><span class="ss"> M$"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Tesla              96,773 M$
-Ford              176,191 M$
-General Motors    157,658 M$</code></pre>
-</div>
-</div>
-<p>Enfin, une <strong>fonction</strong> donne un nom à un calcul que l’on répétera. Si la définition change, on la corrige à un seul endroit :</p>
-<div id="7c1a65fa" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> marge(resultat, ventes):</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Part de chaque dollar de ventes qui reste en profit."""</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> resultat <span class="op">/</span> ventes</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Ford : </span><span class="sc">{</span>marge(<span class="dv">4_347</span>, <span class="dv">176_191</span>)<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Ford : 2.5%</code></pre>
-</div>
-</div>
-</section>
-<section id="le-premier-tableau-de-données" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="le-premier-tableau-de-données"><span class="header-section-number">1.4</span> Le premier tableau de données</h2>
-<p>Un dictionnaire de listes a déjà la forme d’un tableau : chaque clé est une colonne. Le paquet <strong>pandas</strong> <span class="citation" data-cites="mckinney2010">(<a href="#ref-mckinney2010" role="doc-biblioref">McKinney 2010</a>)</span> transforme cette structure en <em>DataFrame</em>, l’objet central de tout le cours :</p>
-<div id="4c6196d5" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"entreprise"</span>: [<span class="st">"Tesla"</span>, <span class="st">"Ford"</span>, <span class="st">"General Motors"</span>],</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ventes"</span>:     [<span class="dv">96_773</span>, <span class="dv">176_191</span>, <span class="dv">157_658</span>],</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"resultat"</span>:   [<span class="dv">14_974</span>, <span class="dv">4_347</span>, <span class="dv">9_840</span>],</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"marge"</span>] <span class="op">=</span> df[<span class="st">"resultat"</span>] <span class="op">/</span> df[<span class="st">"ventes"</span>]</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>df</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="6">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">entreprise</th>
-<th data-quarto-table-cell-role="th">ventes</th>
-<th data-quarto-table-cell-role="th">resultat</th>
-<th data-quarto-table-cell-role="th">marge</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">0</td>
-<td>Tesla</td>
-<td>96773</td>
-<td>14974</td>
-<td>0.154733</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">1</td>
-<td>Ford</td>
-<td>176191</td>
-<td>4347</td>
-<td>0.024672</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2</td>
-<td>General Motors</td>
-<td>157658</td>
-<td>9840</td>
-<td>0.062414</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
-</div>
-<p>Une opération écrite sur une colonne s’applique à toutes les lignes à la fois : c’est ce qui rend pandas rapide à écrire et rapide à exécuter.</p>
-<p>Les données du cours sont plus riches. Le fichier <code>data/entreprises.csv</code> réunit 32 grandes entreprises cotées aux États-Unis, de 2010 à 2024, à partir des états financiers qu’elles déposent auprès de la SEC :</p>
-<div id="965f188c" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">"data/entreprises.csv"</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(entreprises.shape)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>entreprises.head()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>(480, 12)</code></pre>
-</div>
-<div class="cell-output cell-output-display" data-execution_count="7">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">ticker</th>
-<th data-quarto-table-cell-role="th">entreprise</th>
-<th data-quarto-table-cell-role="th">cik</th>
-<th data-quarto-table-cell-role="th">secteur</th>
-<th data-quarto-table-cell-role="th">pays_siege</th>
-<th data-quarto-table-cell-role="th">annee</th>
-<th data-quarto-table-cell-role="th">chiffre_affaires</th>
-<th data-quarto-table-cell-role="th">resultat_net</th>
-<th data-quarto-table-cell-role="th">actifs_totaux</th>
-<th data-quarto-table-cell-role="th">capitaux_propres</th>
-<th data-quarto-table-cell-role="th">rd</th>
-<th data-quarto-table-cell-role="th">investissements</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">0</td>
-<td>TSLA</td>
-<td>Tesla</td>
-<td>1318605</td>
-<td>Automobile</td>
-<td>USA</td>
-<td>2010</td>
-<td>116.7</td>
-<td>-154.3</td>
-<td>386.1</td>
-<td>207.0</td>
-<td>93.0</td>
-<td>40.2</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">1</td>
-<td>TSLA</td>
-<td>Tesla</td>
-<td>1318605</td>
-<td>Automobile</td>
-<td>USA</td>
-<td>2011</td>
-<td>204.2</td>
-<td>-254.4</td>
-<td>713.4</td>
-<td>224.0</td>
-<td>209.0</td>
-<td>184.2</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2</td>
-<td>TSLA</td>
-<td>Tesla</td>
-<td>1318605</td>
-<td>Automobile</td>
-<td>USA</td>
-<td>2012</td>
-<td>413.3</td>
-<td>-396.2</td>
-<td>1114.2</td>
-<td>124.7</td>
-<td>274.0</td>
-<td>239.2</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">3</td>
-<td>TSLA</td>
-<td>Tesla</td>
-<td>1318605</td>
-<td>Automobile</td>
-<td>USA</td>
-<td>2013</td>
-<td>2013.5</td>
-<td>-74.0</td>
-<td>2416.9</td>
-<td>667.1</td>
-<td>232.0</td>
-<td>264.2</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">4</td>
-<td>TSLA</td>
-<td>Tesla</td>
-<td>1318605</td>
-<td>Automobile</td>
-<td>USA</td>
-<td>2014</td>
-<td>3198.4</td>
-<td>-294.0</td>
-<td>5830.7</td>
-<td>911.7</td>
-<td>464.7</td>
-<td>969.9</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
-</div>
-<div id="4a304da5" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>entreprises.isna().mean().<span class="bu">round</span>(<span class="dv">2</span>).sort_values(ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">4</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="8">
-<pre><code>rd                  0.28
-investissements     0.25
-resultat_net        0.02
-chiffre_affaires    0.01
-dtype: float64</code></pre>
-</div>
-</div>
-<p>La dépense de R-D manque pour plus d’un quart des lignes. Ce n’est pas un défaut de téléchargement : Walmart, Costco ou McDonald’s ne publient pas de poste « recherche et développement », et Amazon range la sienne sous un autre intitulé. Une valeur manquante est souvent une information sur l’entreprise ; la remplacer par zéro serait une erreur.</p>
-</section>
-<section id="une-première-réponse-et-ses-limites" class="level2" data-number="1.5">
-<h2 data-number="1.5" class="anchored" data-anchor-id="une-première-réponse-et-ses-limites"><span class="header-section-number">1.5</span> Une première réponse, et ses limites</h2>
-<p><em>Quel constructeur automobile était le plus rentable en 2023 ?</em></p>
-<div id="d5fa2a15" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>auto <span class="op">=</span> entreprises[entreprises[<span class="st">"secteur"</span>] <span class="op">==</span> <span class="st">"Automobile"</span>].copy()</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>auto[<span class="st">"marge"</span>] <span class="op">=</span> auto[<span class="st">"resultat_net"</span>] <span class="op">/</span> auto[<span class="st">"chiffre_affaires"</span>]</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>(auto[auto[<span class="st">"annee"</span>] <span class="op">==</span> <span class="dv">2023</span>]</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>     [[<span class="st">"entreprise"</span>, <span class="st">"chiffre_affaires"</span>, <span class="st">"resultat_net"</span>, <span class="st">"marge"</span>]]</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>     .sort_values(<span class="st">"marge"</span>, ascending<span class="op">=</span><span class="va">False</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="9">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">entreprise</th>
-<th data-quarto-table-cell-role="th">chiffre_affaires</th>
-<th data-quarto-table-cell-role="th">resultat_net</th>
-<th data-quarto-table-cell-role="th">marge</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">13</td>
-<td>Tesla</td>
-<td>96773.0</td>
-<td>14974.0</td>
-<td>0.154733</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">43</td>
-<td>General Motors</td>
-<td>157658.0</td>
-<td>9840.0</td>
-<td>0.062414</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">28</td>
-<td>Ford</td>
-<td>176191.0</td>
-<td>4347.0</td>
-<td>0.024672</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
-</div>
-<p>Et depuis quand ?</p>
-<div id="cell-fig-marges-auto" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotstyle <span class="im">import</span> setup</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>plt <span class="op">=</span> setup()</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, groupe <span class="kw">in</span> auto.groupby(<span class="st">"entreprise"</span>):</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(groupe[<span class="st">"annee"</span>], groupe[<span class="st">"marge"</span>] <span class="op">*</span> <span class="dv">100</span>, marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span>nom)</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"grey"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="op">-</span><span class="dv">30</span>, <span class="dv">20</span>)</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Marge nette (%)"</span>)</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div id="fig-marges-auto" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-marges-auto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-01_files/figure-html/fig-marges-auto-output-1.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-marges-auto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1.1: Marge nette des trois constructeurs, 2010–2024. Source : SEC EDGAR.
-</figcaption>
 </figure>
 </div>
-</div>
-</div>
-<p>Tesla perd de l’argent chaque année jusqu’en 2019 — en 2010, ses pertes représentent 132% de ses ventes, hors du cadre de la figure <a href="#fig-marges-auto" class="quarto-xref">Figure&nbsp;<span>1.1</span></a>. Elle devient rentable en 2020 et dépasse Ford et GM à partir de 2022.</p>
-<p>Ces chiffres répondent à une question de <strong>rentabilité</strong>. Ils ne disent rien de l’impact environnemental de Tesla : il faudrait pour cela des données d’émissions, de mix électrique et de ventes par motorisation, qui ne figurent pas dans des états financiers. Les importer est l’objet du chapitre 3. Le réflexe à acquérir dès maintenant est de toujours écrire, à côté d’un résultat, la question à laquelle il répond — et celle à laquelle il ne répond pas.</p>
+<p>La même traduction vaut pour PESTEL. La dimension économique renvoie aux indicateurs de la Banque mondiale (chapitre 3) ; la dimension écologique, aux émissions de CO₂ et à ce que les entreprises en disent (chapitres 3 et 6) ; les dimensions politique et légale se lisent souvent dans des textes — lois, communiqués, rapports — que le chapitre 6 apprend à collecter et à coder.</p>
 </section>
-<section id="lia-générative-comme-partenaire-détude" class="level2" data-number="1.6">
-<h2 data-number="1.6" class="anchored" data-anchor-id="lia-générative-comme-partenaire-détude"><span class="header-section-number">1.6</span> L’IA générative comme partenaire d’étude</h2>
-<p>Un assistant d’IA générative est utile à trois moments : pour <strong>expliquer</strong> un message d’erreur, pour <strong>commenter</strong> un bloc de code ligne par ligne, et pour vous <strong>interroger</strong> sur un concept. Il est dangereux à un quatrième : lorsqu’il produit un résultat que vous ne savez pas vérifier. Les modèles écrivent souvent du code destiné à d’anciennes versions des paquets — <code>DataFrame.append</code>, par exemple, n’existe plus depuis pandas 2.0. Exécuter, lire l’erreur, corriger : la boucle est la même que pour votre propre code.</p>
-<div class="step">
-<p><strong>À retenir.</strong> Une question précise avant les données ; un environnement virtuel par projet ; un script qui s’exécute de haut en bas ; et, à côté de chaque résultat, ce qu’il ne permet pas de conclure.</p>
-</div>
+<section id="ce-que-le-cadre-ne-remplace-pas" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="ce-que-le-cadre-ne-remplace-pas"><span class="header-section-number">1.3</span> Ce que le cadre ne remplace pas</h2>
+<p>Un cadre aide à ne rien oublier ; il ne garantit pas que ce que l’on a trouvé soit vrai. La recherche en stratégie guidée seulement par une théorie préalable passe parfois à côté de ce que les données montrent <span class="citation" data-cites="miller2007">(<a href="#ref-miller2007" role="doc-biblioref">Miller 2007</a>)</span>. La suite du livre adopte donc une discipline simple : partir d’une question que le cadre suggère, la réécrire jusqu’à ce qu’elle puisse être fausse, puis aller voir.</p>
+<p>La proposition du travail individuel, à remettre avant la séance 7, demande exactement cela : un cadre stratégique, une question, des données et un plan pour les relier.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
-<div id="ref-mckinney2010" class="csl-entry" role="listitem">
-McKinney, Wes. 2010. <span>«&nbsp;Data Structures for Statistical Computing in Python&nbsp;»</span>. In <em>Proceedings of the 9th Python in Science Conference</em>, 56‑61. <a href="https://doi.org/10.25080/Majora-92bf1922-00a">https://doi.org/10.25080/Majora-92bf1922-00a</a>.
+<div id="ref-miller2007" class="csl-entry" role="listitem">
+Miller, Danny. 2007. <span>«&nbsp;Paradigm Prison, or In Praise of Atheoretic Research&nbsp;»</span>. <em>Strategic Organization</em> 5 (2): 177‑84. <a href="https://doi.org/10.1177/1476127007077558">https://doi.org/10.1177/1476127007077558</a>.
+</div>
+<div id="ref-porter2008" class="csl-entry" role="listitem">
+Porter, Michael E. 2008. <span>«&nbsp;The Five Competitive Forces That Shape Strategy&nbsp;»</span>. <em>Harvard Business Review</em> 86 (1): 78‑93.
 </div>
 </div>
 </section>
@@ -1083,8 +774,8 @@ McKinney, Wes. 2010. <span>«&nbsp;Data Structures for Statistical Computing in 
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./seance-02.html" class="pagination-link" aria-label="Le DataFrame, la table de l'analyste">
-        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Le DataFrame, la table de l’analyste</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./seance-02.html" class="pagination-link" aria-label="Installer la plateforme">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

@@ -1,0 +1,197 @@
+---
+title: "Séance 4 : Pratique"
+subtitle: "Mon entreprise face à son secteur — et que dit la Bourse de neuf acquisitions, une fois le marché retiré ?"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    footer: "MNGT 60439 · Séance 04 pratique · Thierry Warin, PhD · HEC Montréal"
+---
+
+## Plan · L'atelier {.center .scrollable}
+
+1. Quatre-vingt-dix minutes
+2. Avant de commencer
+3. Comparer à son secteur
+4. Nettoyer un fichier d'annonces, et le joindre
+5. Le modèle de marché et les rendements anormaux
+6. Deux figures
+7. Ce que le calcul ne permet pas de conclure
+8. Deux minutes devant la classe
+9. Remettre ; ce qui coûte des points
+
+# Pratique {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Mon entreprise face à son secteur — et que dit la Bourse de neuf acquisitions, une fois le marché retiré ?
+:::
+
+## Quatre-vingt-dix minutes
+
+| | | |
+|---|---|---|
+| **00–15** | Comparer | votre entreprise à **son** secteur, la même année (`transform`, `agg`) |
+| **15–30** | Nettoyer, joindre | un fichier d'annonces de F&A mal formé (`.str`, `to_numeric`, `merge`) |
+| **30–55** | Mesurer | le modèle de marché, les rendements anormaux, le RAC de chaque annonce (`polyfit`, `concat`) |
+| **55–75** | Représenter | une figure adaptée de la galerie PyStatlas, une figure du RAC |
+| **75–80** | Écrire | ce que le calcul ne permet pas de conclure |
+| **80–90** | Dire | **deux minutes** par équipe — c'est la présentation notée |
+
+::: {.warn}
+Équipes de **trois**, sur **un seul** clavier ; on change de clavier à chaque section. La
+personne qui présente est tirée au sort : préparez-vous tous les trois.
+:::
+
+## Avant de commencer
+
+```bash
+python 02-installer-la-plateforme/00-pre-seance/verifier_environnement.py   # tout en OK
+cp 04-manipuler-et-representer/02-pratique/starter/seance04_atelier.py sorties/
+```
+
+Travaillez dans **votre copie**, cellule par cellule (`# %%`, puis `Maj + Entrée`). Le fichier
+se place lui-même à la racine du dépôt. Choisissez **votre entreprise** parmi les 32 :
+
+```python
+MON_ENTREPRISE = "KO"     # un ticker de data/entreprises.csv
+```
+
+Ouvrez la galerie dans un onglet : **[warint.github.io/pystatlas/fr](https://warint.github.io/pystatlas/fr/)**.
+
+::: {.step}
+Si vous avez fait la pré-séance, les cours boursiers sont déjà dans `data/cache/` et la partie 3
+fonctionne sans Internet.
+:::
+
+## 1 · Comparer à son secteur — 15 min
+
+$$\text{écart au secteur}_{i,t} = \text{ROA}_{i,t} - \overline{\text{ROA}}_{\text{secteur}(i),t}$$
+
+| | |
+|---|---|
+| **a** | `roa_secteur` avec `groupby(["secteur", "annee"])["roa"].transform("mean")` |
+| **b** | `ecart_secteur`, puis la série de votre entreprise, 2019–2024 |
+| **c** | La même chose avec la **médiane** du secteur. Le diagnostic change-t-il ? |
+| **d** | Pour 2023, un tableau par secteur avec `groupby().agg()` : `n`, `roa_moyen`, `roa_median` |
+
+::: {.muted}
+`agg` rend une ligne par groupe ; `transform` rend une valeur par ligne. Combien d'entreprises
+dans votre secteur ? Que vaut une moyenne sur trois firmes ?
+:::
+
+## 2 · Nettoyer un fichier d'annonces — 15 min
+
+`02-pratique/donnees/annonces_fa.csv` : neuf annonces d'acquisition réelles, saisies comme
+on les reçoit.
+
+| Problème | Outil |
+|---|---|
+| Séparateur `;`, virgule décimale | `read_csv(sep=";")`, `.str.replace(",", ".")` |
+| `" MSFT"`, `"pfe"`, `"JNJ "` | `.str.strip().str.upper()` |
+| Dates `18/01/2022` en texte | `pd.to_datetime(..., format="%d/%m/%Y")` |
+| `"n.d."` dans une colonne de montants | `pd.to_numeric(..., errors="coerce")` **et** un drapeau |
+| Une annonce en double | `drop_duplicates()` — comptez avant et après |
+
+Puis joignez `entreprise` et `secteur` de l'acquéreur : `merge(..., how="left",
+validate="m:1", indicator=True)`. **Même nombre de lignes avant et après**, sinon arrêtez-vous.
+
+::: {.warn}
+Vérifiez **une** date d'annonce dans le communiqué de presse de l'entreprise. Une étude
+d'événement n'est jamais plus fiable que ses dates.
+:::
+
+## 3 · Le modèle de marché — 25 min
+
+$$R_{i,t} = \alpha_i + \beta_i R_{m,t} + \varepsilon_{i,t} \qquad AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}) \qquad RAC_i = \sum_{t=-5}^{+5} AR_{i,t}$$
+
+1. Complétez les quatre `TODO` de `modele_marche()` : fenêtre d'estimation (jours −130 à −11),
+   `np.polyfit`, rendement anormal, cumul.
+2. Appliquez-la à chaque annonce, ajoutez une colonne `cible`, **empilez** avec `pd.concat`.
+3. Un tableau, une ligne par annonce : `beta`, `rac_naif`, `rac`, `bruit_11j` — trié par `rac`.
+4. **Pour quelles annonces** le simple ajustement du marché et le modèle de marché
+   divergent-ils le plus ? Regardez leur bêta, et ce que le marché a fait dans la fenêtre.
+
+::: {.muted}
+L'annonce de Merck tombe un **dimanche** : `searchsorted` prend le jour de Bourse suivant.
+Les fenêtres sont fixées dans la signature de la fonction — **n'y touchez pas** après avoir vu
+les résultats.
+:::
+
+## 4 · Deux figures — 20 min
+
+**Figure 1 — le modèle de marché d'une annonce de votre choix.**
+[Nuage de points avec statistiques](https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/) :
+rendements du marché (x) et du titre (y) sur la fenêtre d'**estimation**. Les données et la
+statistique sont prêtes dans la cellule ; vous collez le bloc **figure** de la galerie et vous
+réécrivez les textes. → `sorties/seance04_modele.png`
+
+**Figure 2 — le RAC des neuf annonces.** Du matplotlib simple : une ligne par annonce, jours −5
+à +5, ligne verticale à 0, **étiquette au bout de chaque ligne** plutôt qu'une légende.
+→ `sorties/seance04_rac.png`
+
+| Rappel : les quatre gestes | |
+|---|---|
+| **Trouver · Copier** | La page est indiquée dans la cellule ; ne gardez que le bloc qui commence à `fig` |
+| **Remplacer** | Gardez les noms `x`, `y`, `res`, `ci`, `fit`, `grid`, `band` |
+| **Réécrire** | Titre-message (le bêta sort du code), axes en %, sous-titre en français, source |
+
+## 5 · Ce que le calcul ne permet pas de conclure — 5 min
+
+En trois à cinq lignes, dans un commentaire à la fin du script :
+
+- pourquoi ces RAC **ne prouvent pas** qu'une acquisition crée ou détruit de la valeur ;
+- au moins **deux** limites (nombre d'annonces, événements confondants dans la fenêtre, date de
+  l'annonce, bêta estimé, absence de test, valeur pour la cible ignorée…) ;
+- ce qu'il faudrait pour conclure — le test (séance 5), l'échantillon (cas F&A, séance 8).
+
+## 6 · Deux minutes devant la classe — la présentation notée
+
+Chaque équipe de trois, **deux minutes**, une seule figure à l'écran :
+
+| | |
+|---|---|
+| **Un message** | « Une fois le marché retiré, l'annonce de … s'accompagne d'un RAC de … % » |
+| **Un appui** | Votre figure 2 (ou la figure 1), avec le chiffre qui sort du code |
+| **Une limite** | Ce que ce chiffre ne permet pas de conclure |
+
+Note : **3** (correct), **4** (très bon), **5** (excellent). Les **six meilleures** notes de
+l'équipe sur la session comptent pour 30 % — voir [`EVALUATION.md`](https://github.com/warint/MNGT60439/blob/main/EVALUATION.md).
+
+## Remettre
+
+Sur ZoneCours, avant la fin de la journée :
+
+- votre copie de `seance04_atelier.py`, qui **s'exécute de haut en bas sans erreur** ;
+- `sorties/seance04_modele.png` et `sorties/seance04_rac.png`.
+
+Si vous avez utilisé l'IA, déclarez-le en tête du script : la requête, et ce que vous avez
+vérifié.
+
+## Ce qui coûte des points
+
+| | |
+|---|---|
+| Un `merge` qui change le nombre de lignes sans explication | Les doublons silencieux faussent tout ce qui suit |
+| Une fenêtre d'estimation qui chevauche l'événement | L'annonce contamine le « normal » |
+| Une fenêtre d'événement ajustée après avoir vu le résultat | C'est fabriquer le résultat |
+| Un titre qui décrit (« RAC par annonce ») au lieu d'affirmer | |
+| Un axe sans unité, une figure sans source, du texte resté en anglais | |
+| « L'acquisition a créé de la valeur » | Trois mots de trop pour neuf annonces et aucun test |
+
+**Séance 5 :** statistiques, régression, panel et effets fixes — le test qui manque aujourd'hui.

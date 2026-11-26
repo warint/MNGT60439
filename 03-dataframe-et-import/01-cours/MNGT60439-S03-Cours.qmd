@@ -1,0 +1,856 @@
+---
+title: "Séance 3 : Le DataFrame et l'importation des données"
+subtitle: "Quelles entreprises créent le plus de valeur — et d'où viennent les chiffres ?"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+jupyter: mngt60439
+execute:
+  echo: true
+  warning: false
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 03 · Thierry Warin, PhD · HEC Montréal"
+---
+
+```{python}
+#| include: false
+# Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
+import os, sys
+os.chdir("../..")
+sys.path.insert(0, "slides")
+import pandas as pd
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 140)
+```
+
+## Plan · La séance {.center .scrollable}
+
+**Première partie — le DataFrame**
+
+1. « Créer de la valeur » : quatre réponses possibles
+2. Lire un DataFrame : Series, types, `shape`, `info`
+3. Sélectionner, filtrer, trier
+4. Créer des colonnes — et se méfier d'un dénominateur
+5. Résumer par groupe ; les valeurs manquantes
+
+**Seconde partie — importer**
+
+6. Le fichier CSV et ses pièges ; une URL ; le cache
+7. Les API : `requests`, paramètres, JSON, clés, limites de débit
+8. SQL : SQLite, DuckDB
+9. **WRDS** : Compustat et CRSP depuis Python
+10. Documenter : la fiche de provenance
+
+## À quoi sert la séance 3 {.scrollable}
+::::: columns
+
+:::: {.column width="33%"}
+
+### La stratégie
+
+- Distinguer **taille** (résultat net) et **performance** (marge, ROA, ROE)
+- Dire pourquoi un classement change quand on change de mesure
+- Savoir d'où vient chaque chiffre : producteur, unité, date, licence
+
+::::
+
+:::: {.column width="33%"}
+
+### Le Python
+
+- Sélectionner, filtrer, créer des colonnes, `groupby().agg()`
+- `pd.read_csv` et ses options ; `requests.get` et le JSON
+- `pd.read_sql`, DuckDB, et le paquet `wrds`
+
+::::
+
+:::: {.column width="33%"}
+
+### La méthode
+
+- Vérifier la **forme** d'un résultat après chaque opération
+- Télécharger **une fois**, relire en local (le cache)
+- Ne jamais écrire une clé, un mot de passe ou un courriel dans le code
+
+::::
+
+:::::
+
+# « Créer de la valeur » {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Quatre réponses à une même question
+
+*Quelle entreprise crée le plus de valeur ?* Cela dépend de ce que l'on mesure.
+
+| Mesure | Formule | Elle répond à… |
+|---|---|---|
+| **Résultat net** | profit après impôts | Qui gagne le plus d'argent, en dollars ? |
+| **Marge nette** | résultat net / chiffre d'affaires | Combien reste-t-il de chaque dollar vendu ? |
+| **ROA** | résultat net / actifs totaux | Combien rapporte chaque dollar d'actifs ? |
+| **ROE** | résultat net / capitaux propres | Combien rapporte chaque dollar des actionnaires ? |
+
+::: {.warn}
+Aucune de ces mesures n'est « la » création de valeur. La finance la définit par rapport au coût
+du capital ; la stratégie, par rapport aux concurrents. Aujourd'hui, on apprend à **calculer**
+les quatre, à voir **pourquoi elles ne s'accordent pas** — puis à aller chercher soi-même les
+données qui les nourrissent.
+:::
+
+## Le fichier de départ
+
+```{python}
+import pandas as pd
+
+entreprises = pd.read_csv("data/entreprises.csv")
+entreprises.head()
+```
+
+Une ligne = **une entreprise × un exercice**. Montants en **millions de dollars US**, tirés des
+états financiers déposés à la SEC. Établir ce que représente une ligne est la première chose à
+faire devant un tableau.
+
+# Lire un DataFrame {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Des Series côte à côte, chacune avec son type
+
+```{python}
+ventes = entreprises["chiffre_affaires"]
+print(type(entreprises).__name__, "→", type(ventes).__name__)
+entreprises.dtypes
+```
+
+- Une **Series** : une colonne, avec un **index** (l'étiquette de chaque ligne) et un **type**.
+- Un **DataFrame** : plusieurs Series qui partagent le même index.
+- `float64` contient les nombres à virgule **et les valeurs manquantes** (`NaN`) : c'est pourquoi
+  des millions ronds sont des `float`.
+
+## Regarder avant de calculer : `shape`, `info`
+
+```{python}
+print(entreprises.shape)       # (lignes, colonnes)
+entreprises.info()
+```
+
+`info()` dit, pour chaque colonne, **combien de valeurs ne sont pas manquantes**. Lisez cette
+colonne en premier. Puis `describe()` : le `min` de `resultat_net` est **négatif**, et la moyenne
+dépasse de loin la médiane — quelques géants la tirent.
+
+# Sélectionner, filtrer, trier {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Colonnes : `[ ]` et `[[ ]]` · lignes : `.loc` et `.iloc`
+
+```{python}
+une = entreprises["entreprise"]                                        # une Series
+plusieurs = entreprises[["entreprise", "annee", "chiffre_affaires"]]   # un DataFrame
+print(type(une).__name__, une.shape, "|", type(plusieurs).__name__, plusieurs.shape)
+
+par_ticker = entreprises[entreprises["annee"] == 2023].set_index("ticker")
+par_ticker.loc[["TSLA", "F", "GM"], ["entreprise", "chiffre_affaires", "resultat_net"]]
+```
+
+| | `.loc[lignes, colonnes]` | `.iloc[lignes, colonnes]` |
+|---|---|---|
+| Sélectionne par | **étiquette** (nom, valeur d'index) | **position** (0, 1, 2…) |
+| `0:3` inclut | la borne de fin | **pas** la borne de fin |
+
+## Filtrer : un masque booléen
+
+```{python}
+masque = entreprises["annee"] == 2023
+print(masque.sum(), "lignes sont vraies")
+
+grosses_tech_2023 = entreprises[
+    (entreprises["annee"] == 2023)
+    & (entreprises["secteur"] == "Technologie")
+    & ~(entreprises["chiffre_affaires"] < 100_000)
+]
+grosses_tech_2023[["entreprise", "chiffre_affaires"]]
+```
+
+::: {.warn}
+`&` (et), `|` (ou), `~` (non) — **pas** `and`, `or`, `not`. Et des **parenthèses** autour de
+chaque condition.
+:::
+
+## `isin`, `between`, `query`
+
+```{python}
+auto_energie = entreprises[
+    entreprises["secteur"].isin(["Automobile", "Énergie"])
+    & entreprises["annee"].between(2022, 2023)          # les deux bornes sont incluses
+]
+print(auto_energie.shape)
+
+entreprises.query("annee == 2023 and resultat_net < 0")[["entreprise", "secteur", "resultat_net"]]
+```
+
+Dans `query`, on écrit `and`/`or` et les noms de colonnes sans guillemets.
+
+::: {.check}
+Un filtre qui ne garde **aucune** ligne ne lève pas d'erreur : il se tait. D'où le `print(x.shape)`.
+:::
+
+## Trier et classer : `nlargest`
+
+```{python}
+a23 = entreprises[entreprises["annee"] == 2023]
+a23.nlargest(5, "chiffre_affaires")[["entreprise", "secteur", "chiffre_affaires", "resultat_net"]]
+```
+
+Le classement par **ventes** n'est pas celui par **résultat** : les détaillants vendent beaucoup
+et gardent peu. `sort_values("x", ascending=False)` trie le tableau entier.
+
+# Créer des colonnes {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Quatre ratios, une ligne chacun
+
+```{python}
+df = entreprises.copy()
+df["marge_nette"] = df["resultat_net"] / df["chiffre_affaires"]
+df["roa"] = df["resultat_net"] / df["actifs_totaux"]
+df["roe"] = df["resultat_net"] / df["capitaux_propres"]
+df["intensite_rd"] = df["rd"] / df["chiffre_affaires"]
+
+df.loc[df["annee"] == 2023, ["entreprise", "marge_nette", "roa", "roe", "intensite_rd"]].head(5).round(3)
+```
+
+L'opération est **vectorisée** : une division de colonnes divise les 480 lignes d'un coup, sans
+boucle.
+
+## Le classement change avec la mesure
+
+```{python}
+a23 = df[df["annee"] == 2023]
+cols = ["entreprise", "marge_nette", "roa"]
+print(a23.nlargest(5, "marge_nette")[cols].round(3).to_string(index=False))
+print()
+print(a23.nlargest(5, "roa")[cols].round(3).to_string(index=False))
+```
+
+## Un ratio peut mentir : le ROE
+
+```{python}
+a23[a23["capitaux_propres"] < 0][["entreprise", "resultat_net", "capitaux_propres", "roe"]]
+```
+
+::: {.warn}
+Des capitaux propres **négatifs** (rachats d'actions massifs, pertes accumulées) rendent le ROE
+absurde : McDonald's affiche un ROE négatif alors qu'elle est très rentable, et Boeing, qui
+**perd** de l'argent, un ROE **positif** — deux négatifs font un positif. Avant d'interpréter
+un ratio, regardez son **dénominateur**.
+:::
+
+## pandas 3 : une sélection est une copie
+
+```{python}
+tesla = entreprises[entreprises["ticker"] == "TSLA"]
+tesla["chiffre_affaires"] = 0              # modifie la sélection…
+print(entreprises.loc[entreprises["ticker"] == "TSLA", "chiffre_affaires"].head(3).tolist())
+```
+
+Depuis pandas 3.0, modifier `tesla` ne touche jamais `entreprises`. Pour modifier l'original, on
+écrit dans l'original : `entreprises.loc[condition, "colonne"] = valeur`.
+
+::: {.muted}
+Le vieux message `SettingWithCopyWarning`, que l'IA mentionne encore souvent, n'existe plus.
+:::
+
+# Résumer par groupe {background-color="#E3120B" style="color:#F7F4ED"}
+
+## `groupby` : découper, appliquer, combiner
+
+```{python}
+(a23.groupby("secteur")
+    .agg(n=("ticker", "count"),
+         ventes_totales=("chiffre_affaires", "sum"),
+         marge_mediane=("marge_nette", "median"),
+         intensite_rd=("intensite_rd", "mean"))
+    .sort_values("marge_mediane", ascending=False)
+    .round(3))
+```
+
+::: {.warn}
+Médiane de **3 entreprises** pour l'automobile, **une seule** pour les médias : la colonne `n`
+n'est pas décorative. Un résumé sans son effectif ne se lit pas.
+:::
+
+## Les valeurs manquantes : une absence qui a un sens
+
+```{python}
+(entreprises.groupby("secteur")["rd"]
+    .apply(lambda s: s.isna().mean())
+    .sort_values(ascending=False)
+    .round(2))
+```
+
+::: {.step}
+Les détaillants et les restaurants ne publient **pas** de ligne R-D. Ce n'est pas une R-D nulle —
+c'est une R-D **non mesurée**. Par défaut, `mean`, `sum`, `median` **ignorent** les `NaN` : votre
+moyenne porte alors sur un sous-ensemble, qu'il faut nommer.
+:::
+
+Jusqu'ici, le fichier était **fourni**. Dans votre projet, il ne le sera pas.
+
+# Importer : une question, plusieurs sources {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Ce qu'il faudrait réunir {.scrollable}
+
+« Tesla est-elle bonne pour l'environnement ? » À la séance 2, nous avons écrit les questions
+précises. Chacune appelle **une source différente**, servie d'une **façon différente** :
+
+| Ce qu'on veut savoir | Source | Comment on l'obtient |
+|---|---|---|
+| Taille et rentabilité de Tesla, Ford, GM | SEC, via `data/entreprises.csv` | **Fichier CSV** local |
+| Émissions de CO₂ par habitant, par pays | Our World in Data | **URL** d'un fichier en ligne |
+| Ce que le marché pense de Tesla | Yahoo Finance | **Paquet** `yfinance` |
+| Part de l'électricité renouvelable | Banque mondiale | **API** web |
+| Les déclarations financières détaillées | SEC EDGAR | **API** avec un en-tête obligatoire |
+| Les données du cours, réunies | `data/strategie.db` | **Base de données** SQL |
+| Comptes et cours de **toutes** les entreprises cotées | Compustat, CRSP | **WRDS** (abonnement HEC Montréal) |
+
+::: {.step}
+Une voiture électrique roule avec l'électricité **du pays où elle roule**. La question
+environnementale est donc aussi une question de **pays** — d'où les sources internationales.
+:::
+
+# Le CSV, une URL, le cache {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Le même fichier, « à la française » {.scrollable}
+
+Excel en français enregistre un CSV avec **`;`** entre les colonnes, **`,`** pour la décimale, et
+un encodage Windows. Ouvrons `data/entreprises_fr.csv` comme si de rien n'était :
+
+```{python}
+mal = pd.read_csv("data/entreprises_fr.csv", encoding="cp1252")
+print(mal.shape)
+mal.head(2)
+```
+
+::: {.warn}
+Aucune erreur, et pourtant **une seule colonne** : pandas a cherché des virgules, n'a trouvé que
+des points-virgules, et a tout mis dans la même case. Toujours vérifier `.shape` après un import.
+:::
+
+## Les trois options qui règlent tout {.scrollable}
+
+```{python}
+bon = pd.read_csv(
+    "data/entreprises_fr.csv",
+    sep=";",            # séparateur de colonnes
+    decimal=",",        # séparateur décimal
+    encoding="cp1252",  # encodage Windows (« latin » d'Excel)
+)
+print(bon.shape, bon["chiffre_affaires"].dtype)
+```
+
+Si `decimal=","` manque, `"96773,0"` reste du **texte** : impossible d'en faire la moyenne. Le
+**type** d'une colonne dit si l'import a réussi.
+
+| Pour lire moins | |
+|---|---|
+| `nrows=5` | un coup d'œil sur un gros fichier |
+| `usecols=[...]` | seulement les colonnes utiles |
+| `dtype={...}` | imposer un type plutôt que le laisser deviner |
+
+::: {.muted}
+Excel : `pd.read_excel("fichier.xlsx", sheet_name="…")` et `df.to_excel(..., index=False)`.
+:::
+
+## Une règle avant d'aller en ligne : télécharger une fois {.scrollable}
+
+Le réseau de la salle est lent, les serveurs changent leurs fichiers, et certains limitent le
+nombre de requêtes. On télécharge **une fois**, on garde une copie, on relit la copie.
+
+```{python}
+from pathlib import Path
+
+CACHE = Path("data/cache")
+CACHE.mkdir(parents=True, exist_ok=True)
+
+def charger(nom, telecharger):
+    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
+    fichier = CACHE / f"{nom}.parquet"
+    if fichier.exists():
+        return pd.read_parquet(fichier)
+    df = telecharger()
+    df.to_parquet(fichier)
+    return df
+```
+
+`telecharger` est une **fonction** que l'on passe à `charger` ; elle ne s'exécute que si la
+copie locale manque. Pour forcer un nouveau téléchargement : effacez le fichier.
+
+## Une URL se lit comme un fichier {.scrollable}
+
+```{python}
+URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
+
+co2 = charger("owid_co2", lambda: pd.read_csv(
+    URL_CO2, usecols=["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]))
+print(co2.shape)
+co2[co2["iso_code"].isin(["USA", "CAN", "CHN", "NOR", "POL"]) & (co2["year"] == 2023)]
+```
+
+`lambda: …` écrit une petite fonction sans nom : « quand on t'appellera, lis ce fichier ».
+
+::: {.muted}
+macOS, `CERTIFICATE_VERIFY_FAILED` : Applications → Python 3.x → `Install Certificates.command`
+(pré-séance). Les tableaux **dans** une page web : séance 6, avec le *web scraping*.
+:::
+
+## Les paquets qui parlent aux sources {.scrollable}
+
+```{python}
+import yfinance as yf
+
+def cours():
+    brut = yf.download(["TSLA", "F", "GM"], start="2020-01-01", end="2025-01-01",
+                       auto_adjust=True, progress=False)
+    return brut["Close"]            # cours de clôture ajustés (dividendes, fractionnements)
+
+prix = charger("cours_auto", cours)
+prix.resample("YE").last().pct_change().dropna().round(2)
+```
+
+- Rendement par année civile : en 2021, Ford a fait **mieux** que Tesla.
+- `yfinance` n'est **pas** un produit officiel de Yahoo, et ses données **ne se redistribuent
+  pas**. Pour la recherche, la référence est **CRSP**, via WRDS — on y vient.
+- Même logique : `wbgapi` (Banque mondiale), `fredapi` (Réserve fédérale)… Un paquet n'est
+  qu'une **API emballée**.
+
+# Interroger une API {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Une API, c'est une URL qui répond avec des données {.scrollable}
+
+```text
+https://api.worldbank.org/v2/country/CAN;USA;CHN/indicator/EG.ELC.RNEW.ZS?format=json&date=2015:2022
+└──────── serveur ──────┘└──── ressource : quels pays, quel indicateur ───┘└──── paramètres ────┘
+```
+
+| Élément | Rôle |
+|---|---|
+| **Point d'accès** (*endpoint*) | L'adresse de la ressource |
+| **Paramètres** | Ce qu'on filtre : années, format, taille de page |
+| **En-têtes** (*headers*) | Qui demande : `User-Agent`, clé d'accès |
+| **Code de statut** | `200` = OK, `404` = introuvable, `429` = trop de requêtes, `401`/`403` = refusé |
+| **Réponse** | Le plus souvent du **JSON** : listes et dictionnaires imbriqués |
+
+::: {.step}
+Avant d'écrire une ligne : **lire la documentation** de l'API. Elle donne les points d'accès, les
+paramètres, les limites de débit et la licence.
+:::
+
+## `requests.get` : la requête {.scrollable}
+
+```{python}
+import requests
+
+url = "https://api.worldbank.org/v2/country/CAN;USA;CHN;NOR;POL/indicator/EG.ELC.RNEW.ZS"
+parametres = {"format": "json", "date": "2015:2022", "per_page": 100}
+
+reponse = requests.get(url, params=parametres, timeout=30)
+print(reponse.status_code)
+print(reponse.url)
+```
+
+- `params=` construit la fin de l'URL pour vous, avec les bons `?` et `&` — on ne colle pas du
+  texte dans une URL.
+- `timeout=30` évite d'attendre indéfiniment un serveur muet.
+- `reponse.raise_for_status()` arrête le script si le statut n'est pas `200` : on ne lit jamais
+  le JSON d'une requête qui a échoué.
+
+## Lire le JSON {.scrollable}
+
+```{python}
+donnees = reponse.json()
+print(type(donnees), len(donnees))
+print(donnees[0])                 # l'en-tête : pages, total
+donnees[1][0]                     # la première observation
+```
+
+La Banque mondiale renvoie une **liste de deux éléments** : les métadonnées (`page`, `pages`,
+`total`), puis la liste des observations. Chaque observation est un dictionnaire, parfois
+imbriqué. Chaque API a **sa** structure : on l'explore avec `type`, `len`, `.keys()`.
+
+## Du JSON au DataFrame {.scrollable}
+
+```{python}
+lignes = [
+    {"iso3": obs["countryiso3code"], "annee": int(obs["date"]), "renouv_pct": obs["value"]}
+    for obs in donnees[1]
+]
+elec = pd.DataFrame(lignes)
+elec.pivot(index="annee", columns="iso3", values="renouv_pct").round(1).tail(4)
+```
+
+Part de l'électricité produite à partir de sources renouvelables (%). Une Tesla au Canada ou en
+Norvège roule surtout à l'hydroélectricité ; en Pologne ou en Chine, surtout au charbon. La
+ligne 2022 est vide : la série publiée s'arrête en 2021 — une source a toujours un **retard**.
+
+::: {.muted}
+Pour un JSON très imbriqué : `pd.json_normalize(donnees[1])` aplatit les dictionnaires en colonnes.
+:::
+
+## La pagination, et la politesse {.scrollable}
+
+```{python}
+import time
+
+def banque_mondiale(indicateur, pays="all", dates="2015:2022"):
+    """Toutes les pages d'un indicateur de la Banque mondiale, dans un DataFrame."""
+    url = f"https://api.worldbank.org/v2/country/{pays}/indicator/{indicateur}"
+    page, lignes = 1, []
+    while True:
+        r = requests.get(url, params={"format": "json", "date": dates,
+                                      "per_page": 1000, "page": page}, timeout=60)
+        r.raise_for_status()                      # stoppe net si le statut n'est pas 200
+        meta, obs = r.json()
+        lignes += [{"iso3": o["countryiso3code"], "annee": int(o["date"]),
+                    "valeur": o["value"]} for o in obs]
+        if page >= meta["pages"]:
+            return pd.DataFrame(lignes)
+        page += 1
+        time.sleep(0.2)                           # une pause entre deux requêtes
+
+tous = charger("wb_renouv_tous", lambda: banque_mondiale("EG.ELC.RNEW.ZS"))
+print(tous.shape)
+```
+
+Une réponse qui ne tient pas sur une page l'annonce dans ses métadonnées : on **boucle**, avec
+une pause, et on met le résultat **en cache**.
+
+## Les en-têtes : s'identifier auprès de la SEC {.scrollable}
+
+```{python}
+import os
+
+# La SEC exige un User-Agent qui vous identifie : « Prénom Nom courriel ».
+# On le lit dans une variable d'environnement, jamais écrit dans le code.
+ua = os.environ.get("SEC_USER_AGENT", "HEC Montreal MNGT60439 course")
+
+def faits_tesla():
+    url = "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json"
+    r = requests.get(url, headers={"User-Agent": ua}, timeout=60)
+    r.raise_for_status()
+    ventes = r.json()["facts"]["us-gaap"]["RevenueFromContractWithCustomerExcludingAssessedTax"]
+    return pd.DataFrame(ventes["units"]["USD"])
+
+brut = charger("sec_tesla_ventes", faits_tesla)
+annuel = brut[brut["frame"].fillna("").str.fullmatch(r"CY\d{4}")]
+annuel.assign(ventes_G=annuel["val"] / 1e9)[["frame", "ventes_G", "form", "end"]].tail(4)
+```
+
+Une même année de ventes figure dans plusieurs dépôts ; le champ `frame` désigne la valeur
+retenue par année civile. C'est ce que fait `scripts/build_course_data.py` pour les 32 entreprises.
+
+## Les règles du jeu d'une API {.scrollable}
+
+| Règle | SEC EDGAR | Banque mondiale | FRED (Réserve fédérale) |
+|---|---|---|---|
+| Identification | `User-Agent` avec courriel | Aucune | **Clé d'API** gratuite |
+| Limite de débit | 10 requêtes / seconde | Raisonnable | 120 requêtes / minute |
+| Licence | Domaine public | CC BY 4.0 | Selon la série |
+
+Dépasser la limite donne un **`429`** ou un **`403`**, parfois un blocage de quelques minutes.
+
+| Réflexe | Pourquoi |
+|---|---|
+| `time.sleep(...)` dans toute boucle de requêtes | rester sous la limite |
+| Réessayer après une pause si `429` | la limite se réinitialise |
+| **Mettre en cache** chaque réponse | ne jamais redemander ce qu'on a déjà |
+| Noter la **date d'accès** | une API renvoie les données d'aujourd'hui, révisées |
+
+## Une clé d'API ne s'écrit jamais dans le code {.scrollable}
+
+```{python}
+#| eval: false
+import os, requests
+
+cle = os.environ["FRED_API_KEY"]          # définie dans le terminal, pas ici
+r = requests.get("https://api.stlouisfed.org/fred/series/observations",
+                 params={"series_id": "DCOILWTICO", "api_key": cle, "file_type": "json",
+                         "observation_start": "2020-01-01"}, timeout=30)
+petrole = pd.DataFrame(r.json()["observations"])[["date", "value"]]
+```
+
+```bash
+export FRED_API_KEY="votre-cle"            # macOS / Linux (ajoutez-la à ~/.zshrc)
+setx FRED_API_KEY "votre-cle"              # Windows (rouvrez le terminal ensuite)
+```
+
+::: {.warn}
+Une clé publiée sur GitHub est trouvée par des robots **en quelques minutes**. Si cela arrive :
+révoquez-la sur le site du fournisseur, puis créez-en une autre. L'effacer du dépôt ne suffit pas.
+:::
+
+# Les bases de données : SQL {background-color="#E3120B" style="color:#F7F4ED"}
+
+## `SELECT … FROM … WHERE` sur SQLite {.scrollable}
+
+```{python}
+import sqlite3
+
+con = sqlite3.connect("data/strategie.db")
+requete = """
+SELECT entreprise, annee, chiffre_affaires, resultat_net
+FROM entreprises
+WHERE secteur = ? AND annee >= ?
+ORDER BY annee, chiffre_affaires DESC
+"""
+pd.read_sql(requete, con, params=("Automobile", 2023))
+```
+
+- SQLite : une base **dans un seul fichier**, livrée avec Python. `data/strategie.db` contient
+  les tables `entreprises`, `pays`, `secteurs`.
+- `SELECT` choisit les colonnes, `FROM` la table, `WHERE` les lignes, `ORDER BY` l'ordre.
+- Les valeurs passent par `params=`, **jamais** par du texte collé dans la requête : « McDonald's »
+  la casserait, et un texte malveillant la détournerait (injection SQL).
+
+## `GROUP BY` et `JOIN` : agréger et relier dans la base {.scrollable}
+
+```{python}
+pd.read_sql("""
+SELECT e.secteur,
+       COUNT(DISTINCT e.ticker)                                      AS n,
+       ROUND(SUM(e.chiffre_affaires) / 1000, 1)                      AS ventes_milliards,
+       ROUND(SUM(e.chiffre_affaires) / 1000 / p.pib_milliards_usd * 100, 1) AS pct_pib_usa
+FROM entreprises AS e
+JOIN pays AS p ON p.iso3 = e.pays_siege AND p.annee = e.annee
+WHERE e.annee = 2023
+GROUP BY e.secteur
+ORDER BY ventes_milliards DESC
+LIMIT 5
+""", con)
+```
+
+```{python}
+#| include: false
+con.close()
+```
+
+La **clé** relie les tables : ici le pays du siège et l'année. C'est le `groupby` et (séance 4)
+le `merge` de pandas, exécutés **dans la base** : seul le résultat voyage jusqu'à vous.
+
+## DuckDB : du SQL directement sur un fichier {.scrollable}
+
+```{python}
+import duckdb
+
+duckdb.sql("""
+SELECT ticker, chiffre_affaires, resultat_net
+FROM 'data/entreprises.csv'
+WHERE annee = 2024
+ORDER BY chiffre_affaires DESC
+LIMIT 5
+""").df()
+```
+
+Aucune base à créer : DuckDB lit le CSV (ou un fichier parquet) **comme une table**. Sur de gros
+fichiers, il est souvent bien plus rapide que pandas.
+
+# WRDS {background-color="#E3120B" style="color:#F7F4ED"}
+
+## WRDS : la bibliothèque de données de la recherche en gestion {.scrollable}
+
+*Wharton Research Data Services* : un **guichet unique** vers les bases que citent les articles
+de stratégie et de finance. HEC Montréal y est abonnée ; les bases accessibles dépendent de
+l'abonnement.
+
+| Base | Contenu | Sert à… |
+|---|---|---|
+| **Compustat** (S&P) | États financiers de toutes les entreprises cotées, depuis 1950 | performance comptable, R-D, taille |
+| **CRSP** | Cours, rendements, capitalisation, quotidiens et mensuels | études d'événement (séance 4) |
+| **Execucomp** | Rémunération des dirigeants | séance 11 |
+| **BoardEx, ISS, IBES, Thomson/LSEG…** | Conseils, gouvernance, analystes, F&A | selon votre projet |
+
+::: {.step}
+Techniquement, WRDS est un **serveur PostgreSQL** : on l'interroge en **SQL**, exactement comme
+`strategie.db` — mais à distance, avec un compte, et sur des milliards de lignes.
+:::
+
+## Obtenir l'accès — pré-séance {.scrollable}
+
+1. Demander un compte sur <https://wrds-www.wharton.upenn.edu/register/> avec votre courriel
+   **@hec.ca**. La demande est approuvée par le représentant WRDS de HEC Montréal
+   (bibliothèque) : comptez **quelques jours**.
+2. Activer l'authentification à deux facteurs demandée par WRDS.
+3. Installer le paquet `wrds` dans `.venv` :
+
+```bash
+python -m pip install psycopg2-binary sqlalchemy
+python -m pip install --no-deps wrds
+```
+
+::: {.warn}
+`--no-deps` est voulu : la version 3.5 du paquet `wrds` réclame pandas < 2.3 et, installée sans
+cette option, **rétrograde** le pandas 3 du cours.
+:::
+
+::: {.muted}
+Sans Python : le site de WRDS offre des formulaires de requête qui exportent un CSV — utile pour
+explorer une base avant d'écrire du SQL.
+:::
+
+## Se connecter, et ranger son mot de passe {.scrollable}
+
+```{python}
+#| eval: false
+import wrds
+
+db = wrds.Connection(wrds_username="votre_identifiant")   # demande le mot de passe
+db.create_pgpass_file()                                   # une fois : crée ~/.pgpass
+```
+
+- La première connexion demande le mot de passe (et la validation à deux facteurs), puis propose
+  de créer le fichier **`.pgpass`** (`pgpass.conf` sous Windows).
+- Ensuite, `wrds.Connection(wrds_username="…")` se connecte **sans rien demander**.
+- `db.close()` à la fin du script.
+
+::: {.warn}
+`.pgpass` vit dans votre **dossier personnel**, pas dans le dossier du projet : votre mot de passe
+n'entre jamais dans un script ni dans un dépôt Git. C'est la même règle que pour les clés d'API.
+:::
+
+## Explorer : bibliothèques, tables, colonnes {.scrollable}
+
+```{python}
+#| eval: false
+db.list_libraries()                     # les bases (« schémas ») auxquelles HEC est abonnée
+db.list_tables(library="comp")          # les tables de Compustat
+db.describe_table(library="comp", table="funda")     # colonnes, types, descriptions
+db.get_table(library="comp", table="funda", rows=5,
+             columns=["gvkey", "tic", "conm", "fyear", "sale", "ni"])   # un aperçu
+```
+
+| Table | Une ligne = | Identifiant |
+|---|---|---|
+| `comp.funda` | entreprise × exercice (Amérique du Nord, annuel) | `gvkey` |
+| `comp.fundq` | entreprise × trimestre | `gvkey` |
+| `crsp.msf` / `crsp.dsf` | titre × mois / × jour | `permno` |
+| `crsp.msenames` | historique des noms et symboles d'un titre | `permno` |
+
+::: {.muted}
+Le code de ces diapositives **n'est pas exécuté** ici : il exige un compte. Aucune sortie n'est
+montrée plutôt qu'une sortie inventée.
+:::
+
+## Compustat : `comp.funda` {.scrollable}
+
+```{python}
+#| eval: false
+funda = db.raw_sql("""
+    SELECT gvkey, tic, conm, fyear, datadate,
+           sale, ni, at, ceq, xrd
+    FROM comp.funda
+    WHERE tic IN %(tickers)s
+      AND fyear BETWEEN 2010 AND 2024
+      AND indfmt = 'INDL' AND datafmt = 'STD' AND popsrc = 'D' AND consol = 'C'
+    ORDER BY tic, fyear
+""", params={"tickers": ("TSLA", "F", "GM")}, date_cols=["datadate"])
+```
+
+| Compustat | Notre fichier | |
+|---|---|---|
+| `sale`, `ni`, `at`, `ceq`, `xrd` | `chiffre_affaires`, `resultat_net`, `actifs_totaux`, `capitaux_propres`, `rd` | millions $ |
+| `fyear`, `datadate` | `annee` | exercice, date de clôture |
+| `gvkey` | `cik` | l'identifiant **permanent** — un `tic` change, se réutilise |
+
+::: {.warn}
+Les quatre filtres `indfmt`, `datafmt`, `popsrc`, `consol` sont **obligatoires** : sans eux, une
+même entreprise-année revient en plusieurs formats, et vos moyennes comptent des doublons.
+:::
+
+## CRSP : les rendements {.scrollable}
+
+```{python}
+#| eval: false
+msf = db.raw_sql("""
+    SELECT a.permno, b.ticker, a.date, a.ret, a.prc, a.shrout
+    FROM crsp.msf AS a
+    JOIN crsp.msenames AS b
+      ON a.permno = b.permno AND a.date BETWEEN b.namedt AND b.nameendt
+    WHERE b.ticker IN %(tickers)s AND a.date >= %(debut)s
+    ORDER BY a.permno, a.date
+""", params={"tickers": ("TSLA", "F", "GM"), "debut": "2020-01-01"}, date_cols=["date"])
+```
+
+- `ret` : le rendement du mois, **dividendes compris** ; `permno` : l'identifiant permanent du titre.
+- La jointure avec `msenames` retrouve le symbole **valide à chaque date**.
+- `crsp.dsf` : la même chose au **jour** — la matière première du modèle de marché et des
+  rendements anormaux (séance 4).
+
+::: {.muted}
+CRSP remplace progressivement ces tables par un nouveau format (`crsp.msf_v2`, `crsp.dsf_v2`,
+autres noms de colonnes). `db.list_tables(library="crsp")` dit ce que vous avez.
+:::
+
+## WRDS : les règles du jeu {.scrollable}
+
+| Règle | Ce que cela veut dire |
+|---|---|
+| **Filtrer dans la requête** | `WHERE` et la liste des colonnes d'abord ; jamais `SELECT *` sur `comp.funda` |
+| **Mettre en cache** | `charger("compustat_auto", lambda: db.raw_sql(...))` — une requête, une fois |
+| **Ne pas redistribuer** | Les données sont sous licence : **pas** dans un dépôt GitHub public, pas dans un travail remis. On remet le **code** qui les obtient |
+| **Citer** | la base, la table, la date d'extraction : « Compustat North America, `comp.funda`, via WRDS, consulté le … » |
+| **L'accès est personnel** | un compte par personne ; il se termine avec vos études |
+
+::: {.step}
+`data/cache/` n'est pas versionné : c'est précisément ce qui permet d'y garder des extraits WRDS
+sans les publier.
+:::
+
+# Documenter {background-color="#E3120B" style="color:#F7F4ED"}
+
+## La fiche de provenance {.scrollable}
+
+Copies de travail en **parquet** (compact, garde les types), résultats remis en **CSV** (lisible
+par tous). Et pour chaque source du dossier, une ligne :
+
+| Donnée | Producteur | Accès | Date d'accès | Unité | Licence |
+|---|---|---|---|---|---|
+| Ventes, résultat | SEC EDGAR | API `companyfacts` | 2026-11-06 | M$ US courants | Domaine public |
+| CO₂ par habitant | Global Carbon Project via OWID | URL CSV | 2026-11-06 | t CO₂ / hab. | CC BY 4.0 |
+| Électricité renouvelable | Banque mondiale | API v2 | 2026-11-06 | % de la production | CC BY 4.0 |
+| Cours boursiers | Yahoo Finance | `yfinance` | 2026-11-06 | $ US ajustés | Usage personnel |
+| États financiers | Compustat (S&P) | WRDS, `comp.funda` | *à l'extraction* | M$ US | Abonnement HEC, non redistribuable |
+
+::: {.step}
+La proposition que vous remettez avant la séance 7 demande une **analyse de faisabilité** : quelles
+données, par quel accès, sous quelle licence. Cette fiche en est le squelette. Commencez-la
+aujourd'hui.
+:::
+
+## À retenir
+
+| Je veux… | J'écris… |
+|---|---|
+| la taille, les types, les manquants | `df.shape`, `df.info()`, `df.isna().sum()` |
+| des lignes par condition | `df[(cond1) & (cond2)]`, `df.query("…")` |
+| un résumé par groupe | `df.groupby("g").agg(nom=("x", "median"))` |
+| un CSV « Excel français » | `pd.read_csv(f, sep=";", decimal=",", encoding="cp1252")` |
+| un fichier en ligne, une fois | `charger("nom", lambda: pd.read_csv(url, usecols=[...]))` |
+| interroger une API | `requests.get(url, params={...}, headers={...}, timeout=30)` |
+| vérifier, puis lire | `r.raise_for_status()` ; `r.json()` |
+| une clé, un courriel | `os.environ["MA_CLE"]` |
+| du SQL sur un fichier, une base | `duckdb.sql("…").df()` ; `pd.read_sql(requete, con, params=…)` |
+| Compustat, CRSP | `db = wrds.Connection(…)` ; `db.raw_sql("…", params={...})` |
+
+**Pratique :** *Tesla, Ford, GM : laquelle crée le plus de valeur — et que valent vos sources ?*
+Deux minutes par équipe pour le dire.

@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 3 : Pratique</h1>
-  <p class="subtitle">Monter le dossier de données « Tesla et l’environnement »</p>
+  <p class="subtitle">Tesla, Ford, GM : laquelle crée le plus de valeur — et que valent vos sources ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1070,47 +1070,23 @@ Thierry Warin, PhD
 <section id="plan-latelier" class="slide level2 center scrollable">
 <h2>Plan · L’atelier</h2>
 <ol type="1">
-<li>Quatre-vingt-dix minutes</li>
+<li>Quatre-vingt-dix minutes, en équipe de trois</li>
 <li>Avant de commencer</li>
-<li>Cinq sources, une par étape</li>
-<li>Sauvegarder et documenter</li>
-<li>Ce qui fait perdre des points</li>
-<li>Rapport de deux minutes</li>
+<li>Importer le CSV « à la française » — 10 min</li>
+<li>Mesurer et classer — 15 min</li>
+<li>Le dénominateur, les secteurs — 10 min</li>
+<li>Une URL, une API, une base de données — 35 min</li>
+<li>La fiche de provenance, et préparer vos deux minutes — 10 min</li>
+<li>Les présentations de deux minutes</li>
 </ol>
-</section>
-<section id="à-quoi-sert-la-séance-3" class="slide level2 scrollable">
-<h2>À quoi sert la séance 3</h2>
-<div class="columns">
-<div class="column" style="width:33%;">
-<h3 id="la-stratégie">La stratégie</h3>
-<ul>
-<li>Traduire « Tesla est-elle bonne pour l’environnement ? » en <strong>liste de données</strong> à réunir</li>
-<li>Savoir d’où vient chaque chiffre : producteur, unité, date, licence</li>
-<li>Juger si une source est assez fiable pour une décision</li>
-</ul>
-</div><div class="column" style="width:33%;">
-<h3 id="le-python">Le Python</h3>
-<ul>
-<li><code>pd.read_csv</code> avec <code>sep</code>, <code>decimal</code>, <code>encoding</code>, <code>usecols</code>, <code>dtype</code>, <code>nrows</code></li>
-<li><code>requests.get</code> : code de statut, JSON, paramètres, en-têtes</li>
-<li><code>pd.read_sql</code> sur SQLite, et DuckDB sur un fichier CSV</li>
-</ul>
-</div><div class="column" style="width:33%;">
-<h3 id="la-méthode">La méthode</h3>
-<ul>
-<li>Télécharger <strong>une fois</strong>, relire en local ensuite (le cache)</li>
-<li>Ne jamais écrire une clé d’API ou un courriel dans le code</li>
-<li>Tenir une <strong>fiche de provenance</strong> pour chaque source</li>
-</ul>
-</div></div>
 </section>
 <section>
 <section id="pratique" class="title-slide slide level1 center" data-background-color="#E3120B" style="color:#F7F4ED">
 <h1>Pratique</h1>
 
 </section>
-<section id="monter-le-dossier-de-données-tesla-et-lenvironnement" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>Monter le dossier de données « Tesla et l’environnement »</h3>
+<section id="tesla-ford-gm-laquelle-crée-le-plus-de-valeur-et-que-valent-vos-sources" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Tesla, Ford, GM : laquelle crée le plus de valeur — et que valent vos sources ?</h3>
 </section>
 <section id="quatre-vingt-dix-minutes" class="slide level2 scrollable">
 <h2>Quatre-vingt-dix minutes</h2>
@@ -1123,35 +1099,55 @@ Thierry Warin, PhD
 <tbody>
 <tr class="odd">
 <td><strong>00–10</strong></td>
-<td>Vérifier</td>
-<td>certificats, <code>SEC_USER_AGENT</code>, cache</td>
+<td>Importer</td>
+<td>le CSV « Excel français » : trois options</td>
 </tr>
 <tr class="even">
-<td><strong>10–60</strong></td>
-<td>Importer</td>
-<td>cinq sources, cinq façons — étapes 1 à 5 du script</td>
+<td><strong>10–25</strong></td>
+<td>Mesurer et classer</td>
+<td>quatre ratios, quatre classements</td>
 </tr>
 <tr class="odd">
-<td><strong>60–75</strong></td>
-<td>Sauvegarder et documenter</td>
-<td>le dossier, la fiche de provenance</td>
+<td><strong>25–35</strong></td>
+<td>Casser, comparer</td>
+<td>le ROE à dénominateur négatif ; les secteurs et leur effectif</td>
 </tr>
 <tr class="even">
-<td><strong>75–90</strong></td>
-<td>Écrire, et rapporter</td>
-<td>150 mots, puis deux minutes à la salle</td>
+<td><strong>35–45</strong></td>
+<td>Une URL</td>
+<td>le CO₂ par habitant, par le cache</td>
+</tr>
+<tr class="odd">
+<td><strong>45–60</strong></td>
+<td>Une API</td>
+<td>l’électricité renouvelable, Banque mondiale</td>
+</tr>
+<tr class="even">
+<td><strong>60–70</strong></td>
+<td>Une base de données</td>
+<td>l’intensité de R-D de l’automobile, en SQL</td>
+</tr>
+<tr class="odd">
+<td><strong>70–80</strong></td>
+<td>Documenter, préparer</td>
+<td>la fiche de provenance ; votre résultat en une image</td>
+</tr>
+<tr class="even">
+<td><strong>80–90</strong></td>
+<td><strong>Présenter</strong></td>
+<td>deux minutes par équipe</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>On travaille <strong>en équipe de deux</strong>, un seul clavier à la fois. Changez de clavier à chaque étape.</p>
+<p>On travaille <strong>en équipe de trois</strong>, un seul clavier à la fois ; changez de clavier à chaque étape. La présentation de deux minutes est <strong>notée</strong> : 3 (correct), 4 (très bon), 5 (excellent). Les six meilleures notes de la session comptent — voir <code>EVALUATION.md</code>.</p>
 </div>
 </section>
 <section id="avant-de-commencer" class="slide level2 scrollable">
 <h2>Avant de commencer</h2>
-<p>Ouvrez le dossier du cours dans VS Code, activez <code>.venv</code>, puis ouvrez :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href></a>03-importer-les-donnees/02-pratique/starter/seance03_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Exécutez le bloc <code># %% 0</code> (Maj + Entrée). S’il échoue :</p>
+<p>Ouvrez le dossier du dépôt dans VS Code, <code>.venv</code> sélectionné, puis :</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href></a>03-dataframe-et-import/02-pratique/starter/seance03_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Copiez-le dans votre dossier de travail et exécutez-le <strong>cellule par cellule</strong> (<code>Maj + Entrée</code> sur chaque <code># %%</code>). Chaque <code>...</code> et chaque <code>TODO</code> est à remplacer. Si le bloc <code># %% 0</code> échoue :</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -1183,21 +1179,71 @@ Thierry Warin, PhD
 </tr>
 </tbody>
 </table>
+<div class="check">
+<p>Après <strong>chaque</strong> cellule, regardez la forme du résultat : <code>print(x.shape)</code>. Un filtre qui renvoie 0 ligne ne lève pas d’erreur — il se tait. Ne supprimez pas les <code>assert</code>.</p>
+</div>
 </section>
-<section id="étape-1-le-csv-à-la-française-10-min" class="slide level2 scrollable">
-<h2>Étape 1 · Le CSV « à la française » — 10 min</h2>
+<section id="importer-le-csv-à-la-française-10-min" class="slide level2 scrollable">
+<h2>1 · Importer le CSV « à la française » — 10 min</h2>
 <p><code>data/entreprises_fr.csv</code> contient les 32 entreprises du cours, enregistrées par un Excel en français.</p>
 <ul>
 <li>Complétez <code>pd.read_csv(...)</code> : <strong>trois</strong> options sont nécessaires</li>
-<li>Ajoutez la colonne <code>marge</code></li>
+<li>Affichez les types, les valeurs manquantes par colonne, et le nombre d’entreprises par secteur pour 2023</li>
 <li>Les <code>assert</code> doivent passer sans message</li>
 </ul>
 <div class="muted">
-<p>Si vous êtes bloqué·e : ouvrez le fichier dans un éditeur de texte et regardez la première ligne.</p>
+<p>Si vous êtes bloqué·es : ouvrez le fichier dans un éditeur de texte et regardez la première ligne.</p>
 </div>
 </section>
-<section id="étape-2-une-url-10-min" class="slide level2 scrollable">
-<h2>Étape 2 · Une URL — 10 min</h2>
+<section id="mesurer-et-classer-15-min" class="slide level2 scrollable">
+<h2>2 · Mesurer et classer — 15 min</h2>
+<p>Créez quatre colonnes, une ligne de code chacune :</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Colonne</th>
+<th>Formule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>marge_nette</code></td>
+<td><code>resultat_net / chiffre_affaires</code></td>
+</tr>
+<tr class="even">
+<td><code>roa</code></td>
+<td><code>resultat_net / actifs_totaux</code></td>
+</tr>
+<tr class="odd">
+<td><code>roe</code></td>
+<td><code>resultat_net / capitaux_propres</code></td>
+</tr>
+<tr class="even">
+<td><code>intensite_rd</code></td>
+<td><code>rd / chiffre_affaires</code></td>
+</tr>
+</tbody>
+</table>
+<p>Puis, pour <strong>2023</strong>, le top 5 selon <code>resultat_net</code>, <code>marge_nette</code>, <code>roa</code> et <code>roe</code> :</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a>a23.nlargest(<span class="dv">5</span>, <span class="st">&quot;roa&quot;</span>)[[<span class="st">&quot;entreprise&quot;</span>, <span class="st">&quot;secteur&quot;</span>, <span class="st">&quot;roa&quot;</span>]]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="check">
+<p>Combien d’entreprises figurent dans <strong>les quatre</strong> classements ? Où se placent Tesla, Ford et GM selon chaque mesure ?</p>
+</div>
+</section>
+<section id="le-dénominateur-les-secteurs-10-min" class="slide level2 scrollable">
+<h2>3 · Le dénominateur, les secteurs — 10 min</h2>
+<p>Affichez les entreprises dont les <strong>capitaux propres sont négatifs</strong> en 2023, avec leur résultat net et leur ROE. Décidez — et dites — ce que vous en faites dans un classement par ROE.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>(a23.groupby(<span class="st">&quot;secteur&quot;</span>)</span>
+<span id="cb3-2"><a href></a>    .agg(n<span class="op">=</span>(<span class="st">&quot;ticker&quot;</span>, <span class="st">&quot;count&quot;</span>),</span>
+<span id="cb3-3"><a href></a>         marge_mediane<span class="op">=</span>(<span class="st">&quot;marge_nette&quot;</span>, <span class="st">&quot;median&quot;</span>),</span>
+<span id="cb3-4"><a href></a>         roa_median<span class="op">=</span>(<span class="st">&quot;roa&quot;</span>, <span class="st">&quot;median&quot;</span>))</span>
+<span id="cb3-5"><a href></a>    .sort_values(<span class="st">&quot;roa_median&quot;</span>, ascending<span class="op">=</span><span class="va">False</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="step">
+<p>Une marge de 3 % est faible pour un éditeur de logiciels et normale pour un détaillant. La création de valeur se juge d’abord <strong>contre les concurrents directs</strong> : Tesla contre Ford et GM, pas contre Microsoft. Et une médiane de secteur se lit avec son <strong>effectif</strong>.</p>
+</div>
+</section>
+<section id="une-url-10-min" class="slide level2 scrollable">
+<h2>4 · Une URL — 10 min</h2>
 <p>Our World in Data publie les émissions de CO₂ de tous les pays dans un seul fichier CSV.</p>
 <ul>
 <li>Lisez-le <strong>par la fonction <code>charger</code></strong> : le second appel doit être instantané</li>
@@ -1206,44 +1252,68 @@ Thierry Warin, PhD
 </ul>
 <p><strong>Question à noter :</strong> de combien les émissions par habitant de la Chine et des États-Unis diffèrent-elles en 2023 ? Qu’est-ce que cela implique pour une voiture électrique branchée sur chacun des deux réseaux ?</p>
 </section>
-<section id="étape-3-lapi-de-la-banque-mondiale-15-min" class="slide level2 scrollable">
-<h2>Étape 3 · L’API de la Banque mondiale — 15 min</h2>
+<section id="lapi-de-la-banque-mondiale-15-min" class="slide level2 scrollable">
+<h2>5 · L’API de la Banque mondiale — 15 min</h2>
 <p>Indicateur <code>EG.ELC.RNEW.ZS</code> : la part de l’électricité produite à partir de sources renouvelables.</p>
 <ul>
 <li>Construisez la requête avec <code>params=</code> — pas en collant du texte dans l’URL</li>
-<li>Vérifiez <code>r.status_code</code> avant de lire <code>r.json()</code></li>
+<li><code>r.raise_for_status()</code> avant de lire <code>r.json()</code></li>
 <li><code>r.json()[1]</code> est la liste des observations : transformez-la en DataFrame</li>
 </ul>
 <div class="warn">
 <p>Quelle est la <strong>dernière année disponible</strong> ? Notez-la : une décision prise en 2026 sur des données qui s’arrêtent plusieurs années plus tôt doit le dire.</p>
 </div>
 </section>
-<section id="étape-4-un-paquet-yfinance-10-min" class="slide level2 scrollable">
-<h2>Étape 4 · Un paquet : <code>yfinance</code> — 10 min</h2>
-<ul>
-<li>Cours de clôture <strong>ajustés</strong> de <code>TSLA</code>, <code>F</code>, <code>GM</code>, de 2020 à 2024</li>
-<li>Le script calcule le rendement de chaque année civile</li>
-</ul>
-<p><strong>Question à noter :</strong> le marché a-t-il récompensé Tesla plus que Ford et GM chaque année ? Une seule année contraire suffit à nuancer la manchette « le marché croit en Tesla ».</p>
-</section>
-<section id="étape-5-sql-sur-la-base-du-cours-15-min" class="slide level2 scrollable">
-<h2>Étape 5 · SQL sur la base du cours — 15 min</h2>
+<section id="sql-sur-la-base-du-cours-10-min" class="slide level2 scrollable">
+<h2>6 · SQL sur la base du cours — 10 min</h2>
 <p>Écrivez <strong>une seule requête</strong> sur <code>data/strategie.db</code> qui renvoie, pour l’automobile depuis 2019 : l’entreprise, l’année, la R-D, le chiffre d’affaires, et l’<strong>intensité de R-D</strong> en %.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href></a><span class="kw">SELECT</span> <span class="op">..</span>., <span class="fu">ROUND</span>(rd <span class="op">*</span> <span class="fl">100.0</span> <span class="op">/</span> chiffre_affaires, <span class="dv">1</span>) <span class="kw">AS</span> rd_pct</span>
-<span id="cb2-2"><a href></a><span class="kw">FROM</span> entreprises</span>
-<span id="cb2-3"><a href></a><span class="kw">WHERE</span> <span class="op">..</span>. <span class="kw">AND</span> <span class="op">..</span>.</span>
-<span id="cb2-4"><a href></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="op">..</span>.</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href></a><span class="kw">SELECT</span> <span class="op">..</span>., <span class="fu">ROUND</span>(rd <span class="op">*</span> <span class="fl">100.0</span> <span class="op">/</span> chiffre_affaires, <span class="dv">1</span>) <span class="kw">AS</span> rd_pct</span>
+<span id="cb4-2"><a href></a><span class="kw">FROM</span> entreprises</span>
+<span id="cb4-3"><a href></a><span class="kw">WHERE</span> <span class="op">..</span>. <span class="kw">AND</span> <span class="op">..</span>.</span>
+<span id="cb4-4"><a href></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="op">..</span>.</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><strong>Question à noter :</strong> pourquoi la R-D de General Motors est-elle manquante ? Une donnée manquante est-elle un zéro ?</p>
 </section>
-<section id="bonus-lapi-de-la-sec" class="slide level2 scrollable">
-<h2>Bonus · L’API de la SEC</h2>
-<p>Pour les équipes en avance : téléchargez les ventes annuelles de <strong>Ford</strong> (CIK <code>0000037996</code>) directement depuis la SEC, et comparez-les à <code>entreprises.csv</code> pour 2023.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>ua <span class="op">=</span> os.environ[<span class="st">&quot;SEC_USER_AGENT&quot;</span>]      <span class="co"># votre identité, jamais écrite dans le script</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Les deux sources donnent-elles le même chiffre ? Si oui, pourquoi n’est-ce pas une surprise ?</p>
+<section id="pour-les-équipes-en-avance" class="slide level2 scrollable">
+<h2>Pour les équipes en avance</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bonus</th>
+<th>Quoi</th>
+<th>Mode d’accès</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A</strong></td>
+<td>Rendements annuels de <code>TSLA</code>, <code>F</code>, <code>GM</code>, 2020–2024 : le marché a-t-il récompensé Tesla <strong>chaque</strong> année ?</td>
+<td>paquet <code>yfinance</code></td>
+</tr>
+<tr class="even">
+<td><strong>B</strong></td>
+<td>Ventes annuelles de Ford (CIK <code>0000037996</code>) depuis la SEC ; les comparer à <code>entreprises.csv</code> pour 2023</td>
+<td>API avec en-tête</td>
+</tr>
+<tr class="odd">
+<td><strong>C</strong></td>
+<td>Les mêmes chiffres dans Compustat : <code>sale</code>, <code>ni</code>, <code>at</code>, <code>ceq</code>, <code>xrd</code> de <code>comp.funda</code> pour <code>TSLA</code>, <code>F</code>, <code>GM</code></td>
+<td><strong>WRDS</strong> — si votre compte est approuvé</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a>ua <span class="op">=</span> os.environ[<span class="st">&quot;SEC_USER_AGENT&quot;</span>]      <span class="co"># votre identité, jamais écrite dans le script</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="muted">
+<p>Bonus C : la SEC et Compustat donnent-elles le même chiffre de ventes pour Tesla en 2023 ? Si l’écart n’est pas nul, cherchez pourquoi avant de conclure que l’une des deux a tort.</p>
+</div>
 </section>
-<section id="sauvegarder-et-documenter-15-min" class="slide level2 scrollable">
-<h2>Sauvegarder et documenter — 15 min</h2>
-<p>Le bloc <code># %% 7</code> écrit le dossier dans <code>sorties/dossier_tesla/</code>. Ajoutez-y <strong><code>PROVENANCE.md</code></strong> :</p>
+<section id="documenter-5-min" class="slide level2 scrollable">
+<h2>7 · Documenter — 5 min</h2>
+<p>Le bloc <code># %% 8</code> écrit le dossier dans <code>sorties/dossier_auto/</code>. Ajoutez-y <strong><code>PROVENANCE.md</code></strong> :</p>
 <table class="caption-top" style="width:100%;">
 <colgroup>
 <col style="width: 14%">
@@ -1278,64 +1348,72 @@ Thierry Warin, PhD
 </tbody>
 </table>
 <p>Une ligne par source. « Internet » n’est pas un producteur ; « Yahoo » n’est pas une licence.</p>
+<div class="step">
+<p>Cette fiche resservira telle quelle dans l’<strong>analyse de faisabilité</strong> de la proposition que vous remettez avant la séance 7.</p>
+</div>
 </section>
-<section id="écrire-150-mots" class="slide level2 scrollable">
-<h2>Écrire — 150 mots</h2>
-<p>Dans <code>sorties/dossier_tesla/NOTE.md</code>, répondez à la question :</p>
-<blockquote>
-<p><strong>Avec ces cinq sources, que pouvez-vous affirmer — et ne pas affirmer — sur l’idée que « Tesla est bonne pour l’environnement » ?</strong></p>
-</blockquote>
-<p>Une affirmation par source, au plus. Puis <strong>une</strong> donnée qui manque encore, et où la trouver.</p>
+<section id="préparer-vos-deux-minutes-5-min" class="slide level2 scrollable">
+<h2>8 · Préparer vos deux minutes — 5 min</h2>
+<p><strong>Un seul écran</strong> — un tableau ou une sortie de votre script, pas un diaporama — et trois phrases :</p>
+<div class="tight">
+<ol type="1">
+<li><strong>Votre réponse</strong> : laquelle de Tesla, Ford ou GM crée le plus de valeur, <strong>selon quelle mesure</strong>, et la mesure qui la ferait perdre</li>
+<li><strong>Une</strong> chose que vos sources externes (CO₂, électricité, R-D) ajoutent à la manchette « Tesla est bonne pour l’environnement » — avec la source et sa dernière année</li>
+<li><strong>Une</strong> chose que vos données ne permettent <strong>pas</strong> d’affirmer</li>
+</ol>
+</div>
+<div class="get">
+<p>Toute l’équipe est debout ; la personne qui parle est tirée <strong>au hasard</strong>. Deux minutes, pas une seconde de plus.</p>
+</div>
 </section>
-<section id="remettre" class="slide level2 scrollable">
-<h2>Remettre</h2>
-<ul>
-<li>Le dossier <code>sorties/dossier_tesla/</code> (CSV, <code>PROVENANCE.md</code>, <code>NOTE.md</code>) et votre script complété</li>
-<li>Déposez une archive <code>.zip</code> sur ZoneCours <strong>avant minuit</strong></li>
-<li>Si l’IA vous a aidé·es : une ligne qui dit ce que vous lui avez demandé et ce que vous avez vérifié</li>
-</ul>
-</section>
-<section id="ce-qui-fait-perdre-des-points" class="slide level2 scrollable">
-<h2>Ce qui fait perdre des points</h2>
+<section id="comment-les-deux-minutes-sont-notées" class="slide level2 scrollable">
+<h2>Comment les deux minutes sont notées</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
 <col style="width: 50%">
 </colgroup>
+<thead>
+<tr class="header">
+<th>Note</th>
+<th>Ce que l’on entend</th>
+</tr>
+</thead>
 <tbody>
 <tr class="odd">
-<td>Une clé d’API ou un courriel <strong>écrit dans le script</strong></td>
-<td>Même dans un commentaire</td>
+<td><strong>3 · correct</strong></td>
+<td>Une réponse, appuyée sur un chiffre exact qui sort de votre script</td>
 </tr>
 <tr class="even">
-<td>Un import « réussi » à <strong>une seule colonne</strong></td>
-<td>Toujours vérifier <code>.shape</code></td>
+<td><strong>4 · très bon</strong></td>
+<td>+ la mesure et l’année sont nommées, la source est citée, le dénominateur ou les manquants sont traités</td>
 </tr>
 <tr class="odd">
-<td>Un chiffre sans source dans la note</td>
-<td>La fiche de provenance est là pour ça</td>
-</tr>
-<tr class="even">
-<td>Un manquant traité comme un zéro</td>
-<td>GM n’a pas une R-D nulle</td>
-</tr>
-<tr class="odd">
-<td>Un script qui ne s’exécute pas de haut en bas</td>
-<td>Relancez-le en entier avant de remettre</td>
+<td><strong>5 · excellent</strong></td>
+<td>+ une limite précise, et ce qu’il faudrait pour la lever (quelle donnée, par quel accès)</td>
 </tr>
 </tbody>
 </table>
+<p>Ce qui fait baisser la note :</p>
+<div class="tight">
+<ul>
+<li>Un classement sans dire <strong>quelle mesure</strong> et <strong>quelle année</strong></li>
+<li>Un ROE interprété alors que les capitaux propres sont négatifs</li>
+<li>Un manquant traité comme un zéro (GM n’a pas une R-D nulle)</li>
+<li>Un chiffre sans source</li>
+<li>Une clé, un mot de passe ou un courriel <strong>écrit dans le script</strong></li>
+</ul>
+</div>
 </section>
-<section id="rapport-de-deux-minutes" class="slide level2 scrollable">
-<h2>Rapport de deux minutes</h2>
-<p>Trois équipes, tirées au hasard :</p>
-<ol type="1">
-<li>La source qui vous a résisté, et pourquoi</li>
-<li><strong>Une</strong> affirmation que vos données permettent, <strong>une</strong> qu’elles ne permettent pas</li>
-<li>La donnée qui manque encore au dossier</li>
-</ol>
+<section id="remettre" class="slide level2 scrollable">
+<h2>Remettre</h2>
+<ul>
+<li>Votre script complété, qui s’exécute de haut en bas, et le dossier <code>sorties/dossier_auto/</code> (CSV et <code>PROVENANCE.md</code>), déposés sur ZoneCours</li>
+<li><strong>Aucune donnée WRDS</strong> dans ce que vous remettez : seulement le code qui l’obtient</li>
+<li>Si l’IA vous a aidé·es : une ligne qui dit ce que vous lui avez demandé et ce que vous avez vérifié</li>
+</ul>
 <div class="muted">
-<p>À la séance 4, on assemble ces morceaux en un seul tableau : fusionner, remodeler, nettoyer.</p>
+<p>Séance 4 : on assemble ces morceaux en un seul tableau — nettoyer, fusionner, remodeler — on les représente, et on mesure la réaction du marché à une annonce : le modèle de marché et les rendements anormaux.</p>
 </div>
 
 </section></section>

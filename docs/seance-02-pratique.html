@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 2 : Pratique</h1>
-  <p class="subtitle">Quelles entreprises créent le plus de valeur — selon quelle mesure ?</p>
+  <p class="subtitle">Tesla est-elle plus rentable que Ford — et depuis quand ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1072,13 +1072,12 @@ Thierry Warin, PhD
 <ol type="1">
 <li>Quatre-vingt-dix minutes</li>
 <li>Avant de commencer</li>
-<li>Regarder — 10 min</li>
-<li>Mesurer — 15 min</li>
-<li>Classer — 15 min</li>
-<li>Le piège du dénominateur — 10 min</li>
-<li>À l’intérieur des secteurs — 20 min</li>
-<li>Une année ou quinze ? — 10 min</li>
-<li>Écrire — 10 min</li>
+<li>Lire les données</li>
+<li>Une fonction</li>
+<li>Les trois constructeurs</li>
+<li>Depuis quand ?</li>
+<li>Ce que les données ne disent pas</li>
+<li>Remettre</li>
 <li>Ce qui coûte des points</li>
 </ol>
 </section>
@@ -1087,8 +1086,8 @@ Thierry Warin, PhD
 <h1>Pratique</h1>
 
 </section>
-<section id="quelles-entreprises-créent-le-plus-de-valeur-selon-quelle-mesure" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>Quelles entreprises créent le plus de valeur — selon quelle mesure ?</h3>
+<section id="tesla-est-elle-plus-rentable-que-ford-et-depuis-quand" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Tesla est-elle plus rentable que Ford — et depuis quand ?</h3>
 </section>
 <section id="quatre-vingt-dix-minutes" class="slide level2">
 <h2>Quatre-vingt-dix minutes</h2>
@@ -1100,164 +1099,154 @@ Thierry Warin, PhD
 </colgroup>
 <tbody>
 <tr class="odd">
-<td><strong>00–10</strong></td>
-<td>Regarder</td>
-<td>types, manquants, effectifs</td>
+<td><strong>00–15</strong></td>
+<td>Vérifier</td>
+<td><code>verifier_environnement.py</code> : tout en <strong>OK</strong></td>
 </tr>
 <tr class="even">
-<td><strong>10–40</strong></td>
-<td>Mesurer et classer</td>
-<td>quatre ratios, quatre classements</td>
+<td><strong>15–30</strong></td>
+<td>Lire</td>
+<td><code>data/entreprises.csv</code> : forme, colonnes, valeurs manquantes</td>
 </tr>
 <tr class="odd">
-<td><strong>40–50</strong></td>
-<td>Casser</td>
-<td>le ROE, quand le dénominateur est négatif</td>
-</tr>
-<tr class="even">
-<td><strong>50–80</strong></td>
-<td>Comparer</td>
-<td>à l’intérieur des secteurs, sur une année et sur quinze</td>
-</tr>
-<tr class="odd">
-<td><strong>80–90</strong></td>
+<td><strong>30–40</strong></td>
 <td>Écrire</td>
-<td>200 mots, puis deux minutes devant la classe</td>
+<td>une fonction <code>marge_nette</code></td>
+</tr>
+<tr class="even">
+<td><strong>40–60</strong></td>
+<td>Comparer</td>
+<td>Tesla, Ford, GM en 2023</td>
+</tr>
+<tr class="odd">
+<td><strong>60–75</strong></td>
+<td>Tracer</td>
+<td>quinze ans de marges, un graphique</td>
+</tr>
+<tr class="even">
+<td><strong>75–90</strong></td>
+<td>Écrire, et dire</td>
+<td>ce que les données ne disent pas — deux minutes devant la classe</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>On travaille <strong>en équipe de deux</strong>, sur un seul écran à la fois, et on change de clavier à chaque étape. La personne qui présente est tirée <strong>au hasard</strong>.</p>
+<p>On travaille <strong>à deux</strong>, sur <strong>un seul</strong> clavier, et l’on change de clavier à chaque section. Celui ou celle qui ne tape pas lit le code à voix haute avant chaque exécution.</p>
 </div>
 </section>
 <section id="avant-de-commencer" class="slide level2">
 <h2>Avant de commencer</h2>
-<p>Ouvrez le dossier du dépôt dans VS Code, <code>.venv</code> sélectionné, puis :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href></a>02-le-dataframe/02-pratique/starter/seance02_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Copiez-le dans votre propre dossier de travail et exécutez-le <strong>cellule par cellule</strong> (<code>Maj + Entrée</code> sur chaque <code># %%</code>). Chaque <code>...</code> et chaque <code>TODO</code> est à remplacer.</p>
-<div class="check">
-<p>Après <strong>chaque</strong> cellule, regardez la forme du résultat : <code>print(x.shape)</code>. Un filtre qui renvoie 0 ligne ne lève pas d’erreur — il se tait.</p>
-</div>
-</section>
-<section id="regarder-10-min" class="slide level2">
-<h2>1 · Regarder — 10 min</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises.csv&quot;</span>)</span>
-<span id="cb2-2"><a href></a>entreprises.dtypes</span>
-<span id="cb2-3"><a href></a>entreprises.isna().<span class="bu">sum</span>()</span>
-<span id="cb2-4"><a href></a>entreprises.query(<span class="st">&quot;annee == 2023&quot;</span>)[<span class="st">&quot;secteur&quot;</span>].value_counts()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ouvrez le dossier du cours dans VS Code, activez <code>.venv</code>, puis :</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href></a><span class="ex">python</span> 02-installer-la-plateforme/00-pre-seance/verifier_environnement.py</span>
+<span id="cb1-2"><a href></a><span class="fu">mkdir</span> <span class="at">-p</span> sorties        <span class="co"># Windows : mkdir sorties</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ouvrez ensuite le fichier de départ :</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href></a>02-installer-la-plateforme/02-pratique/starter/seance02_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="step">
-<p>Avant de calculer : combien d’entreprises par secteur ? Un secteur qui n’en compte qu’<strong>une</strong> ne se compare à rien.</p>
+<p>Chaque bloc <code># %%</code> s’exécute avec <strong>Maj + Entrée</strong> : le résultat apparaît dans la fenêtre interactive à droite. À la fin, le fichier entier doit s’exécuter <strong>de haut en bas</strong>, sans erreur, avec <code>python seance02_atelier.py</code>.</p>
 </div>
 </section>
-<section id="mesurer-15-min" class="slide level2">
-<h2>2 · Mesurer — 15 min</h2>
-<p>Créez quatre colonnes :</p>
+<section id="lire-les-données-15-min" class="slide level2">
+<h2>1 · Lire les données — 15 min</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises.csv&quot;</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Répondez, avec du code :</p>
 <table class="caption-top">
-<thead>
-<tr class="header">
-<th>Colonne</th>
-<th>Formule</th>
-</tr>
-</thead>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <tbody>
 <tr class="odd">
-<td><code>marge_nette</code></td>
-<td><code>resultat_net / chiffre_affaires</code></td>
+<td><strong>a</strong></td>
+<td>Combien de lignes, combien de colonnes ? Que représente <strong>une</strong> ligne ?</td>
 </tr>
 <tr class="even">
-<td><code>roa</code></td>
-<td><code>resultat_net / actifs_totaux</code></td>
+<td><strong>b</strong></td>
+<td>Quelles colonnes ont des valeurs manquantes ? Laquelle en a le plus ?</td>
 </tr>
 <tr class="odd">
-<td><code>roe</code></td>
-<td><code>resultat_net / capitaux_propres</code></td>
-</tr>
-<tr class="even">
-<td><code>intensite_rd</code></td>
-<td><code>rd / chiffre_affaires</code></td>
+<td><strong>c</strong></td>
+<td>Dans quelle unité sont les montants ? (lisez <code>data/README.md</code>)</td>
 </tr>
 </tbody>
 </table>
 <div class="muted">
-<p>Une ligne de code chacune. Pas de boucle : la division porte sur la colonne entière.</p>
+<p><code>.shape</code>, <code>.head()</code>, <code>.info()</code> suffisent. Si <code>FileNotFoundError</code> apparaît, votre terminal n’est pas à la racine du dossier du cours.</p>
 </div>
 </section>
-<section id="classer-15-min" class="slide level2">
-<h2>3 · Classer — 15 min</h2>
-<p>Pour <strong>2023</strong>, le top 5 selon chacune des quatre mesures : <code>resultat_net</code>, <code>marge_nette</code>, <code>roa</code>, <code>roe</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>a23.nlargest(<span class="dv">5</span>, <span class="st">&quot;roa&quot;</span>)[[<span class="st">&quot;entreprise&quot;</span>, <span class="st">&quot;secteur&quot;</span>, <span class="st">&quot;roa&quot;</span>]]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="check">
-<p>Combien d’entreprises figurent dans <strong>les quatre</strong> classements ? Une réponse surprenante est une réponse. Écrivez pourquoi.</p>
-</div>
-</section>
-<section id="le-piège-du-dénominateur-10-min" class="slide level2">
-<h2>4 · Le piège du dénominateur — 10 min</h2>
-<p>Affichez les entreprises dont les <strong>capitaux propres sont négatifs</strong> en 2023, avec leur résultat net et leur ROE.</p>
+<section id="une-fonction-10-min" class="slide level2">
+<h2>2 · Une fonction — 10 min</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href></a><span class="kw">def</span> marge_nette(resultat, ventes):</span>
+<span id="cb4-2"><a href></a>    <span class="co">&quot;&quot;&quot;Part de chaque dollar de ventes qui reste en profit.&quot;&quot;&quot;</span></span>
+<span id="cb4-3"><a href></a>    <span class="cf">return</span> ...</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Testez-la sur Tesla 2023 : <strong>14 974</strong> M$ de résultat net pour <strong>96 773</strong> M$ de ventes. Vous devez obtenir environ <strong>15,5 %</strong>.</p>
 <div class="warn">
-<p>C’est l’étape qui compte. Que vaut le ROE quand le dénominateur est négatif ? Et quand <strong>les deux</strong> le sont ? Décidez — et écrivez — ce que vous faites de ces entreprises dans votre classement.</p>
+<p>Une fonction qui affiche (<code>print</code>) au lieu de retourner (<code>return</code>) ne peut pas servir à remplir une colonne. Si votre colonne se remplit de <code>None</code>, c’est cela.</p>
 </div>
 </section>
-<section id="à-lintérieur-des-secteurs-20-min" class="slide level2">
-<h2>5 · À l’intérieur des secteurs — 20 min</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href></a>(a23.groupby(<span class="st">&quot;secteur&quot;</span>)</span>
-<span id="cb4-2"><a href></a>    .agg(n<span class="op">=</span>(<span class="st">&quot;ticker&quot;</span>, <span class="st">&quot;count&quot;</span>),</span>
-<span id="cb4-3"><a href></a>         marge_mediane<span class="op">=</span>(<span class="st">&quot;marge_nette&quot;</span>, <span class="st">&quot;median&quot;</span>),</span>
-<span id="cb4-4"><a href></a>         roa_median<span class="op">=</span>(<span class="st">&quot;roa&quot;</span>, <span class="st">&quot;median&quot;</span>),</span>
-<span id="cb4-5"><a href></a>         intensite_rd<span class="op">=</span>(<span class="st">&quot;intensite_rd&quot;</span>, <span class="st">&quot;mean&quot;</span>))</span>
-<span id="cb4-6"><a href></a>    .sort_values(<span class="st">&quot;roa_median&quot;</span>, ascending<span class="op">=</span><span class="va">False</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Puis choisissez <strong>un secteur</strong> et classez ses entreprises par ROA.</p>
-<div class="step">
-<p>Une marge de 3 % est faible pour un éditeur de logiciels et normale pour un détaillant. La création de valeur se juge d’abord <strong>contre les concurrents directs</strong>.</p>
+<section id="les-trois-constructeurs-20-min" class="slide level2">
+<h2>3 · Les trois constructeurs — 20 min</h2>
+<ol type="1">
+<li>Gardez les lignes du secteur <code>&quot;Automobile&quot;</code>.</li>
+<li>Ajoutez une colonne <code>marge</code> calculée avec votre fonction.</li>
+<li>Affichez, pour <strong>2023</strong>, <code>entreprise</code>, <code>chiffre_affaires</code>, <code>resultat_net</code>, <code>marge</code>, triés par marge décroissante.</li>
+</ol>
+<p><strong>Question :</strong> le plus gros vendeur est-il le plus rentable ? Écrivez la réponse en commentaire, avec les chiffres.</p>
+</section>
+<section id="depuis-quand-20-min" class="slide level2">
+<h2>4 · Depuis quand ? — 20 min</h2>
+<p>Tracez la marge de Tesla, Ford et GM de 2010 à 2024 : une ligne par entreprise, un titre, une légende, une ligne horizontale à zéro.</p>
+<p>Enregistrez la figure dans <code>sorties/seance02_marges.png</code>.</p>
+<p><strong>Question :</strong> à partir de quelle année la marge de Tesla dépasse-t-elle <strong>durablement</strong> celle de Ford ? Que s’est-il passé chez Tesla avant ?</p>
+<div class="muted">
+<p>Une boucle <code>for nom, groupe in auto.groupby(&quot;entreprise&quot;):</code> donne une ligne par entreprise.</p>
 </div>
 </section>
-<section id="une-année-ou-quinze-10-min" class="slide level2">
-<h2>6 · Une année ou quinze ? — 10 min</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a>df.groupby(<span class="st">&quot;entreprise&quot;</span>)[<span class="st">&quot;marge_nette&quot;</span>].agg([<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="ce-que-les-données-ne-disent-pas-15-min" class="slide level2">
+<h2>5 · Ce que les données ne disent pas — 15 min</h2>
+<p>En <strong>trois lignes</strong>, expliquez pourquoi votre graphique <strong>ne permet pas</strong> de conclure que « Tesla est bonne pour l’environnement ». Quelles données faudrait-il, et où les trouver ?</p>
+<p>Puis demandez à votre assistant d’IA d’expliquer la section 3 ligne par ligne. Copiez <strong>la requête</strong>, et <strong>une chose</strong> que vous avez vérifiée vous-même dans sa réponse.</p>
+<p><strong>Deux minutes devant la classe</strong> : chaque équipe de trois présente son graphique et ce qu’il ne dit pas.</p>
+</section>
+<section id="remettre" class="slide level2">
+<h2>Remettre</h2>
+<p>Déposez sur ZoneCours, avant la fin de la journée :</p>
 <ul>
-<li>Le classement sur 2010-2024 est-il celui de 2023 ?</li>
-<li>Quelle entreprise a la plus grande <strong>amplitude</strong> entre son pire et son meilleur exercice ?</li>
+<li><code>seance02_atelier.py</code>, qui <strong>s’exécute de haut en bas sans erreur</strong> ;</li>
+<li><code>seance02_marges.png</code>.</li>
 </ul>
-</section>
-<section id="les-manquants-5-min" class="slide level2">
-<h2>7 · Les manquants — 5 min</h2>
-<p>Quelle part de <code>rd</code> manque, <strong>par secteur</strong> ?</p>
-<div class="warn">
-<p>Remplacer ces valeurs par 0 affirmerait que Walmart ne dépense rien en R-D. La source ne dit pas cela : elle ne <strong>déclare pas</strong> de ligne R-D. Une moyenne calculée sans elles porte sur un sous-ensemble — dites lequel.</p>
-</div>
-</section>
-<section id="écrire-10-min" class="slide level2">
-<h2>8 · Écrire — 10 min</h2>
-<p>200 mots, dans un fichier <code>note_seance02.md</code> à côté de votre script :</p>
-<div class="tight">
-<ul>
-<li>Votre réponse : <strong>quelle entreprise crée le plus de valeur</strong>, selon quelle mesure, et pourquoi cette mesure plutôt qu’une autre</li>
-<li>Ce que vous avez fait des capitaux propres négatifs</li>
-<li>Ce que votre classement <strong>ne permet pas</strong> d’affirmer</li>
-<li>Règle permanente : une réponse de l’IA que vous avez vérifiée, et comment</li>
-</ul>
-</div>
-<div class="get">
-<p><strong>À remettre :</strong> votre script complété et votre note, selon les consignes du plan de cours.</p>
-</div>
+<p>La présentation de deux minutes de votre équipe est <strong>notée</strong> : 3 (correct), 4 (très bon) ou 5 (excellent). Les six meilleures notes de la session comptent pour 30 % — voir <a href="https://github.com/warint/MNGT60439/blob/main/EVALUATION.md"><code>EVALUATION.md</code></a>.</p>
 </section>
 <section id="ce-qui-coûte-des-points" class="slide level2">
 <h2>Ce qui coûte des points</h2>
-<div class="tight">
-<ul>
-<li>Un classement sans dire <strong>quelle mesure</strong> et <strong>quelle année</strong></li>
-<li>Un ROE interprété alors que les capitaux propres sont négatifs</li>
-<li>Des <code>NaN</code> remplacés par 0 sans justification</li>
-<li>Une médiane de secteur présentée sans son <strong>effectif</strong></li>
-<li>Un script qui ne s’exécute pas de haut en bas</li>
-</ul>
-</div>
-</section>
-<section id="deux-minutes-devant-la-classe" class="slide level2">
-<h2>Deux minutes devant la classe</h2>
-<p>Une diapositive, ou rien : <strong>votre</strong> entreprise gagnante, la mesure qui la fait gagner, et la mesure qui la ferait perdre.</p>
-<div class="muted">
-<p>Séance 3 : on quitte le fichier fourni. On importe des données depuis un CSV, une URL, un paquet, une API et une base de données.</p>
-</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Un script qui ne s’exécute pas de haut en bas</td>
+<td>Le résultat n’existe pas s’il ne se reproduit pas</td>
+</tr>
+<tr class="even">
+<td>Un chiffre sans unité</td>
+<td>« 15 » : pour cent ? millions ? milliards ?</td>
+</tr>
+<tr class="odd">
+<td>Un graphique sans titre ni légende</td>
+<td>Le lecteur ne doit rien deviner</td>
+</tr>
+<tr class="even">
+<td>Une conclusion qui dépasse les données</td>
+<td>La rentabilité n’est pas l’impact environnemental</td>
+</tr>
+<tr class="odd">
+<td>Un usage de l’IA non déclaré</td>
+<td>Voir la règle permanente du cours</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Séance 3 :</strong> le DataFrame en profondeur — sélectionner, filtrer, créer, résumer — et l’importation des données : fichiers, URL, API, WRDS, bases de données.</p>
 
 </section></section>
     </div>

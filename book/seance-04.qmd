@@ -1,5 +1,5 @@
 ---
-title: "Manipuler les données : nettoyer, joindre, remodeler, agréger"
+title: "Manipuler et représenter les données ; le modèle de marché"
 ---
 
 ```{python}
@@ -7,29 +7,34 @@ title: "Manipuler les données : nettoyer, joindre, remodeler, agréger"
 import os, sys
 os.chdir("..")
 sys.path.insert(0, "slides")
-from plotstyle import setup, CL
-plt = setup()
 import pandas as pd
 import numpy as np
+from plotstyle import setup, CL
+plt = setup()
+plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")   # le style de la galerie PyStatlas
+plt.rcParams["figure.dpi"] = 160
+from scipy import stats
+BLEU, ORANGE, VERT, ROUGE, GRIS = "#007AFF", "#FF9500", "#34C759", "#FF3B30", "#8E8E93"
 pd.set_option("display.width", 110)
 ```
 
 ## Ce que l'on ne voit pas dans un article
 
-Un article de stratégie présente un tableau de statistiques descriptives, puis des régressions.
-Il ne montre presque jamais ce qui a précédé : des semaines passées à corriger des types, à
-harmoniser des identifiants, à joindre des sources qui ne parlent pas la même langue, et à
-décider quoi faire des trous. Ce travail n'est pas préliminaire. C'est là que se prennent la
-plupart des décisions qui déterminent le résultat — et la plupart des erreurs qui le
-compromettent.
+Un article de stratégie présente un tableau de statistiques descriptives, quelques figures, puis
+des régressions. Il ne montre presque jamais ce qui a précédé : des semaines passées à corriger
+des types, à harmoniser des identifiants, à joindre des sources qui ne parlent pas la même
+langue, à décider quoi faire des trous — puis à choisir, parmi vingt graphiques possibles, celui
+qui porte l'argument. Ce travail n'est pas préliminaire. C'est là que se prennent la plupart des
+décisions qui déterminent le résultat, et la plupart des erreurs qui le compromettent.
 
 Ce chapitre part de deux questions que se pose un gestionnaire. La première : *qui sont mes
 vrais concurrents ?* Comparer une entreprise à la moyenne de toutes les autres n'a guère de sens ;
 il faut la comparer à son secteur, la même année. La seconde : *les fusions-acquisitions
-créent-elles de la valeur ?* Pour en avoir un premier aperçu, il faut importer des cours
-boursiers, calculer des rendements entreprise par entreprise, les aligner sur ceux du marché et
-découper une fenêtre autour de l'annonce. Aucune de ces deux questions ne demande de statistique
-avancée. Toutes deux demandent de savoir **manipuler** des tables.
+créent-elles de la valeur ?* Pour y répondre, il faut importer des cours boursiers, calculer des
+rendements, estimer ce que le titre aurait « normalement » fait compte tenu du marché, et mesurer
+l'écart autour de l'annonce : c'est le **modèle de marché**, et le **rendement anormal** qu'il
+permet de calculer. Entre les deux, une troisième compétence : **représenter** ce que l'on a
+trouvé sans tromper son lecteur.
 
 ## Nettoyer
 
@@ -128,7 +133,7 @@ entreprises.merge(secteurs, on="secteur", how="left", validate="m:1").shape
 ```
 
 `pd.concat`, enfin, n'associe pas des colonnes mais **empile** des lignes : c'est l'outil pour
-réunir des fenêtres de rendements calculées séparément, comme plus bas.
+réunir des fenêtres de rendements calculées séparément, comme à la fin du chapitre.
 
 ## Remodeler
 
@@ -216,7 +221,7 @@ construction.
 entreprises.groupby("secteur")["ticker"].nunique().sort_values()
 ```
 
-## Le temps, entité par entité
+## Le temps, entité par entité {#sec-temps}
 
 Dans un panel, toute opération qui regarde « l'année précédente » doit être faite **par
 entité**, après un tri. Sans `groupby("ticker")`, `shift` et `pct_change` iraient chercher la
@@ -234,13 +239,274 @@ entreprises["croissance_3ans"] = (entreprises.groupby("ticker")["croissance"]
 La moyenne mobile sur trois ans lisse les à-coups d'une année exceptionnelle et fait apparaître
 la tendance : la croissance de Tesla ralentit nettement après 2022.
 
-## Les fusions-acquisitions créent-elles de la valeur ? Un premier regard
+## Représenter
+
+### Pourquoi regarder plutôt que résumer
+
+En 1973, le statisticien Francis Anscombe publie quatre petits jeux de onze points
+[@anscombe1973]. Leurs moyennes, leurs variances et leur corrélation sont identiques à la
+deuxième décimale. Un tableau de statistiques résumées les déclare interchangeables.
+
+```{python}
+#| label: fig-anscombe
+#| fig-cap: "Le quartet d'Anscombe : quatre jeux de données aux statistiques résumées identiques, et la même droite de régression."
+#| fig-width: 8
+#| fig-height: 2.6
+x  = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
+x4 = [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8]
+ys = {"I":   [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68],
+      "II":  [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74],
+      "III": [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73],
+      "IV":  [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]}
+fig, axes = plt.subplots(1, 4, figsize=(8, 2.6), sharex=True, sharey=True)
+for ax, (jeu, y) in zip(axes, ys.items()):
+    xx = x4 if jeu == "IV" else x
+    ax.scatter(xx, y, color=BLEU, s=12)
+    b, a = np.polyfit(xx, y, 1)
+    ax.plot([3, 20], [a + 3 * b, a + 20 * b], color=ORANGE, lw=1.2)
+    ax.set_title(f"Jeu {jeu}  ·  r = {np.corrcoef(xx, y)[0, 1]:.2f}", fontsize=8)
+plt.show()
+```
+
+Le premier jeu est une relation linéaire bruitée ; le deuxième, une courbe ; le troisième, une
+droite parfaite déviée par un seul point ; le quatrième n'a **aucune** relation, sauf celle
+qu'un point isolé fabrique. La leçon est toujours valable : on regarde *avant* de résumer, et
+on résume *ce qu'on a vu*.
+
+### Ce que l'œil lit bien
+
+Un graphique transforme des nombres en propriétés visuelles : une position, une longueur, un
+angle, une surface, une couleur. Cleveland et McGill ont mesuré, par des expériences, la
+précision avec laquelle on lit chacune [@cleveland1984]. L'ordre qu'ils obtiennent est devenu
+la règle de base de la visualisation :
+
+1. la position sur une échelle commune ;
+2. la position sur des échelles non alignées ;
+3. la longueur ;
+4. l'angle et la pente ;
+5. l'aire ;
+6. le volume, la saturation et la teinte.
+
+La conséquence pratique est simple. La comparaison la plus importante doit être confiée à
+l'encodage le plus précis. Le diagramme circulaire encode par l'angle ; la barre, par la
+position : les mêmes nombres ne se lisent pas avec la même précision. Trois formes simples
+suffisent à la plupart des besoins de l'analyste — des barres horizontales triées pour
+**comparer**, des lignes étiquetées à leur extrémité pour **suivre une évolution**, des barres
+empilées pour une **composition** — et s'écrivent en quelques lignes de matplotlib.
+
+### Une galerie rangée par question
+
+Le bon graphique se choisit à partir de la question, jamais à partir du menu d'un logiciel.
+Encore faut-il savoir quelles formes existent. Pour les graphiques **statistiques** — ceux qui
+montrent une distribution, une différence entre groupes, une relation, une incertitude — ce
+chapitre s'appuie sur PyStatlas [@warin2026statlas], une galerie d'une soixantaine de graphiques rangés par
+famille de questions, chacun accompagné d'un script Python complet
+(<https://warint.github.io/pystatlas/fr/>). La galerie a été pensée d'abord pour les étudiants en
+sciences sociales, et ses exemples reposent sur de vraies données du domaine : l'enquête
+électorale américaine de 1996, les districts scolaires de Californie, la criminalité des États
+américains, la fécondité des pays, la durée des régimes politiques, la récidive. Leurs références
+complètes figurent sur la page [Sources des données](https://warint.github.io/pystatlas/fr/about.html#data) de la galerie.
+
+Chaque famille répond à une question différente. Le tableau suivant présente celles qui servent
+le cours, avec la question à laquelle elles répondent et le moment où elles interviennent.
+
+| Famille PyStatlas | La question | Exemples de graphiques | Dans le cours |
+|---|---|---|---|
+| Distributions | Quelle forme a cette variable ? Change-t-elle d'un groupe ou d'une année à l'autre ? | Histogramme avec densité, nuage de pluie, crêtes, fonctions de répartition | **Séance 4** |
+| Comparaisons de groupes | Ces groupes diffèrent-ils, et de combien ? | Comparaison entre groupes, graphique d'estimation | Séances 4 et 5 |
+| Corrélation et association | Ces deux variables vont-elles ensemble ? | Nuage de points avec statistiques, matrice de corrélation | Séances 4 et 5 |
+| Modèles de régression | Qu'est-ce qui explique le résultat, toutes choses égales par ailleurs ? | Graphique de coefficients, effets d'interaction | Séance 5, cas |
+| Diagnostics de modèles | Peut-on faire confiance au modèle ? | Résidus, influence | Séance 5, cas |
+| Inférence et incertitude | Quelle confiance accorder à une estimation ? | Bootstrap, intervalles de confiance | Séance 5 |
+| Proportions et enquêtes | Quelle part de chaque groupe ? | Proportions empilées, proportions avec IC | Cas (séances 8 à 11), projets |
+| Séries chronologiques | Tendance, saisonnalité | Décomposition STL, ACF | Cas, projets |
+| Multivarié et classification | Quels groupes se forment dans des données à nombreuses variables ? | ACP, silhouette, carte de chaleur groupée | Séance 10 (groupes stratégiques) |
+
+Personne n'apprend soixante graphiques. Ce qui s'apprend, c'est le chemin : **formuler la question,
+trouver la famille, lire un script assez bien pour le faire travailler sur ses propres données.**
+
+Trois principes de la galerie sont aussi ceux du cours. Chaque script est **autonome** : il
+s'exécute tel quel, sans fichier ni fonction cachés. Chaque graphique met **la statistique
+d'abord** : le nombre d'observations, le test, la taille d'effet figurent sur la figure. Et
+chaque graphique est **un dossier**, `gallery/<famille>/<graphique>/plot.py`, que l'on lit,
+copie et adapte.
+
+### L'anatomie d'un script
+
+Tous les scripts de la galerie ont la même structure en quatre blocs :
+
+1. **la fiche** (docstring) : ce que montre le graphique, son équivalent R, ses mots-clés ;
+2. **les données** : une ou deux lignes qui chargent un jeu d'exemple ;
+3. **la statistique** : les quantités et le test qui seront affichés ;
+4. **la figure** : `fig, ax = plt.subplots()`, puis le dessin, le titre et le sous-titre.
+
+Voici le squelette du script *Histogramme avec densité*, réduit à ses lignes essentielles :
+
+```python
+"""
+title: Histogram with density                       # 1. la fiche
+summary: Histogram, kernel density and fitted normal curve, with shape statistics.
+r: ggplot2::geom_histogram() + geom_density()
+"""
+wb = sm.datasets.fertility.load_pandas().data                         # 2. les données
+x = wb["2011"].dropna().to_numpy()            # fécondité de chaque pays en 2011
+mean, median, sd = x.mean(), np.median(x), x.std(ddof=1)
+
+skew, kurt = stats.skew(x), stats.kurtosis(x)                          # 3. la statistique
+W, p = stats.shapiro(x)
+
+fig, ax = plt.subplots(figsize=(8, 5))                                 # 4. la figure
+ax.hist(x, bins=30, density=True, ...)
+ax.set_title(f"Fertility is right-skewed: median {median:.1f} births per woman, "
+             f"{(x > 5).sum()} countries above 5", pad=26)            #    le message
+ax.text(0, 1.02, f"n = {len(x)} · skewness = {skew:.2f} · ...",        #    la preuve
+        transform=ax.transAxes, fontsize=9.5, color="#6E6E73")
+```
+
+Adapter un script à ses propres données revient à remplacer le bloc 2, puis à réécrire les
+textes du bloc 4. Les blocs 3 et 4 font le reste. La grammaire du bloc 4 est celle de
+matplotlib : `fig` est la page, `ax` le système d'axes où l'on dessine ; appeler les méthodes de
+`ax` plutôt que les fonctions `plt.*` garde chaque instruction attachée à un panneau précis.
+
+Cinq éléments séparent une figure de travail d'une figure que l'on remet :
+
+- un **titre qui énonce le message** (« L'écart entre les États-Unis et le Canada se creuse »),
+  plutôt que le sujet (« PIB par habitant ») ;
+- un **sous-titre statistique** — n, statistique, test — qui permet de vérifier le titre ;
+- une **unité** sur chaque axe et la **source** sous la figure ;
+- un **étiquetage direct** des séries, qui évite l'aller-retour vers une légende ;
+- un enregistrement avec `fig.savefig("sorties/f.png")`, appelé **avant** `plt.show()`.
+
+La feuille de style de la galerie, `pystatlas.mplstyle`, est copiée dans le dossier de la séance.
+Une ligne, `plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")`, règle d'un coup la
+grille, les couleurs, la position du titre et la résolution d'enregistrement.
+
+### La méthode en quatre gestes
+
+| | Geste | Ce que l'on fait |
+|---|---|---|
+| **1** | **Trouver** | Formuler la question en une phrase ; ouvrir la famille ; choisir le graphique |
+| **2** | **Copier** | Bouton « Copier le code » de la page ; coller dans une cellule `# %%` |
+| **3** | **Remplacer** | Le bloc « données » : `pd.read_csv("data/…")` à la place du jeu d'exemple, en gardant les **noms** de variables du script (`x`, `y`, `data`, `groups`) |
+| **4** | **Réécrire** | Titre-message, axes avec unités, sous-titre en français, source |
+
+Le geste 3 est le plus délicat. Garder les noms de variables du script (`x`, `data`,
+`groups`…) permet de réutiliser les blocs 3 et 4 sans les toucher. Cinq pièges reviennent
+souvent :
+
+- **Les lignes d'exemple.** Les scripts chargent leurs données d'exemple avec statsmodels
+  (`sm.datasets…`) ou lifelines (`lifelines.datasets…`). Ces lignes disparaissent avec le jeu
+  d'exemple ; inutile d'installer lifelines pour adapter un script.
+- **Les constantes d'échelle.** Certains réglages sont calibrés pour les données d'exemple :
+  l'espacement des crochets de significativité, les bornes et graduations d'un axe (un
+  `set_yticks(range(0, 101, 20))` pensé pour des pourcentages), un `np.linspace(0, …)` qui
+  suppose des valeurs positives. Sur une autre échelle, il faut ajuster ces constantes.
+- **L'échelle logarithmique.** Si l'on remplace `x` par `np.log10(x)`, les axes et les
+  étiquettes affichent des logarithmes : `ax.set_xticks([3, 4, 5], ["1 000 $", "10 000 $",
+  "100 000 $"])` et `f"{10 ** v:,.0f} $"` les ramènent en dollars.
+- **Les textes en anglais.** Titres, légendes et sous-titres de la galerie sont en anglais. Une
+  figure remise n'en garde aucun.
+- **Les hypothèses du test.** Le test du sous-titre suppose, en général, des observations
+  indépendantes. Sur un panel — la même entreprise observée quinze ans — ce n'est pas le cas :
+  le graphique reste juste, la valeur p devient trop optimiste.
+
+### Un exemple : la marge nette par secteur
+
+Le *nuage de pluie* empile trois vues d'une même variable par groupe : une demi-densité (le
+nuage), une boîte à moustaches, et chaque observation (la pluie). Rien n'est caché. Appliqué aux
+marges nettes des entreprises du cours, il oppose deux modèles d'affaires (@fig-pluie).
+
+```{python}
+#| label: fig-pluie
+#| fig-cap: "Marge nette par secteur, 2010-2024, une observation par entreprise-année ; adapté du script « Graphique en nuage de pluie » de PyStatlas. Axe coupé à −40 %. Source : SEC EDGAR."
+#| fig-width: 7.5
+#| fig-height: 4
+ent = entreprises.copy()
+ent["marge"] = ent["resultat_net"] / ent["chiffre_affaires"] * 100
+choix = ["Commerce de détail", "Automobile", "Industrie", "Pharmaceutique", "Technologie"]
+data = [ent.loc[ent["secteur"] == g, "marge"].dropna().to_numpy() for g in choix]
+H, p = stats.kruskal(*data)
+
+fig, ax = plt.subplots(figsize=(7.5, 4))
+rng = np.random.default_rng(7)
+for i, (d, c) in enumerate(zip(data, [GRIS, ROUGE, ORANGE, VERT, BLEU])):
+    g = np.linspace(max(d.min(), -40), d.max() + 2, 300)
+    dens = stats.gaussian_kde(d)(g)
+    ax.fill_between(g, i, i + 0.55 * dens / dens.max(), color=c, alpha=0.3, lw=0)
+    ax.boxplot(d, positions=[i - 0.1], widths=0.09, vert=False, showfliers=False,
+               medianprops=dict(color=c, lw=2), capprops=dict(visible=False))
+    ax.scatter(d, i - 0.3 + rng.uniform(-0.08, 0.08, len(d)), s=6, color=c, alpha=0.5, lw=0)
+ax.set_yticks(range(len(choix)), [f"{g}\nmédiane {np.median(d):.1f} %" for g, d in zip(choix, data)], fontsize=8)
+ax.set_xlim(-40, 60); ax.axvline(0, color=GRIS, lw=0.8)
+ax.grid(axis="x"); ax.grid(axis="y", visible=False)
+ax.set_xlabel("Marge nette (%)")
+ax.set_title("Deux modèles d'affaires : marges épaisses, marges minces", fontsize=11, pad=20)
+ax.text(0, 1.02, f"Kruskal-Wallis H(4) = {H:.0f}, p < 0,001", transform=ax.transAxes, fontsize=8, color="#6E6E73")
+plt.show()
+```
+
+Le commerce de détail travaille sur des marges minces, la technologie et la pharmacie sur des
+marges épaisses : ce sont deux modèles d'affaires, pas deux niveaux de compétence. Le test du
+sous-titre traite chaque entreprise-année comme une observation indépendante, ce qu'elle n'est
+pas : Apple en 2015 et Apple en 2016 se ressemblent. La valeur p est donc trop optimiste ; la
+séance 5 montre comment corriger l'inférence sur un panel.
+
+Le sous-titre est la partie la plus nouvelle de ces figures. La **taille d'effet** (ε², r…)
+répond à la question du stratège — *de combien ?* —, la **valeur p** à une autre — *est-ce du
+hasard ?* La séance 5 reprend chacun de ces éléments ; pour l'instant, il suffit de vérifier
+qu'une figure affiche toujours son **n**, et de se rappeler qu'une valeur p petite ne dit pas
+qu'un écart est important. La galerie produit des figures pour un rapport ; pour **explorer**,
+`plotly.express` (`px.scatter(..., hover_name=...)`) donne en une instruction un nuage que l'on
+survole et que l'on zoome.
+
+### Les graphiques qui trompent sans mentir
+
+Trois procédés reviennent dans la presse comme dans les présentations d'entreprise.
+
+**L'axe tronqué.** Une barre encode une longueur ; si l'axe commence à 80 plutôt qu'à 0, un
+écart de dix pour cent paraît un écart du simple au triple. Les lignes, qui encodent une
+position, peuvent zoomer sans tromper.
+
+**Le double axe.** Deux séries d'unités différentes sur deux échelles verticales : comme
+chaque échelle se choisit librement, l'auteur décide où les courbes se croisent. Deux
+panneaux disent la même chose sans ce pouvoir arbitraire.
+
+**Le camembert en trois dimensions.** Il cumule l'encodage le moins précis (l'angle) et une
+perspective qui grossit la part du premier plan. Des barres horizontales triées le remplacent
+toujours avec profit.
+
+**Le test sans le graphique.** « La différence est significative, p < 0,001 » ne dit ni
+l'ampleur de l'écart, ni la forme des distributions, ni si un seul point le fabrique. C'est
+pourquoi les graphiques de la galerie montrent toujours les observations **et** le test.
+
+**L'axe coupé sans le dire.** Retirer des valeurs extrêmes pour lisibilité est légitime —
+la @fig-pluie coupe à −40 % — à condition de l'**écrire** dans la légende ou la note.
+
+### La grille de relecture
+
+Avant de remettre une figure, sept questions :
+
+1. Le **titre** énonce-t-il le message ?
+2. Le **sous-titre** donne-t-il le n et la statistique qui permettent de le vérifier ?
+3. Chaque axe a-t-il une **unité** ? La **source** est-elle indiquée ?
+4. Les barres partent-elles de **zéro** ? Un axe coupé est-il **signalé** ?
+5. Les catégories sont-elles **triées** par valeur ?
+6. Une **légende** peut-elle être remplacée par un étiquetage direct ?
+7. Les chiffres du titre **sortent-ils du code** ? Reste-t-il du texte en anglais ?
+
+## Le modèle de marché et les rendements anormaux {#sec-modele-marche}
 
 Le 18 janvier 2022, Microsoft annonce l'acquisition d'Activision Blizzard ; le 13 mars 2023,
-Pfizer annonce celle de Seagen. Si le marché juge qu'une acquisition détruit de la valeur pour
-l'acquéreur, le cours de ce dernier devrait baisser **plus que le marché** autour de l'annonce.
+Pfizer annonce celle de Seagen ; le 21 juillet 2022, Amazon celle de One Medical. Si le marché
+juge qu'une acquisition détruit de la valeur pour l'acquéreur, le cours de ce dernier devrait
+baisser autour de l'annonce **plus que ce que l'on attendait**. Toute la difficulté est dans ces
+derniers mots. L'étude d'événement [@mackinlay1997] y répond en deux temps : un modèle du
+rendement *normal*, puis la mesure de l'écart à ce modèle, le rendement *anormal*.
 
-On commence par importer les cours une seule fois, en les gardant dans un cache local :
+### Des prix aux rendements
+
+On importe les cours une seule fois, en les gardant dans un cache local, puis on passe des prix
+aux rendements quotidiens, $R_t = P_t / P_{t-1} - 1$ :
 
 ```{python}
 from pathlib import Path
@@ -256,67 +522,217 @@ def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
         d.to_parquet(fichier)
     return pd.read_parquet(fichier)["Close"]
 
-prix = pd.DataFrame({t: cours(t) for t in ["MSFT", "PFE", "SPY"]})
+prix = pd.DataFrame({t: cours(t) for t in ["MSFT", "PFE", "AMZN", "SPY"]})
 rendements = prix.pct_change().dropna()
-rendements.describe().loc[["mean", "std"]].round(4)
+(rendements.describe().loc[["mean", "std"]] * 100).round(2)
 ```
 
-Le fonds `SPY`, qui réplique le S&P 500, sert de « marché ». Le **rendement anormal naïf** est
-la différence entre le rendement de l'acquéreur et celui du marché ; on le cumule sur une fenêtre
-de cinq jours de Bourse de part et d'autre de l'annonce.
+Le fonds `SPY`, qui réplique le S&P 500, sert de « marché ». Les rendements sont exprimés en
+pour cent par jour : leur écart-type, entre un et deux et demi pour cent, donne l'ordre de
+grandeur du bruit quotidien auquel tout rendement anormal devra être comparé.
+
+### Deux modèles du rendement normal
+
+Le rendement anormal d'un titre $i$ le jour $t$ est l'écart entre son rendement observé et celui
+que l'on attendait en l'absence d'annonce :
+
+$$AR_{i,t} = R_{i,t} - E[R_{i,t} \mid \text{pas d'annonce}].$$
+
+Le modèle le plus simple, dit **ajusté du marché**, suppose que le titre évolue comme le marché,
+un pour un : $AR_{i,t} = R_{i,t} - R_{m,t}$. Il ne demande aucune estimation, mais il traite de
+la même façon une entreprise de services publics et une entreprise technologique. Le **modèle de
+marché** laisse à chaque titre sa propre sensibilité :
+
+$$R_{i,t} = \alpha_i + \beta_i R_{m,t} + \varepsilon_{i,t}.$$
+
+Le coefficient $\beta_i$ dit de combien le titre varie, en moyenne, quand le marché varie de un
+pour cent ; $\alpha_i$ est son rendement moyen un jour où le marché ne bouge pas ; $\varepsilon_{i,t}$
+est ce qui est propre à l'entreprise ce jour-là — c'est là que loge l'effet d'une annonce. Le
+modèle ajusté du marché est le cas particulier $\alpha_i = 0$, $\beta_i = 1$.
+
+### Deux fenêtres
+
+Les paramètres s'estiment sur une **fenêtre d'estimation** antérieure à l'annonce, et le rendement
+anormal se mesure sur une **fenêtre d'événement** qui l'entoure. Les deux ne se chevauchent pas :
+si l'annonce entrait dans l'estimation, elle contaminerait le « normal » auquel on la compare.
+On retient ici 120 jours de Bourse, des jours −130 à −11, pour l'estimation ; un tampon de cinq
+jours, parce que les rumeurs précèdent souvent les annonces ; et les jours −5 à +5 pour
+l'événement (@fig-fenetres). Ces choix se font **avant** de regarder les résultats.
 
 ```{python}
-def fenetre(ticker, annonce, avant=5, apres=5):
-    r = rendements[[ticker, "SPY"]].copy()
-    r["anormal"] = r[ticker] - r["SPY"]
-    i = r.index.searchsorted(pd.Timestamp(annonce))   # jour de Bourse de l'annonce, ou le suivant
-    w = r.iloc[i - avant : i + apres + 1].copy()
-    w["jour"] = range(-avant, apres + 1)
-    w["cumul"] = w["anormal"].cumsum()
-    return w
-
-fen = pd.concat([fenetre("MSFT", "2022-01-18").assign(operation="Microsoft · Activision"),
-                 fenetre("PFE", "2023-03-13").assign(operation="Pfizer · Seagen")])
-fen.pivot(index="jour", columns="operation", values="cumul").round(4)
-```
-
-```{python}
-#| label: fig-car
-#| fig-cap: "Rendement anormal cumulé naïf (acquéreur moins SPY) autour de deux annonces d'acquisition. Le jour 0 est le premier jour de Bourse à partir de l'annonce."
-fig, ax = plt.subplots()
-for (nom, g), c in zip(fen.groupby("operation"), [CL.accent, CL.warn]):
-    ax.plot(g["jour"], g["cumul"] * 100, marker="o", color=c, label=nom)
-ax.axvline(0, color=CL.muted, lw=1)
-ax.axhline(0, color=CL.muted, lw=0.8)
-ax.set_xlabel("jours de Bourse autour de l'annonce")
-ax.set_ylabel("%")
-ax.legend(frameon=False)
+#| label: fig-fenetres
+#| fig-cap: "Le cours de Microsoft autour de l'annonce du 18 janvier 2022 : la fenêtre d'estimation (jours −130 à −11) et la fenêtre d'événement (jours −5 à +5). Source : Yahoo Finance."
+#| fig-width: 7.5
+#| fig-height: 2.8
+jour0 = prix.index.searchsorted(pd.Timestamp("2022-01-18"))
+p = prix["MSFT"].iloc[jour0 - 140 : jour0 + 16]
+fig, ax = plt.subplots(figsize=(7.5, 2.8))
+ax.plot(np.arange(-140, 16), p.to_numpy(), color="#3A3A3C", lw=1.2)
+ax.axvspan(-130, -11, color=BLEU, alpha=0.12); ax.axvspan(-5, 5, color=ROUGE, alpha=0.18)
+ax.text(-70, p.min(), "estimation : on y estime α et β", ha="center", va="bottom", color=BLEU, fontsize=8)
+ax.text(6.5, p.min(), "événement", ha="left", va="bottom", color=ROUGE, fontsize=8)
+ax.set(xlabel="Jours de Bourse autour de l'annonce", ylabel="$ US")
 plt.show()
 ```
 
-Les deux courbes vont dans des directions opposées, et restent de l'ordre d'un ou deux points de
-pourcentage — à peine plus que l'écart-type d'un seul rendement quotidien de ces titres, qui est
-lui-même voisin de deux pour cent. Il serait donc imprudent d'en tirer quoi que ce soit.
+### Estimer α et β
 
-Ce calcul n'est **pas** une étude d'événement. Une étude d'événement en bonne et due forme
-[@mackinlay1997] estime d'abord, sur une période antérieure à l'annonce, la relation normale
-entre le titre et le marché (le modèle de marché), plutôt que de supposer qu'ils évoluent un pour
-un ; elle porte sur un grand nombre d'annonces, dont elle fait la moyenne ; elle teste
-statistiquement si le rendement anormal moyen diffère de zéro ; et elle s'interroge sur les fuites
-d'information avant l'annonce et sur les autres nouvelles publiées le même jour. Le code
-ci-dessus est correct ; c'est la conclusion qu'on serait tenté d'en tirer qui ne le serait pas.
-Les séances consacrées aux fusions-acquisitions reprendront la question avec la méthode
-complète.
+Sur la fenêtre d'estimation, α et β sont l'ordonnée à l'origine et la pente de la droite des
+**moindres carrés ordinaires** qui relie les rendements du titre à ceux du marché.
+`np.polyfit(x, y, 1)` la calcule :
+
+```{python}
+i = rendements.index.searchsorted(pd.Timestamp("2022-01-18"))     # la position du jour 0
+est = rendements.iloc[i - 130 : i - 10]                           # jours −130 à −11
+beta, alpha = np.polyfit(est["SPY"], est["MSFT"], 1)
+residus = est["MSFT"] - (alpha + beta * est["SPY"])
+print(f"{len(est)} jours, du {est.index[0].date()} au {est.index[-1].date()}")
+print(f"alpha = {alpha * 100:.3f} % par jour · beta = {beta:.2f} · "
+      f"écart-type des résidus = {residus.std(ddof=2) * 100:.2f} % par jour")
+```
+
+Microsoft amplifie les mouvements du marché : son bêta dépasse un. La @fig-modele le montre en
+adaptant le script *Nuage de points avec statistiques* de PyStatlas — le bloc « données » est
+remplacé par la fenêtre d'estimation, les textes sont réécrits. La droite en pointillé est
+l'hypothèse naïve, un pour un.
+
+```{python}
+#| label: fig-modele
+#| fig-cap: "Le modèle de marché de Microsoft, estimé sur les 120 jours de Bourse qui précèdent la fenêtre d'événement ; adapté du script « Nuage de points avec statistiques » de PyStatlas (histogrammes marginaux retirés). Source : Yahoo Finance."
+#| fig-width: 7
+#| fig-height: 4
+import statsmodels.api as sm
+x, y = est["SPY"].to_numpy() * 100, est["MSFT"].to_numpy() * 100
+res = stats.pearsonr(x, y); ci = res.confidence_interval(0.95)
+fit = sm.OLS(y, sm.add_constant(x)).fit()
+grid = np.linspace(x.min(), x.max(), 200)
+band = fit.get_prediction(sm.add_constant(grid)).conf_int(alpha=0.05)
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.scatter(x, y, s=16, color=BLEU, alpha=0.5, lw=0)
+ax.fill_between(grid, band[:, 0], band[:, 1], color=ORANGE, alpha=0.25, lw=0)
+ax.plot(grid, fit.params[0] + fit.params[1] * grid, color=ORANGE, lw=2)
+ax.plot(grid, grid, color=GRIS, lw=1, ls="--")
+ax.set(xlabel="Rendement quotidien du marché, SPY (%)", ylabel="Rendement quotidien de Microsoft (%)")
+ax.grid(axis="x")
+ax.set_title(f"Quand le marché gagne 1 %, Microsoft gagne {fit.params[1]:.2f} % en moyenne".replace(".", ","),
+             fontsize=11, pad=20)
+ax.text(0, 1.02, f"β = {fit.params[1]:.2f} · r = {res.statistic:.2f}, IC 95 % [{ci.low:.2f} ; {ci.high:.2f}] · n = {len(x)} jours".replace(".", ","),
+        transform=ax.transAxes, fontsize=8, color="#6E6E73")
+plt.show()
+```
+
+À ce stade, la droite est seulement **calculée**. Ses erreurs types, les tests sur ses
+coefficients et les hypothèses qui les justifient — la régression proprement dite — font l'objet
+du chapitre suivant.
+
+### Le rendement anormal et son cumul
+
+Le rendement anormal est l'écart entre le rendement observé et celui que le modèle prédit compte
+tenu du marché ce jour-là ; le **rendement anormal cumulé** (RAC, *cumulative abnormal return* ou
+CAR en anglais) en fait la somme sur la fenêtre d'événement :
+
+$$AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}), \qquad RAC_i(-5,+5) = \sum_{t=-5}^{+5} AR_{i,t}.$$
+
+Une fonction réunit les étapes, et calcule au passage la version naïve pour comparaison. Les
+fenêtres y sont des arguments par défaut : écrites une fois, elles ne s'ajustent pas opération
+par opération.
+
+```{python}
+def modele_marche(ticker, annonce, estimation=(-130, -11), evenement=(-5, 5)):
+    """Rendements anormaux autour d'une annonce : modèle de marché et version naïve."""
+    r = rendements[[ticker, "SPY"]]
+    i = r.index.searchsorted(pd.Timestamp(annonce))      # jour de Bourse de l'annonce, ou le suivant
+    est = r.iloc[i + estimation[0] : i + estimation[1] + 1]
+    beta, alpha = np.polyfit(est["SPY"], est[ticker], 1)
+    w = r.iloc[i + evenement[0] : i + evenement[1] + 1].copy()
+    w["jour"] = range(evenement[0], evenement[1] + 1)
+    w["anormal"] = w[ticker] - (alpha + beta * w["SPY"])
+    w["rac"] = w["anormal"].cumsum()
+    w["rac_naif"] = (w[ticker] - w["SPY"]).cumsum()      # alpha = 0, beta = 1
+    sigma = (est[ticker] - alpha - beta * est["SPY"]).std(ddof=2)
+    return w.assign(ticker=ticker, beta=beta, sigma=sigma)
+
+annonces = {"Microsoft · Activision": ("MSFT", "2022-01-18"),
+            "Pfizer · Seagen": ("PFE", "2023-03-13"),
+            "Amazon · One Medical": ("AMZN", "2022-07-21")}
+etudes = pd.concat([modele_marche(t, d).assign(operation=nom) for nom, (t, d) in annonces.items()])
+
+bilan = etudes[etudes["jour"] == 5].set_index("operation")[["beta", "rac_naif", "rac", "sigma"]]
+bilan[["rac_naif", "rac", "sigma"]] *= 100
+bilan["bruit_11j"] = bilan["sigma"] * np.sqrt(11)
+bilan.round(2)
+```
+
+Le tableau se lit en trois temps. Pour Pfizer, dont le bêta est proche de 0,6, les deux calculs
+concordent : le marché a peu bougé dans la fenêtre. Pour Microsoft, l'écart est faible. Pour
+Amazon, dont le bêta approche 1,7, ils se **contredisent** : le simple ajustement du marché
+donne un cumul nettement positif, le modèle de marché un cumul légèrement négatif. Le marché
+montait pendant cette fenêtre ; un titre aussi sensible devait monter davantage, annonce ou non.
+Le calcul naïf attribue à l'acquisition ce qui revient au marché.
+
+La dernière colonne donne un ordre de grandeur : l'écart-type qu'aurait, sans aucune annonce, un
+cumul de onze rendements anormaux quotidiens indépendants ($\hat\sigma_i \sqrt{11}$). Aucun des
+trois RAC ne le dépasse (@fig-car).
+
+```{python}
+#| label: fig-car
+#| fig-cap: "Rendement anormal cumulé de l'acquéreur autour de trois annonces d'acquisition. Trait plein : modèle de marché ; pointillé : simple ajustement du marché. Le jour 0 est le premier jour de Bourse à partir de l'annonce. Source : Yahoo Finance."
+#| fig-width: 7.5
+#| fig-height: 4
+fig, ax = plt.subplots(figsize=(7.5, 4))
+for (nom, g), c, dy in zip(etudes.groupby("operation", sort=False), [BLEU, VERT, ORANGE], [0.9, 0, -0.9]):
+    ax.plot(g["jour"], g["rac"] * 100, marker="o", ms=3, color=c, lw=1.6)
+    ax.plot(g["jour"], g["rac_naif"] * 100, color=c, lw=0.9, ls=":")
+    ax.text(5.2, g["rac"].iloc[-1] * 100 + dy, f"{nom}\n{g['rac'].iloc[-1] * 100:+.1f} % (bruit ± {bilan.loc[nom, 'bruit_11j']:.1f})".replace(".", ","),
+            color=c, va="center", fontsize=7.5)
+ax.axvline(0, color=ROUGE, lw=0.8); ax.axhline(0, color="#3A3A3C", lw=0.8)
+ax.set_xlim(-5, 9); ax.set_xticks(range(-5, 6))
+ax.set(xlabel="Jours de Bourse autour de l'annonce", ylabel="Rendement anormal cumulé (%)")
+ax.set_title("Trois annonces, aucun rendement anormal qui sorte du bruit", fontsize=11)
+plt.show()
+```
+
+### Ce que ce calcul ne permet pas de conclure
+
+Le code est correct ; c'est la conclusion qu'on serait tenté d'en tirer qui ne le serait pas.
+Cinq mises en garde l'accompagnent toujours.
+
+- **La fenêtre se fixe avant de regarder.** Parmi (−1, +1), (−5, +5), (0, +10) et leurs
+  variantes, il s'en trouve toujours une qui « donne » un résultat. La choisir après coup, c'est
+  le fabriquer.
+- **Les événements confondants.** Résultats trimestriels, décision de banque centrale, autre
+  annonce de l'entreprise : le RAC additionne tout ce qui tombe dans la fenêtre. Plus elle est
+  longue, plus le risque est grand.
+- **La date.** Une annonce faite un dimanche ou après la clôture se lit le jour de Bourse
+  suivant (c'est ce que fait `searchsorted`) ; une fuite peut l'avoir précédée.
+- **Le modèle.** α et β sont estimés, avec une incertitude, sur une période qui peut ne pas
+  ressembler à la suivante.
+- **L'acquéreur n'est pas l'opération.** La valeur créée par une acquisition inclut celle qui
+  revient aux actionnaires de la cible.
+
+Il manque surtout deux choses pour parler d'étude d'événement. Un **test** : le RAC diffère-t-il
+de zéro, compte tenu du bruit ? La séance 5 le construit, en même temps qu'elle remplace
+`np.polyfit` par une régression avec ses erreurs types. Et un **échantillon** : une étude
+d'événement porte sur des dizaines ou des centaines d'opérations, dont elle examine le RAC moyen
+et la dispersion ; c'est l'objet du cas sur les fusions-acquisitions de la séance 8.
 
 ## À retenir
 
-- Nettoyer suit un ordre : noms, texte, types, doublons. `errors="coerce"` est utile à condition
-  de compter les `NaN` qu'il crée.
-- Une valeur manquante se **signale** avant d'être retirée ou remplie ; elle est souvent une
-  information.
+- Nettoyer suit un ordre : noms, texte, types, doublons. Une valeur manquante se **signale**
+  avant d'être retirée ou remplie ; elle est souvent une information.
 - Chaque jointure se contrôle : nombre de lignes avant et après, `validate=`, `indicator=`.
-- Les données rangées — une ligne par observation — sont le format de travail ; `melt` et `pivot`
-  font l'aller-retour avec le format large des sources.
-- `agg` résume un groupe ; `transform` compare chaque observation à son groupe. Le choix du
-  groupe fait partie de l'analyse.
-- Dans un panel, `shift`, `pct_change` et `rolling` s'appliquent **par entité**, après un tri.
+  `melt` et `pivot` font l'aller-retour entre le format long, où l'on calcule, et le format
+  large des sources.
+- `agg` résume un groupe ; `transform` compare chaque observation à son groupe. Dans un panel,
+  `shift`, `pct_change` et `rolling` s'appliquent **par entité**, après un tri.
+- On **regarde** les données avant de les résumer (Anscombe), et on confie la comparaison
+  principale à la **position** (Cleveland et McGill).
+- On part de la **question** pour trouver un graphique ; la galerie PyStatlas fournit le script,
+  que l'on adapte en remplaçant les **données** et en réécrivant les **textes**. Une figure
+  remise a un titre-message, un sous-titre statistique, des unités et une source.
+- Le **modèle de marché** estime, sur une fenêtre antérieure à l'annonce, la relation normale
+  entre un titre et le marché ; le **rendement anormal** est l'écart à cette relation, et le
+  **RAC** son cumul sur la fenêtre d'événement.
+- Les fenêtres se fixent d'avance ; un RAC isolé, sans test ni échantillon, ne permet pas de
+  dire qu'une acquisition a créé ou détruit de la valeur.

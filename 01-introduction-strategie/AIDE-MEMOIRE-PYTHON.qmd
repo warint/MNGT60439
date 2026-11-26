@@ -1,0 +1,180 @@
+---
+title: "Aide-mémoire Python"
+subtitle: "MNGT 60439 · Séance 01 · Introduction à la stratégie"
+author: "Thierry Warin, PhD · HEC Montréal"
+lang: fr
+format:
+  pdf:
+    documentclass: article
+    geometry: [top=2cm, bottom=2cm, left=2.2cm, right=2.2cm]
+    fontsize: 9pt
+    linestretch: 1.05
+    colorlinks: true
+    linkcolor: accent
+    urlcolor: accent
+    highlight-style: github
+    mainfont: "Helvetica Neue"
+    monofont: "Menlo"
+    monofontoptions: [Scale=0.85]
+    include-in-header:
+      text: |
+        \usepackage{titling}
+        \usepackage{xcolor}
+        \definecolor{accent}{HTML}{E3120B}
+        \definecolor{ink}{HTML}{222222}
+        \definecolor{muted}{HTML}{6B6B67}
+        
+        % Un bloc de titre modeste : la fiche est une référence, pas un article.
+        \pretitle{\begin{flushleft}\large\bfseries\color{ink}}
+        \posttitle{\end{flushleft}\vspace{-0.6em}%
+          {\color{accent}\rule{3.2em}{2pt}}\vspace{0.4em}}
+        \preauthor{\begin{flushleft}\footnotesize\color{muted}}
+        \postauthor{\end{flushleft}}
+        \predate{\begin{flushleft}\footnotesize\color{muted}}
+        \postdate{\end{flushleft}}
+        \setlength{\droptitle}{-3.2em}
+        
+        \usepackage{titlesec}
+        \titlespacing*{\section}{0pt}{1.1em}{0.35em}
+        \titlespacing*{\subsection}{0pt}{0.8em}{0.25em}
+        \titleformat{\section}{\normalsize\bfseries\color{ink}}{}{0pt}{}
+        \titleformat{\subsection}{\small\bfseries\color{accent}}{}{0pt}{}
+        
+        % Une ligne de code plus large que la page se replie au lieu de sortir de la marge.
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+---
+
+<!-- Produit par scripts/build_cheatsheets.py — modifiez scripts/aide_memoire_contenu.py. -->
+
+Tout ce qu'il faut taper, au même endroit. Cette séance ne demande pas de code en classe ; la dernière section montre comment aller chercher des données pour sa question.
+
+## Démarrer Python dans VS Code
+
+Ouvrez le dossier du cours une fois — **Fichier > Ouvrir le dossier**, puis choisissez le dépôt.
+Tout ce qui suit suppose que vous y êtes.
+
+Ouvrez un terminal avec **Affichage > Terminal** (`Ctrl` + `` ` `` sous Windows et Linux,
+`Cmd` + `` ` `` sous macOS). Créez l'environnement, la première fois seulement :
+
+```bash
+python3 -m venv .venv      # macOS et Linux
+py -m venv .venv           # Windows (PowerShell)
+```
+
+Puis activez-le — **chaque fois que vous ouvrez un nouveau terminal** :
+
+```bash
+source .venv/bin/activate  # macOS et Linux
+.venv\Scripts\activate     # Windows (PowerShell)
+```
+
+`(.venv)` apparaît au début de l'invite. Sinon, rien de ce qui suit ne trouvera pandas.
+Installez les paquets une fois, l'environnement activé :
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Enfin, dites à l'éditeur quel Python utiliser : `Ctrl`/`Cmd` + `Maj` + `P`, tapez
+**Python : Sélectionner l'interpréteur**, et choisissez celui de `.venv`.
+
+## Un nouveau fichier, et l'exécuter
+
+**Fichier > Nouveau fichier**, enregistré avec l'extension `.py` — `seance01.py`, par exemple,
+à la racine du dépôt (le dossier qui contient `data/`). Écrivez, enregistrez, puis dans le
+terminal :
+
+```bash
+python seance01.py     # macOS, Linux et Windows, dans .venv
+```
+
+Dans l'environnement, la commande est `python` sur les trois plateformes. Dans VS Code, chaque
+bloc qui commence par `# %%` s'exécute aussi avec `Maj` + `Entrée`.
+
+## Les quatre gestes
+
+```python
+import pandas as pd
+
+# 1 - construire un DataFrame
+df = pd.DataFrame({"entreprise": ["Tesla", "Ford", "GM"],
+                   "chiffre_affaires": [96_773, 176_191, 157_658]})   # M$, 2023
+
+# 2 - regarder ce qu'il contient
+df.head()          # les cinq premières lignes
+df.shape           # (lignes, colonnes)
+df.dtypes          # le type de chaque colonne
+df.info()          # types, et nombre de valeurs manquantes
+df.describe()      # effectif, moyenne, écart-type et quartiles
+
+# 3 - lire un fichier
+entreprises = pd.read_csv("data/entreprises.csv")   # 32 entreprises x 2010-2024 (SEC EDGAR)
+pays = pd.read_csv("data/pays.csv")                 # 217 pays x 2000-2023 (Banque mondiale)
+# df = pd.read_excel("fichier.xlsx")                # exige openpyxl - voir plus bas
+
+# 4 - écrire un CSV
+df.to_csv("sorties/resultat.csv", index=False)   # index=False, sinon une colonne parasite
+```
+
+## Installer un paquet manquant
+
+Tout ce que le cours demande est dans `requirements.txt`. Devant un `ModuleNotFoundError`,
+installez le paquet **dans l'environnement** — jamais en dehors :
+
+```bash
+python -m pip install openpyxl               # un paquet, par son nom
+python -m pip install -r requirements.txt    # ou toute la liste du cours
+python -m pip show openpyxl                  # nom, version, emplacement - ou rien
+```
+
+L'invite doit afficher `(.venv)` **d'abord**. N'utilisez ni `pip3` ni `sudo`.
+
+## Ce que vous apprendrez
+
+La séance 1 ne demande aucun code : Python commence à la séance 2. Les sections ci-dessus servent à préparer votre poste ; celle qui suit montre déjà ce que quelques lignes permettent.
+
+## Obtenir les données de la séance : cinq forces et PESTEL
+
+Un cadre fournit des questions ; chacune devient une mesure. Vous n'avez pas à comprendre
+chaque ligne aujourd'hui : c'est ce que les séances 2 à 6 enseignent.
+
+### Cinq forces : ce que disent les états financiers
+
+```python
+import pandas as pd
+
+ent = pd.read_csv("data/entreprises.csv")            # SEC EDGAR, millions de $ US
+a = ent[ent["annee"] == 2023].copy()
+a["marge"] = a["resultat_net"] / a["chiffre_affaires"]
+
+# Rivalité : des marges faibles et serrées signalent une concurrence vive
+print(a.groupby("secteur")["marge"].agg(["median", "min", "max", "count"]).round(3))
+
+# Nouveaux entrants : ce qu'il faut investir par dollar de ventes
+a["intensite"] = (a["investissements"] + a["rd"]) / a["chiffre_affaires"]   # manquant si l'un manque
+print(a.groupby("secteur")["intensite"].median().round(3))
+
+# Concentration : part de chaque entreprise dans les ventes de son secteur
+a["part"] = a["chiffre_affaires"] / a.groupby("secteur")["chiffre_affaires"].transform("sum")
+print((a["part"] ** 2).groupby(a["secteur"]).sum().round(2))   # indice de Herfindahl
+```
+
+Attention : le fichier contient 32 géants, pas des industries entières. La « concentration »
+calculée ici décrit l'échantillon, pas le marché.
+
+### PESTEL : le macro-environnement, par la Banque mondiale
+
+```python
+pays = pd.read_csv("data/pays.csv")                  # 217 pays, 2000-2023
+cols = ["pays", "pib_hab_usd", "croissance_pib", "commerce_pct_pib", "rd_pct_pib", "energie_renouv_pct"]
+print(pays[(pays["annee"] == 2021) & pays["iso3"].isin(["CAN", "USA", "MEX"])][cols])
+
+import wbgapi as wb                                  # tout autre indicateur, par son code
+inflation = wb.data.DataFrame("FP.CPI.TOTL.ZG", ["CAN", "USA", "MEX"], time=range(2018, 2024))
+print(inflation.round(1))                            # E de PESTEL : inflation, % annuel
+```
+
+Les codes d'indicateurs se cherchent sur <https://data.worldbank.org> ou avec
+`wb.series.info(q="inflation")`. Les dimensions politique et légale se lisent surtout dans des
+textes : c'est l'objet de la séance 6.

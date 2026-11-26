@@ -1,0 +1,47 @@
+---
+title: "Des outils aux questions : cas, coaching et travail individuel"
+---
+
+Les chapitres 2 à 6 ont donné les outils. Les séances 8 à 11, données par Marie-Ann Betschinger
+et Russell Fralich, les mettent au service de questions de recherche en stratégie, à partir
+d'**articles** et d'**études de cas** (Harvard Business Publishing, Ivey Publishing, dépôts de
+recherche). Les séances 7, 12 et 13 accompagnent le travail individuel. Aucune ne demande de
+Python en classe ; le travail individuel, lui, en demande, et c'est là que les chapitres
+précédents servent.
+
+Ce chapitre fait le lien : pour chaque séance, la question, la méthode, et ce que vous savez
+déjà faire.
+
+| Séance | Question | Méthode | Déjà vu dans ce livre |
+|---|---|---|---|
+| 07 · Coaching : la proposition | Votre question tient-elle debout, et votre plan est-il réalisable ? | Tables de dix, un·e enseignant·e par table | Tout, et d'abord l'importation (chapitre 3) |
+| 08 · Fusions-acquisitions | Les F&A créent-elles réellement de la valeur ? | Étude d'événement [@mackinlay1997] ; performance de marché et comptable | Modèle de marché et rendements anormaux (chapitre 4) ; tests et régression (chapitre 5) |
+| 09 · ESG et écoblanchiment | Les mieux notés en ESG aident-ils vraiment la planète ? | Corrélation, MCO | Importer des émissions (chapitre 3) ; corrélation et MCO (chapitre 5) ; mesurer par le texte (chapitre 6) |
+| 10 · Groupes stratégiques | Qui sont mes véritables concurrents ? | Analyse de grappes | Écart à la moyenne du secteur (chapitre 4) |
+| 11 · Rémunération des dirigeants | Les incitatifs de long terme poussent-ils à la R-D ? | Panel : effets fixes et aléatoires ; endogénéité | Panel et effets fixes (chapitre 5) |
+| 12 · Coaching : le travail individuel | Vos résultats disent-ils ce que vous croyez ? | Coaching | Tout |
+| 13 · Présentations orales | Votre travail en 200 secondes, sans diapositives | — | Tout |
+
+## Lire un cas avec les yeux d'un analyste
+
+Une étude de cas raconte une décision. L'habitude que les séances Python ont voulu installer
+s'applique à elle aussi : repérer chaque affirmation chiffrée, se demander d'où vient le chiffre,
+à quoi il est comparé, et ce qu'il faudrait pour le vérifier. Un cas bien écrit le permet ; un cas
+moins bien écrit le révèle. Aux séances 8 à 11, chaque équipe de trois présente son analyse du
+cas en deux minutes : un message, un appui, une limite.
+
+## Du cas au travail individuel
+
+Le travail individuel se fait en deux temps. La **proposition**, remise avant la séance 7,
+contient un plan d'action, l'implémentation technique et une analyse de faisabilité : la
+question, l'article modèle, les sources de données et la façon d'y accéder, la méthode, les
+risques. Le **document de travail**, remis une semaine après la séance 13, contient la démarche
+complète — données, résultats, discussion — et le fichier de code qui la reproduit ; Bosma et
+van Witteloostuijn [-@bosma2024] montrent la diversité des démarches possibles en affaires
+internationales. L'article modèle joue le même rôle que le cas : il montre une façon de poser la
+question et d'y répondre. Votre travail consiste à reprendre cette démarche sur vos propres
+données — importées, nettoyées, représentées et modélisées avec les outils des chapitres 2 à 6.
+
+À la séance 13, vous le présentez en 200 secondes, sans diapositives. C'est le même exercice
+que tout le livre, à voix haute : dire ce que l'on a mesuré, ce que l'on a trouvé, et où
+s'arrête la réponse.

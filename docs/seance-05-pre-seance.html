@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 5 : Avant la séance</h1>
-  <p class="subtitle">Un graphique est un argument. Lequel ferez-vous ?</p>
+  <p class="subtitle">Ce que l’on voit est-il assez solide pour être affirmé ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1071,12 +1071,11 @@ Thierry Warin, PhD
 <h2>Plan · Avant le cours</h2>
 <ol type="1">
 <li>Ce qu’il faut faire, et combien de temps cela prend</li>
-<li>Lire deux articles courts</li>
-<li>Parcourir la galerie PyStatlas</li>
-<li>Vérifier les paquets et exécuter un script de la galerie</li>
-<li>Un premier graphique à produire chez vous</li>
+<li>Lire : la déclaration de l’ASA sur les valeurs p</li>
+<li>Revoir six notions</li>
+<li>Préparer les données</li>
 <li>Autovérification</li>
-<li>Utiliser l’IA sur la préparation</li>
+<li>L’IA générative pour préparer la séance</li>
 </ol>
 </section>
 <section id="à-quoi-sert-la-séance-5" class="slide level2 scrollable">
@@ -1085,23 +1084,24 @@ Thierry Warin, PhD
 <div class="column" style="width:33%;">
 <h3 id="la-stratégie">La stratégie</h3>
 <ul>
-<li>Montrer qu’une même affirmation (« l’Amérique crée plus de valeur ») change de réponse selon la <strong>mesure</strong></li>
-<li>Choisir le graphique qu’un comité de direction lira <strong>sans aide</strong></li>
-<li>Repérer un graphique qui trompe, même sans mentir</li>
+<li>Passer d’une différence <strong>observée</strong> à une différence que l’on peut <strong>affirmer</strong></li>
+<li>Distinguer « les entreprises qui font plus de R-D » de « une entreprise quand elle fait plus de R-D »</li>
+<li>Dire ce qu’un coefficient ne permet pas de recommander</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="le-python">Le Python</h3>
 <ul>
-<li>Lire un script de la galerie <strong>PyStatlas</strong> et l’adapter à nos données</li>
-<li>Construire une figure avec <code>fig, ax = plt.subplots()</code> et l’enregistrer avec <code>savefig</code></li>
-<li>Explorer avec <strong>plotly express</strong></li>
+<li><code>describe</code>, <code>quantile</code>, <code>skew</code></li>
+<li><code>scipy.stats</code> : intervalles de confiance, tests t, corrélations</li>
+<li><code>statsmodels</code> : régression simple et multiple, effets fixes (<code>C(ticker)</code>), erreurs regroupées</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="la-méthode">La méthode</h3>
 <ul>
-<li>Partir de la <strong>question</strong>, puis choisir la famille de graphiques</li>
-<li>Titrer par le <strong>message</strong> ; mettre la <strong>statistique</strong> en sous-titre</li>
-<li>Unités, source, étiquetage direct</li>
+<li>Choisir moyenne ou médiane</li>
+<li>Lire une valeur p sans lui faire dire ce qu’elle ne dit pas</li>
+<li>Repérer la variable confondante et les observations non indépendantes</li>
+<li>Savoir d’où vient la variation : entre entreprises, ou dans le temps</li>
 </ul>
 </div></div>
 </section>
@@ -1110,11 +1110,11 @@ Thierry Warin, PhD
 <h1>Avant la séance</h1>
 
 </section>
-<section id="un-graphique-est-un-argument.-lequel-ferez-vous" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>Un graphique est un argument. Lequel ferez-vous ?</h3>
+<section id="ce-que-lon-voit-est-il-assez-solide-pour-être-affirmé" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Ce que l’on voit est-il assez solide pour être affirmé ?</h3>
 </section>
-<section id="ce-quil-faut-faire-et-combien-de-temps" class="slide level2">
-<h2>Ce qu’il faut faire, et combien de temps</h2>
+<section id="ce-quil-faut-faire-et-combien-de-temps-cela-prend" class="slide level2 scrollable">
+<h2>Ce qu’il faut faire, et combien de temps cela prend</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -1124,65 +1124,39 @@ Thierry Warin, PhD
 <tbody>
 <tr class="odd">
 <td><strong>1</strong></td>
-<td>Lire Anscombe (1973) et Cleveland et McGill (1984), sections 1 et 2</td>
-<td>45–60 min</td>
+<td>Lire la déclaration de l’ASA</td>
+<td>30 min</td>
 </tr>
 <tr class="even">
 <td><strong>2</strong></td>
-<td>Parcourir la galerie PyStatlas</td>
-<td>15 min</td>
+<td>Revoir six notions</td>
+<td>30 min</td>
 </tr>
 <tr class="odd">
 <td><strong>3</strong></td>
-<td>Vérifier les paquets, exécuter <strong>un</strong> script de la galerie tel quel</td>
-<td>10 min</td>
+<td>Préparer les données et exécuter le script de vérification</td>
+<td>15 min</td>
 </tr>
 <tr class="even">
 <td><strong>4</strong></td>
-<td>Produire <strong>un</strong> graphique de <code>data/pays.csv</code></td>
-<td>20 min</td>
+<td>Lire trois graphiques de la galerie PyStatlas</td>
+<td>15 min</td>
 </tr>
 <tr class="odd">
 <td><strong>5</strong></td>
-<td>Tenter l’autovérification</td>
+<td>Répondre à l’autovérification</td>
 <td>15 min</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>Le cours suppose les cinq étapes faites. La pratique suppose que vous savez déjà lire un script de la galerie, produire une figure matplotlib et l’<strong>enregistrer</strong>.</p>
+<p>Le cours suppose les cinq étapes faites. La pratique suppose que votre <code>.venv</code> contient <code>scipy</code> et <code>statsmodels</code> — c’est le cas si vous avez installé <code>requirements.txt</code> à la séance 2.</p>
 </div>
 </section>
-<section id="lire-deux-articles-courts" class="slide level2">
-<h2>1 · Lire deux articles courts</h2>
-<p><strong>Anscombe, F. J. (1973). Graphs in Statistical Analysis.</strong> <em>The American Statistician</em>, 27(1), 17–21. <a href="https://doi.org/10.1080/00031305.1973.10478966">doi.org/10.1080/00031305.1973.10478966</a></p>
-<p><strong>Cleveland, W. S. et McGill, R. (1984). Graphical Perception.</strong> <em>JASA</em>, 79(387), 531–554. <a href="https://doi.org/10.1080/01621459.1984.10478080">doi.org/10.1080/01621459.1984.10478080</a> — sections 1 et 2 suffisent.</p>
+<section id="lire" class="slide level2 scrollable">
+<h2>1 · Lire</h2>
+<p><strong>Wasserstein, R. L. et Lazar, N. A. (2016), <em>The ASA Statement on p-Values: Context, Process, and Purpose</em>, The American Statistician, 70(2), 129-133.</strong> <a href="https://doi.org/10.1080/00031305.2016.1154108">doi.org/10.1080/00031305.2016.1154108</a> — en libre accès.</p>
 <p>Annotez quatre choses :</p>
-<table class="caption-top">
-<tbody>
-<tr class="odd">
-<td><strong>1</strong></td>
-<td>L’argument d’Anscombe, en une phrase</td>
-</tr>
-<tr class="even">
-<td><strong>2</strong></td>
-<td>Les six encodages de Cleveland et McGill, dans l’ordre</td>
-</tr>
-<tr class="odd">
-<td><strong>3</strong></td>
-<td>Un graphique de presse récent qui viole cet ordre</td>
-</tr>
-<tr class="even">
-<td><strong>4</strong></td>
-<td>Ce que vous changeriez pour le corriger</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="parcourir-la-galerie-pystatlas" class="slide level2">
-<h2>2 · Parcourir la galerie PyStatlas</h2>
-<p><strong><a href="https://warint.github.io/pystatlas/fr/">warint.github.io/pystatlas/fr</a></strong> — une soixantaine de graphiques statistiques, rangés par famille de questions, chacun avec son code Python complet. Les exemples portent sur de vraies données de sciences sociales : élections, écoles, criminalité, fécondité, régimes politiques.</p>
-<p>Ouvrez trois pages de la famille <strong>Distributions</strong> et une de <strong>Corrélation et association</strong>. Pour chacune, notez :</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -1191,91 +1165,115 @@ Thierry Warin, PhD
 <tbody>
 <tr class="odd">
 <td><strong>1</strong></td>
-<td>La <strong>question</strong> à laquelle le graphique répond, en une phrase</td>
+<td>Les six principes, chacun en une phrase <strong>à vous</strong></td>
 </tr>
 <tr class="even">
 <td><strong>2</strong></td>
-<td>La ligne du script qui charge les <strong>données</strong> — celle que vous remplacerez</td>
+<td>Le principe le plus souvent violé dans la presse d’affaires, selon vous</td>
 </tr>
 <tr class="odd">
 <td><strong>3</strong></td>
-<td>La <strong>statistique</strong> affichée en sous-titre (n, test, taille d’effet)</td>
+<td>Ce que les auteurs recommandent de rapporter <strong>à la place</strong>, ou <strong>en plus</strong>, d’une valeur p</td>
 </tr>
 <tr class="even">
 <td><strong>4</strong></td>
-<td>Le <strong>titre</strong> : décrit-il le sujet, ou affirme-t-il un message ?</td>
+<td>Un exemple de manchette qui viole l’un des principes</td>
 </tr>
 </tbody>
 </table>
 <div class="muted">
-<p>Le texte des pages est en français ; le code et les figures sont en anglais. Les adapter en français fait partie du travail.</p>
+<p>Lecture complémentaire, facultative : Miller et Bamberger (2016), sur la valeur des résultats nuls et des réplications, <em>Academy of Management Discoveries</em>, <a href="https://doi.org/10.5465/amd.2016.0115">10.5465/amd.2016.0115</a>.</p>
 </div>
 </section>
-<section id="vérifier-les-paquets-exécuter-un-script" class="slide level2">
-<h2>3 · Vérifier les paquets, exécuter un script</h2>
+<section id="revoir-six-notions" class="slide level2 scrollable">
+<h2>2 · Revoir six notions</h2>
+<p>On s’en servira sans les redémontrer.</p>
+<ul>
+<li><strong>Moyenne et médiane.</strong> La moyenne est le point d’équilibre ; la médiane, le milieu du classement.</li>
+<li><strong>Écart type.</strong> <span class="math inline">\(s = \sqrt{\frac{1}{n-1}\sum_i (x_i - \bar x)^2}\)</span> — notez le <span class="math inline">\(n-1\)</span>.</li>
+<li><strong>Quantiles.</strong> Le quartile Q1 laisse 25 % des observations en dessous.</li>
+<li><strong>Corrélation.</strong> Un nombre entre −1 et +1 qui mesure une relation linéaire.</li>
+<li><strong>Une droite.</strong> <span class="math inline">\(y = \beta_0 + \beta_1 x\)</span> : ce que veulent dire l’ordonnée à l’origine et la pente.</li>
+<li><strong>Un panel.</strong> Les mêmes unités (entreprises) observées à plusieurs dates (années) : une ligne par entreprise <strong>et</strong> par année. C’est la forme de <code>data/entreprises.csv</code>.</li>
+</ul>
+<div class="step">
+<p>Si l’une de ces notions vous échappe, travaillez-la <strong>avant</strong> le cours avec votre IA, en lui demandant de vous interroger plutôt que de vous expliquer.</p>
+</div>
+</section>
+<section id="préparer-les-données" class="slide level2 scrollable">
+<h2>3 · Préparer les données</h2>
 <p>Depuis la racine du dépôt, <code>.venv</code> activé :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import matplotlib, seaborn, plotly, scipy, statsmodels; print(&#39;ok&#39;)&quot;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>En cas d’erreur : <code>python -m pip install -r requirements.txt</code>.</p>
-<p>Puis ouvrez le <strong><a href="https://warint.github.io/pystatlas/fr/distributions/ridgeline/">graphique en crêtes</a></strong>, cliquez sur « Copier le code », collez-le dans un fichier <code>sorties/cretes.py</code> et exécutez-le <strong>sans rien changer</strong>. Il n’utilise que NumPy, SciPy et statsmodels, déjà installés.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href></a></span>
+<span id="cb1-3"><a href></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises.csv&quot;</span>)</span>
+<span id="cb1-4"><a href></a>entreprises[<span class="st">&quot;roa&quot;</span>] <span class="op">=</span> entreprises[<span class="st">&quot;resultat_net&quot;</span>] <span class="op">/</span> entreprises[<span class="st">&quot;actifs_totaux&quot;</span>]</span>
+<span id="cb1-5"><a href></a>entreprises[<span class="st">&quot;marge&quot;</span>] <span class="op">=</span> entreprises[<span class="st">&quot;resultat_net&quot;</span>] <span class="op">/</span> entreprises[<span class="st">&quot;chiffre_affaires&quot;</span>]</span>
+<span id="cb1-6"><a href></a>entreprises[<span class="st">&quot;intensite_rd&quot;</span>] <span class="op">=</span> entreprises[<span class="st">&quot;rd&quot;</span>] <span class="op">/</span> entreprises[<span class="st">&quot;chiffre_affaires&quot;</span>]</span>
+<span id="cb1-7"><a href></a></span>
+<span id="cb1-8"><a href></a>e23 <span class="op">=</span> entreprises[entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>]</span>
+<span id="cb1-9"><a href></a><span class="bu">print</span>(e23[[<span class="st">&quot;roa&quot;</span>, <span class="st">&quot;marge&quot;</span>, <span class="st">&quot;intensite_rd&quot;</span>]].describe().<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb1-10"><a href></a><span class="bu">print</span>(entreprises.groupby(<span class="st">&quot;ticker&quot;</span>)[<span class="st">&quot;annee&quot;</span>].agg([<span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>, <span class="st">&quot;count&quot;</span>]))     <span class="co"># la structure du panel</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="muted">
-<p>Ce script montre l’évolution de la fécondité des pays, de 1960 à 2010. Quelques scripts chargent leurs données avec <strong>lifelines</strong>, qui n’est pas installé dans le cours : inutile de l’ajouter, en séance c’est précisément la ligne des données que l’on remplace par les nôtres.</p>
+<p>Combien d’entreprises ont une <code>intensite_rd</code> manquante en 2023 ? Lesquelles ? Toutes les entreprises ont-elles quinze années ? Notez-le : ce sont les premières limites de toute analyse de la R-D sur ces données.</p>
 </div>
 </section>
-<section id="un-premier-graphique-chez-vous" class="slide level2">
-<h2>4 · Un premier graphique, chez vous</h2>
-<div id="3a1d9fb9" class="cell columns column-output-location" data-fig-height="4" data-fig-width="6" data-execution_count="2">
-<div class="column">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb2-2"><a href></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb2-3"><a href></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb2-4"><a href></a></span>
-<span id="cb2-5"><a href></a>plt.style.use(<span class="st">&quot;05-representer-les-donnees/pystatlas.mplstyle&quot;</span>)</span>
-<span id="cb2-6"><a href></a>Path(<span class="st">&quot;sorties&quot;</span>).mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb2-7"><a href></a>pays <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/pays.csv&quot;</span>)</span>
-<span id="cb2-8"><a href></a>usa <span class="op">=</span> pays[pays[<span class="st">&quot;iso3&quot;</span>] <span class="op">==</span> <span class="st">&quot;USA&quot;</span>]</span>
-<span id="cb2-9"><a href></a></span>
-<span id="cb2-10"><a href></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
-<span id="cb2-11"><a href></a>ax.plot(usa[<span class="st">&quot;annee&quot;</span>], usa[<span class="st">&quot;pib_hab_usd&quot;</span>] <span class="op">/</span> <span class="dv">1000</span>)</span>
-<span id="cb2-12"><a href></a>ax.set_title(<span class="st">&quot;États-Unis : PIB par habitant&quot;</span>)</span>
-<span id="cb2-13"><a href></a>ax.set_ylabel(<span class="st">&quot;milliers de $ US courants&quot;</span>)</span>
-<span id="cb2-14"><a href></a>fig.savefig(<span class="st">&quot;sorties/usa_pib_hab.png&quot;</span>)</span>
-<span id="cb2-15"><a href></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div><div class="column">
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><img role="img" data-src="data:image/png;base64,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SEjQ0aPHNG7ceNWqVVPdunVz5y4AAACkceSCNGmj4/F/OnCQ8mVYNRMAmFtq5cuXV7NmTdWv303WBAHXX3+9O3cDAADAyXvLpbgE2/0GpaU+tTlA+bLO6lVf2N9frVq1tKZeBQAAyC1no6XP/3BuVfXz4/h7K4+FVWP37t0KMNV3AQAAcsnHq6SoWNv9KtdJtzfk0OfbbgBLlizV0qUpakKk6Le6detWbdiwUS+//JI7dwEAACCZCakfrHQ8fqqdFBjAAcq3YXXPnj36/fff0ywPCgpWpUoV9eWX41W1alV37gIAAECy8eukM9G2+yXDpCFNODjezi8pyV60AanFxMRqw4YtiohoqJCQYA4QAAA+zAyoqvGudOi87fGobtIznT29V7iWXO0weunSJUVGRubmSwIAAFi+3+IIqoWCpUdacWB8gdvDqumf+vHHn6hVqzaqV6+B6tdvqJYtW+vDDz9SfHy8u18eAABAiYnSG4sdB+LBFtJ1BTkwyu99Vo2XX35FEyZMVNeuXXT77bfJz8/PGlz1zjvvau/evfrgg6vPcAUAAJBTv++Wtp203Q8KkEa04Zj6CreG1c2bt+jbb7/V999/p5YtWzitW716je66627dd999uv76Ru7cDQAAkM+9scRx/57GUvmintwbeE03gDVrVqtPnz5pgqphlvXt20d//LHGnbsAAADyuWUHpeV/2u6b4v//au/pPYLXtKzGxsalO92qnVlntgEAAPmLqUX09UZp83GpaXmpbSWpYjH3t6reUk+qXdI9rwMfDKt16tTRuHHjNWLEEypRooTTutOnT2vWrNl666033bkLAADAy5y8JA35ydaPNKVKxaR2lW23tpWl+qWknE50acLwjF2Ox//ukLPnQx4Lq506dVSNGtV14403aejQoapXr541wGr79u0aM2aMSpYsoY4d+a0BACC/mL1HGvyjdOJS2nWmrNS35rbJ9rhoAalNJUd4bVFBKhiUtdd7M0WratfqUvMKOfwBkPcmBTh58qRGjHgyzbSrbdu21XvvvaMyZcrIWzEpAAAALvqfGi/9d4707nLn5b1rSaeipA1/SQmJV38OM4q/aTlHeDU3MwtVRg6clWq+53jeuUOkbjVc8MMgb85g9eefh7Rrl60dvlatmqpSpYq8HWEVAICc23VKuuN7WyC1M62mn98k3f53QaBLMdKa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"></p>
-</figure>
+<section id="lire-trois-graphiques-de-la-galerie" class="slide level2 scrollable">
+<h2>4 · Lire trois graphiques de la galerie</h2>
+<p>La galerie PyStatlas, vue à la séance 4, montre chaque notion de la séance 5 sur de vraies données de sciences sociales. Ouvrez ces trois pages :</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Page</th>
+<th>L’exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1</strong></td>
+<td><a href="https://warint.github.io/pystatlas/fr/inference-uncertainty/confidence-intervals/">Ce que veut dire un IC à 95 %</a></td>
+<td>cent sondages tirés des 944 répondants de l’enquête électorale américaine de 1996</td>
+</tr>
+<tr class="even">
+<td><strong>2</strong></td>
+<td><a href="https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/">Graphique d’estimation</a></td>
+<td>criminalité violente des États pauvres et moins pauvres</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td><a href="https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/">Graphique de coefficients</a></td>
+<td>ce qui prédit la criminalité violente des États</td>
+</tr>
+</tbody>
+</table>
+<p>Pour chacune, notez : la <strong>question</strong> posée ; ce que dit le <strong>sous-titre</strong> (n, statistique, intervalle, p) ; une phrase que le graphique <strong>autorise</strong> et une qu’il <strong>n’autorise pas</strong>.</p>
+<div class="muted">
+<p>Inutile d’exécuter ces scripts : on les adaptera en classe à nos entreprises.</p>
 </div>
-</div>
-</div></div>
-<p><strong>À faire :</strong> ajoutez le Canada sur la même figure, avec une couleur différente et une étiquette au bout de chaque ligne (<code>ax.text</code>). Réécrivez le titre pour qu’il <strong>affirme</strong> quelque chose. Apportez le fichier PNG.</p>
 </section>
-<section id="autovérification" class="slide level2">
+<section id="autovérification" class="slide level2 scrollable">
 <h2>5 · Autovérification</h2>
-<p>Répondez <strong>par écrit</strong> avant le cours. Rien n’est remis, mais le cours suppose que vous avez essayé.</p>
+<p>Répondez <strong>par écrit</strong>. Rien n’est remis, mais le cours suppose que vous avez essayé.</p>
 <ol type="1">
-<li>Pourquoi Anscombe a-t-il construit quatre jeux de données <strong>identiques</strong> en statistiques résumées ?</li>
-<li>Classez du plus précis au moins précis : couleur, position, angle, longueur, aire.</li>
-<li>Une barre peut-elle commencer à 50 ? Une ligne ? Pourquoi la réponse diffère-t-elle ?</li>
-<li>Dans un script PyStatlas, quels sont les quatre blocs, et lequel changez-vous pour vos données ?</li>
-<li>Quelle est la différence entre <code>fig</code> et <code>ax</code> dans <code>fig, ax = plt.subplots()</code> ?</li>
+<li>Pourquoi la moyenne des chiffres d’affaires est-elle bien plus grande que leur médiane ?</li>
+<li>Une valeur p de 0,11 : que <strong>pouvez</strong>-vous en conclure, et que <strong>ne pouvez</strong>-vous pas en conclure ?</li>
+<li>Si l’on quadruple la taille d’un échantillon, que devient l’erreur type de la moyenne ?</li>
+<li>Les entreprises qui font beaucoup de R-D sont plus rentables. Proposez <strong>deux</strong> explications qui ne passent pas par « la R-D cause la rentabilité ».</li>
+<li>« Merck fait plus de R-D que Caterpillar » et « Merck a fait plus de R-D en 2023 qu’en 2015 » : laquelle de ces deux comparaisons neutralise la différence de secteur ? Pourquoi ?</li>
 </ol>
 </section>
-<section id="utiliser-lia-sur-la-préparation" class="slide level2">
-<h2>Utiliser l’IA sur la préparation</h2>
-<p>Votre assistant est un partenaire d’étude, pas un corrigé. Requêtes utiles :</p>
+<section id="lia-générative-pour-préparer-la-séance" class="slide level2 scrollable">
+<h2>L’IA générative pour préparer la séance</h2>
+<p>Un partenaire d’étude, pas un corrigé. Requêtes qui fonctionnent :</p>
 <ul>
-<li>« Voici le script PyStatlas du nuage de pluie. Explique-moi chaque bloc, ligne par ligne. »</li>
-<li>« Voici un graphique décrit en mots. Selon Cleveland et McGill, quel encodage utilise-t-il et lequel serait plus précis ? »</li>
-<li>« Que mesure le test de Kruskal-Wallis affiché en sous-titre, en deux phrases ? »</li>
+<li>« Pose-moi cinq questions pour vérifier que je sais ce qu’est un intervalle de confiance. Ne me donne pas les réponses avant que j’aie répondu. »</li>
+<li>« Explique la différence entre le test t de Student et celui de Welch, avec un exemple chiffré. »</li>
+<li>« Donne-moi une phrase fausse, mais plausible, sur une valeur p, et laisse-moi trouver l’erreur. »</li>
+<li>« Explique-moi la différence entre variation inter et variation intra dans un panel, avec trois entreprises et trois années inventées. »</li>
 </ul>
 <blockquote>
-<p><strong>Règle permanente du cours.</strong> Chaque fois que l’IA intervient dans un travail remis, indiquez ce que vous lui avez demandé et <strong>ce que vous avez vérifié, et comment</strong>.</p>
+<p><strong>Règle permanente du cours.</strong> Chaque fois que l’IA intervient dans un travail remis, vous indiquez ce que vous lui avez demandé et ce que vous avez vérifié, et comment.</p>
 </blockquote>
-<div class="warn">
-<p>Les IA génèrent souvent du code seaborn ancien (<code>distplot</code>, retiré). Partir d’un script de la galerie, qui s’exécute tel quel, évite ce piège.</p>
-</div>
 
 </section></section>
     </div>

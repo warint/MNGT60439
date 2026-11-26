@@ -1,7 +1,7 @@
 """Écrit docs/index.html : la page d'accueil du site du cours (GitHub Pages).
 
-Liste chaque séance, avec un lien vers chaque jeu de diapositives présent dans docs/ et vers
-le chapitre du livre correspondant.
+Liste chaque séance, avec un lien vers chaque jeu de diapositives présent dans docs/, vers
+le chapitre du livre correspondant et vers la fiche aide-mémoire Python (PDF).
 """
 
 from __future__ import annotations
@@ -13,19 +13,19 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
 SEANCES = [
-    ("01", "Installer la plateforme", "Tesla est-elle plus rentable que Ford — et depuis quand ?", "TW"),
-    ("02", "Le DataFrame", "Quelles entreprises créent le plus de valeur ?", "TW"),
-    ("03", "Importer des données", "Tesla est-elle bonne pour l'environnement ? Monter le dossier", "TW"),
-    ("04", "Manipuler les données", "Les fusions-acquisitions créent-elles de la valeur ? Un premier regard", "TW"),
-    ("05", "Représenter les données", "L'Amérique crée-t-elle plus de valeur que tout autre pays ?", "TW"),
-    ("06", "Statistiques de base", "La R-D rend-elle les entreprises plus rentables ?", "TW"),
-    ("07", "Fusions-acquisitions", "Les F&A créent-elles réellement de la valeur ?", "Marie-Ann"),
-    ("08", "ESG et écoblanchiment", "Les mieux notés en ESG aident-ils vraiment la planète ?", "Marie-Ann"),
-    ("09", "Groupes stratégiques", "Qui sont mes véritables concurrents ?", "Russell"),
-    ("10", "Rémunération des dirigeants", "Les incitatifs de long terme poussent-ils à la R-D ?", "Russell"),
-    ("11", "Coaching — premiers pas", "Votre question tient-elle debout ?", "Marie-Ann, Russell"),
-    ("12", "Présentations (1)", "Vulgariser son sujet en cinq minutes", "Équipe"),
-    ("13", "Présentations (2)", "Vulgariser son sujet en cinq minutes", "Équipe"),
+    ("01", "Introduction à la stratégie", "Quelles questions un·e stratège se pose-t-il ? Cinq forces, PESTEL", "Russell Fralich"),
+    ("02", "Installer la plateforme", "Tesla est-elle plus rentable que Ford — et depuis quand ?", "TW"),
+    ("03", "Le DataFrame et l'importation des données", "Quelles entreprises créent le plus de valeur — et d’où viennent les chiffres ?", "TW"),
+    ("04", "Manipuler et représenter les données", "Que dit la Bourse d’une acquisition, une fois le marché retiré ?", "TW"),
+    ("05", "Statistiques et régression", "Une entreprise est-elle plus rentable quand elle investit davantage en R-D ?", "TW"),
+    ("06", "Web scraping et analyse de textes par LLM", "Quand une entreprise parle d’environnement, affirme-t-elle quelque chose ?", "TW"),
+    ("07", "Coaching : la proposition", "Votre question tient-elle debout, et votre plan est-il réalisable ?", "RF, MAB, TW"),
+    ("08", "Fusions-acquisitions", "Les F&A créent-elles réellement de la valeur ?", "Marie-Ann Betschinger"),
+    ("09", "ESG et écoblanchiment", "Les mieux notés en ESG aident-ils vraiment la planète ?", "Marie-Ann Betschinger"),
+    ("10", "Groupes stratégiques", "Qui sont mes véritables concurrents ?", "Russell Fralich"),
+    ("11", "Rémunération des dirigeants", "Les incitatifs de long terme poussent-ils à la R-D ?", "Russell Fralich"),
+    ("12", "Coaching : le travail individuel", "Vos résultats disent-ils ce que vous croyez ?", "RF, MAB, TW"),
+    ("13", "Présentations orales", "Votre travail en 200 secondes, sans diapositives", "RF, MAB, TW"),
 ]
 KINDS = [("pre-seance", "Pré-séance"), ("cours", "Cours"), ("pratique", "Pratique")]
 
@@ -35,7 +35,9 @@ def row(n: str, titre: str, question: str, qui: str) -> str:
              for k, label in KINDS if (DOCS / f"seance-{n}-{k}.html").exists()]
     if (DOCS / "livre" / f"seance-{n}.html").exists():
         links.append(f'<a href="livre/seance-{n}.html">Chapitre</a>')
-    cell = " · ".join(links) if links else '<span class="muted">cas et articles</span>'
+    if (DOCS / f"aide-memoire-{n}.pdf").exists():
+        links.append(f'<a href="aide-memoire-{n}.pdf">Aide-mémoire</a>')
+    cell = " · ".join(links) if links else '<span class="muted">en classe</span>'
     return (f"<tr><td class='n'>{n}</td><td><strong>{html.escape(titre)}</strong>"
             f"<div class='q'>{html.escape(question)}</div></td>"
             f"<td class='who'>{html.escape(qui)}</td><td class='links'>{cell}</td></tr>")
@@ -70,7 +72,7 @@ td.links a {{ color:var(--blue); white-space:nowrap; }}
 </style></head>
 <body><main>
 <h1>Données et stratégie : enjeux locaux et mondiaux</h1>
-<p class="sub">MNGT 60439 · HEC Montréal · Marie-Ann, Russell et Thierry Warin, PhD</p>
+<p class="sub">MNGT 60439 · HEC Montréal · Russell Fralich, Marie-Ann Betschinger et Thierry Warin, PhD</p>
 <a class="book" href="livre/index.html">📖 <strong>Le livre du cours</strong> — <em>Données et stratégie avec Python</em></a>
 <table>
 <thead><tr><th>#</th><th>Séance</th><th class="who">Qui</th><th>Supports</th></tr></thead>

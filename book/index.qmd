@@ -9,11 +9,15 @@ bonne *par rapport à quoi*, plus de valeur *selon quelle mesure*, plus rentable
 dans quel secteur, à quel horizon* ?
 
 Ce livre accompagne le cours MNGT 60439, *Données et stratégie : enjeux locaux et mondiaux*, à
-HEC Montréal. Il couvre les six séances qui donnent les outils : installer une plateforme de
-travail, comprendre le tableau de données, importer des données depuis un fichier, une adresse
-web, un paquet, une API ou une base de données, les transformer, les représenter et les tester.
-Les séances suivantes, données par mes collègues, mobilisent ces outils au service de questions de
-recherche en stratégie, à partir d'articles et d'études de cas.
+HEC Montréal. Après un premier chapitre qui fait le pont avec les cadres de la stratégie, il
+couvre les cinq séances qui donnent les outils : installer une plateforme de travail ; comprendre
+le tableau de données et importer des données depuis un fichier, une adresse web, un paquet, une
+API, la plateforme WRDS ou une base de données ; les transformer et les représenter, jusqu'au
+modèle de marché et aux rendements anormaux ; les tester et les modéliser, jusqu'aux données de
+panel et aux effets fixes ; enfin, collecter des textes sur le web et les analyser avec un modèle
+de langage. Les autres séances, données avec mes collègues Russell Fralich et Marie-Ann
+Betschinger, mobilisent ces outils au service de questions de recherche en stratégie, à partir
+d'articles et d'études de cas, et accompagnent le travail individuel.
 
 Le parti pris du livre tient en trois principes.
 
@@ -31,8 +35,8 @@ dire ce que l'on a cherché, et comment.
 
 **Le code est la méthode.** Chaque tableau et chaque graphique du livre est produit par du code
 Python exécuté au moment de la construction du livre. Si un chiffre change, c'est que les données
-ont changé. Le projet final du cours demande la même chose : un rapport, et le fichier de code qui
-le reproduit.
+ont changé. Le travail individuel du cours demande la même chose : un document de travail, et le fichier
+de code qui le reproduit.
 
 ## Comment lire ce livre {.unnumbered}
 

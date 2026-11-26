@@ -25,17 +25,19 @@ book:
     right: "Construit à partir du dépôt du cours"
   chapters:
     - index.qmd
-    - part: "Python pour la stratégie"
+    - part: "Le cadre"
       chapters:
         - seance-01.qmd
+    - part: "Python pour la stratégie"
+      chapters:
         - seance-02.qmd
         - seance-03.qmd
         - seance-04.qmd
         - seance-05.qmd
         - seance-06.qmd
-    - part: "Articles et études de cas"
+    - part: "Cas, coaching et travail individuel"
       chapters:
-        - seances-07-13.qmd
+        - autres-seances.qmd
   appendices:
     - installation.qmd
     - sources-de-donnees.qmd

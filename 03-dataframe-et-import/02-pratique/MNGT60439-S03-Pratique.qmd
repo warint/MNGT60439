@@ -1,0 +1,259 @@
+---
+title: "Séance 3 : Pratique"
+subtitle: "Tesla, Ford, GM : laquelle crée le plus de valeur — et que valent vos sources ?"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 03 pratique · Thierry Warin, PhD · HEC Montréal"
+---
+
+## Plan · L'atelier {.center .scrollable}
+
+1. Quatre-vingt-dix minutes, en équipe de trois
+2. Avant de commencer
+3. Importer le CSV « à la française » — 10 min
+4. Mesurer et classer — 15 min
+5. Le dénominateur, les secteurs — 10 min
+6. Une URL, une API, une base de données — 35 min
+7. La fiche de provenance, et préparer vos deux minutes — 10 min
+8. Les présentations de deux minutes
+
+# Pratique {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Tesla, Ford, GM : laquelle crée le plus de valeur — et que valent vos sources ?
+:::
+
+## Quatre-vingt-dix minutes {.scrollable}
+
+| | | |
+|---|---|---|
+| **00–10** | Importer | le CSV « Excel français » : trois options |
+| **10–25** | Mesurer et classer | quatre ratios, quatre classements |
+| **25–35** | Casser, comparer | le ROE à dénominateur négatif ; les secteurs et leur effectif |
+| **35–45** | Une URL | le CO₂ par habitant, par le cache |
+| **45–60** | Une API | l'électricité renouvelable, Banque mondiale |
+| **60–70** | Une base de données | l'intensité de R-D de l'automobile, en SQL |
+| **70–80** | Documenter, préparer | la fiche de provenance ; votre résultat en une image |
+| **80–90** | **Présenter** | deux minutes par équipe |
+
+::: {.warn}
+On travaille **en équipe de trois**, un seul clavier à la fois ; changez de clavier à chaque
+étape. La présentation de deux minutes est **notée** : 3 (correct), 4 (très bon), 5 (excellent).
+Les six meilleures notes de la session comptent — voir `EVALUATION.md`.
+:::
+
+## Avant de commencer {.scrollable}
+
+Ouvrez le dossier du dépôt dans VS Code, `.venv` sélectionné, puis :
+
+```text
+03-dataframe-et-import/02-pratique/starter/seance03_atelier.py
+```
+
+Copiez-le dans votre dossier de travail et exécutez-le **cellule par cellule** (`Maj + Entrée`
+sur chaque `# %%`). Chaque `...` et chaque `TODO` est à remplacer. Si le bloc `# %% 0` échoue :
+
+| Message | Cause | Correctif |
+|---|---|---|
+| `ModuleNotFoundError` | Mauvais interpréteur | **Python: Select Interpreter** → `.venv` |
+| `CERTIFICATE_VERIFY_FAILED` | Certificats macOS | `Install Certificates.command` (pré-séance) |
+| `FileNotFoundError: data/…` | Mauvais dossier de travail | Ouvrez la **racine** du dépôt dans VS Code |
+
+::: {.check}
+Après **chaque** cellule, regardez la forme du résultat : `print(x.shape)`. Un filtre qui
+renvoie 0 ligne ne lève pas d'erreur — il se tait. Ne supprimez pas les `assert`.
+:::
+
+## 1 · Importer le CSV « à la française » — 10 min {.scrollable}
+
+`data/entreprises_fr.csv` contient les 32 entreprises du cours, enregistrées par un Excel en
+français.
+
+- Complétez `pd.read_csv(...)` : **trois** options sont nécessaires
+- Affichez les types, les valeurs manquantes par colonne, et le nombre d'entreprises par secteur
+  pour 2023
+- Les `assert` doivent passer sans message
+
+::: {.muted}
+Si vous êtes bloqué·es : ouvrez le fichier dans un éditeur de texte et regardez la première ligne.
+:::
+
+## 2 · Mesurer et classer — 15 min {.scrollable}
+
+Créez quatre colonnes, une ligne de code chacune :
+
+| Colonne | Formule |
+|---|---|
+| `marge_nette` | `resultat_net / chiffre_affaires` |
+| `roa` | `resultat_net / actifs_totaux` |
+| `roe` | `resultat_net / capitaux_propres` |
+| `intensite_rd` | `rd / chiffre_affaires` |
+
+Puis, pour **2023**, le top 5 selon `resultat_net`, `marge_nette`, `roa` et `roe` :
+
+```python
+a23.nlargest(5, "roa")[["entreprise", "secteur", "roa"]]
+```
+
+::: {.check}
+Combien d'entreprises figurent dans **les quatre** classements ? Où se placent Tesla, Ford et GM
+selon chaque mesure ?
+:::
+
+## 3 · Le dénominateur, les secteurs — 10 min {.scrollable}
+
+Affichez les entreprises dont les **capitaux propres sont négatifs** en 2023, avec leur résultat
+net et leur ROE. Décidez — et dites — ce que vous en faites dans un classement par ROE.
+
+```python
+(a23.groupby("secteur")
+    .agg(n=("ticker", "count"),
+         marge_mediane=("marge_nette", "median"),
+         roa_median=("roa", "median"))
+    .sort_values("roa_median", ascending=False))
+```
+
+::: {.step}
+Une marge de 3 % est faible pour un éditeur de logiciels et normale pour un détaillant. La
+création de valeur se juge d'abord **contre les concurrents directs** : Tesla contre Ford et GM,
+pas contre Microsoft. Et une médiane de secteur se lit avec son **effectif**.
+:::
+
+## 4 · Une URL — 10 min {.scrollable}
+
+Our World in Data publie les émissions de CO₂ de tous les pays dans un seul fichier CSV.
+
+- Lisez-le **par la fonction `charger`** : le second appel doit être instantané
+- `usecols` : cinq colonnes seulement, sur 79
+- Gardez les cinq pays de `PAYS`, depuis 2015
+
+**Question à noter :** de combien les émissions par habitant de la Chine et des États-Unis
+diffèrent-elles en 2023 ? Qu'est-ce que cela implique pour une voiture électrique branchée sur
+chacun des deux réseaux ?
+
+## 5 · L'API de la Banque mondiale — 15 min {.scrollable}
+
+Indicateur `EG.ELC.RNEW.ZS` : la part de l'électricité produite à partir de sources renouvelables.
+
+- Construisez la requête avec `params=` — pas en collant du texte dans l'URL
+- `r.raise_for_status()` avant de lire `r.json()`
+- `r.json()[1]` est la liste des observations : transformez-la en DataFrame
+
+::: {.warn}
+Quelle est la **dernière année disponible** ? Notez-la : une décision prise en 2026 sur des
+données qui s'arrêtent plusieurs années plus tôt doit le dire.
+:::
+
+## 6 · SQL sur la base du cours — 10 min {.scrollable}
+
+Écrivez **une seule requête** sur `data/strategie.db` qui renvoie, pour l'automobile depuis 2019 :
+l'entreprise, l'année, la R-D, le chiffre d'affaires, et l'**intensité de R-D** en %.
+
+```sql
+SELECT ..., ROUND(rd * 100.0 / chiffre_affaires, 1) AS rd_pct
+FROM entreprises
+WHERE ... AND ...
+ORDER BY ...
+```
+
+**Question à noter :** pourquoi la R-D de General Motors est-elle manquante ? Une donnée
+manquante est-elle un zéro ?
+
+## Pour les équipes en avance {.scrollable}
+
+| Bonus | Quoi | Mode d'accès |
+|---|---|---|
+| **A** | Rendements annuels de `TSLA`, `F`, `GM`, 2020–2024 : le marché a-t-il récompensé Tesla **chaque** année ? | paquet `yfinance` |
+| **B** | Ventes annuelles de Ford (CIK `0000037996`) depuis la SEC ; les comparer à `entreprises.csv` pour 2023 | API avec en-tête |
+| **C** | Les mêmes chiffres dans Compustat : `sale`, `ni`, `at`, `ceq`, `xrd` de `comp.funda` pour `TSLA`, `F`, `GM` | **WRDS** — si votre compte est approuvé |
+
+```python
+ua = os.environ["SEC_USER_AGENT"]      # votre identité, jamais écrite dans le script
+```
+
+::: {.muted}
+Bonus C : la SEC et Compustat donnent-elles le même chiffre de ventes pour Tesla en 2023 ? Si
+l'écart n'est pas nul, cherchez pourquoi avant de conclure que l'une des deux a tort.
+:::
+
+## 7 · Documenter — 5 min {.scrollable}
+
+Le bloc `# %% 8` écrit le dossier dans `sorties/dossier_auto/`. Ajoutez-y **`PROVENANCE.md`** :
+
+| Donnée | Producteur | Accès | Date d'accès | Unité | Licence | Dernière année |
+|---|---|---|---|---|---|---|
+| … | … | … | … | … | … | … |
+
+Une ligne par source. « Internet » n'est pas un producteur ; « Yahoo » n'est pas une licence.
+
+::: {.step}
+Cette fiche resservira telle quelle dans l'**analyse de faisabilité** de la proposition que vous
+remettez avant la séance 7.
+:::
+
+## 8 · Préparer vos deux minutes — 5 min {.scrollable}
+
+**Un seul écran** — un tableau ou une sortie de votre script, pas un diaporama — et trois phrases :
+
+::: {.tight}
+1. **Votre réponse** : laquelle de Tesla, Ford ou GM crée le plus de valeur, **selon quelle
+   mesure**, et la mesure qui la ferait perdre
+2. **Une** chose que vos sources externes (CO₂, électricité, R-D) ajoutent à la manchette « Tesla
+   est bonne pour l'environnement » — avec la source et sa dernière année
+3. **Une** chose que vos données ne permettent **pas** d'affirmer
+:::
+
+::: {.get}
+Toute l'équipe est debout ; la personne qui parle est tirée **au hasard**. Deux minutes, pas une
+seconde de plus.
+:::
+
+## Comment les deux minutes sont notées {.scrollable}
+
+| Note | Ce que l'on entend |
+|---|---|
+| **3 · correct** | Une réponse, appuyée sur un chiffre exact qui sort de votre script |
+| **4 · très bon** | + la mesure et l'année sont nommées, la source est citée, le dénominateur ou les manquants sont traités |
+| **5 · excellent** | + une limite précise, et ce qu'il faudrait pour la lever (quelle donnée, par quel accès) |
+
+Ce qui fait baisser la note :
+
+::: {.tight}
+- Un classement sans dire **quelle mesure** et **quelle année**
+- Un ROE interprété alors que les capitaux propres sont négatifs
+- Un manquant traité comme un zéro (GM n'a pas une R-D nulle)
+- Un chiffre sans source
+- Une clé, un mot de passe ou un courriel **écrit dans le script**
+:::
+
+## Remettre {.scrollable}
+
+- Votre script complété, qui s'exécute de haut en bas, et le dossier `sorties/dossier_auto/`
+  (CSV et `PROVENANCE.md`), déposés sur ZoneCours
+- **Aucune donnée WRDS** dans ce que vous remettez : seulement le code qui l'obtient
+- Si l'IA vous a aidé·es : une ligne qui dit ce que vous lui avez demandé et ce que vous avez vérifié
+
+::: {.muted}
+Séance 4 : on assemble ces morceaux en un seul tableau — nettoyer, fusionner, remodeler — on les
+représente, et on mesure la réaction du marché à une annonce : le modèle de marché et les
+rendements anormaux.
+:::

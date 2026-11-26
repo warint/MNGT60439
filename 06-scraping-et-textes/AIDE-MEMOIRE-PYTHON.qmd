@@ -1,0 +1,524 @@
+---
+title: "Aide-mémoire Python"
+subtitle: "MNGT 60439 · Séance 06 · Web scraping et analyse de textes par LLM"
+author: "Thierry Warin, PhD · HEC Montréal"
+lang: fr
+format:
+  pdf:
+    documentclass: article
+    geometry: [top=2cm, bottom=2cm, left=2.2cm, right=2.2cm]
+    fontsize: 9pt
+    linestretch: 1.05
+    colorlinks: true
+    linkcolor: accent
+    urlcolor: accent
+    highlight-style: github
+    mainfont: "Helvetica Neue"
+    monofont: "Menlo"
+    monofontoptions: [Scale=0.85]
+    include-in-header:
+      text: |
+        \usepackage{titling}
+        \usepackage{xcolor}
+        \definecolor{accent}{HTML}{E3120B}
+        \definecolor{ink}{HTML}{222222}
+        \definecolor{muted}{HTML}{6B6B67}
+        
+        % Un bloc de titre modeste : la fiche est une référence, pas un article.
+        \pretitle{\begin{flushleft}\large\bfseries\color{ink}}
+        \posttitle{\end{flushleft}\vspace{-0.6em}%
+          {\color{accent}\rule{3.2em}{2pt}}\vspace{0.4em}}
+        \preauthor{\begin{flushleft}\footnotesize\color{muted}}
+        \postauthor{\end{flushleft}}
+        \predate{\begin{flushleft}\footnotesize\color{muted}}
+        \postdate{\end{flushleft}}
+        \setlength{\droptitle}{-3.2em}
+        
+        \usepackage{titlesec}
+        \titlespacing*{\section}{0pt}{1.1em}{0.35em}
+        \titlespacing*{\subsection}{0pt}{0.8em}{0.25em}
+        \titleformat{\section}{\normalsize\bfseries\color{ink}}{}{0pt}{}
+        \titleformat{\subsection}{\small\bfseries\color{accent}}{}{0pt}{}
+        
+        % Une ligne de code plus large que la page se replie au lieu de sortir de la marge.
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+---
+
+<!-- Produit par scripts/build_cheatsheets.py — modifiez scripts/aide_memoire_contenu.py. -->
+
+Tout ce qu'il faut taper, au même endroit.
+
+## Démarrer Python dans VS Code
+
+Ouvrez le dossier du cours une fois — **Fichier > Ouvrir le dossier**, puis choisissez le dépôt.
+Tout ce qui suit suppose que vous y êtes.
+
+Ouvrez un terminal avec **Affichage > Terminal** (`Ctrl` + `` ` `` sous Windows et Linux,
+`Cmd` + `` ` `` sous macOS). Créez l'environnement, la première fois seulement :
+
+```bash
+python3 -m venv .venv      # macOS et Linux
+py -m venv .venv           # Windows (PowerShell)
+```
+
+Puis activez-le — **chaque fois que vous ouvrez un nouveau terminal** :
+
+```bash
+source .venv/bin/activate  # macOS et Linux
+.venv\Scripts\activate     # Windows (PowerShell)
+```
+
+`(.venv)` apparaît au début de l'invite. Sinon, rien de ce qui suit ne trouvera pandas.
+Installez les paquets une fois, l'environnement activé :
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Enfin, dites à l'éditeur quel Python utiliser : `Ctrl`/`Cmd` + `Maj` + `P`, tapez
+**Python : Sélectionner l'interpréteur**, et choisissez celui de `.venv`.
+
+## Un nouveau fichier, et l'exécuter
+
+**Fichier > Nouveau fichier**, enregistré avec l'extension `.py` — `seance06.py`, par exemple,
+à la racine du dépôt (le dossier qui contient `data/`). Écrivez, enregistrez, puis dans le
+terminal :
+
+```bash
+python seance06.py     # macOS, Linux et Windows, dans .venv
+```
+
+Dans l'environnement, la commande est `python` sur les trois plateformes. Dans VS Code, chaque
+bloc qui commence par `# %%` s'exécute aussi avec `Maj` + `Entrée`.
+
+## Les quatre gestes
+
+```python
+import pandas as pd
+
+# 1 - construire un DataFrame
+df = pd.DataFrame({"entreprise": ["Tesla", "Ford", "GM"],
+                   "chiffre_affaires": [96_773, 176_191, 157_658]})   # M$, 2023
+
+# 2 - regarder ce qu'il contient
+df.head()          # les cinq premières lignes
+df.shape           # (lignes, colonnes)
+df.dtypes          # le type de chaque colonne
+df.info()          # types, et nombre de valeurs manquantes
+df.describe()      # effectif, moyenne, écart-type et quartiles
+
+# 3 - lire un fichier
+entreprises = pd.read_csv("data/entreprises.csv")   # 32 entreprises x 2010-2024 (SEC EDGAR)
+pays = pd.read_csv("data/pays.csv")                 # 217 pays x 2000-2023 (Banque mondiale)
+# df = pd.read_excel("fichier.xlsx")                # exige openpyxl - voir plus bas
+
+# 4 - écrire un CSV
+df.to_csv("sorties/resultat.csv", index=False)   # index=False, sinon une colonne parasite
+```
+
+## Installer un paquet manquant
+
+Tout ce que le cours demande est dans `requirements.txt`. Devant un `ModuleNotFoundError`,
+installez le paquet **dans l'environnement** — jamais en dehors :
+
+```bash
+python -m pip install openpyxl               # un paquet, par son nom
+python -m pip install -r requirements.txt    # ou toute la liste du cours
+python -m pip show openpyxl                  # nom, version, emplacement - ou rien
+```
+
+L'invite doit afficher `(.venv)` **d'abord**. N'utilisez ni `pip3` ni `sudo`.
+
+## Ce que vous avez appris jusqu'ici
+
+Séances 2 à 6, dans l'ordre où vous les avez rencontrées. Chaque ligne est écrite comme dans le cours, sur les données du cours.
+
+### Séance 2 · Installer la plateforme
+
+```python
+# -- Python en vingt minutes ------------------------------------------------
+ventes = 96_773                      # un nombre (les _ ne servent qu'à lire)
+nom = "Tesla"                        # une chaîne de caractères
+constructeurs = ["Tesla", "Ford", "General Motors"]       # une liste : constructeurs[0]
+siege = {"Tesla": "Austin", "Ford": "Dearborn"}           # un dictionnaire : siege["Ford"]
+print(f"{nom} : {ventes:,.0f} M$")   # une f-string met des valeurs dans du texte
+
+def marge_nette(resultat, ventes):
+    """Part de chaque dollar de ventes qui reste en profit."""
+    return resultat / ventes
+
+marge_nette(14_974, 96_773)          # 0.155 : la marge de Tesla en 2023
+
+# -- Le premier DataFrame ---------------------------------------------------
+from pathlib import Path
+import matplotlib.pyplot as plt
+import pandas as pd
+
+Path("sorties").mkdir(exist_ok=True)                 # le dossier des figures
+entreprises = pd.read_csv("data/entreprises.csv")    # chemin relatif à la racine du dépôt
+entreprises.shape                                    # (480, 12)
+entreprises.info()                                   # colonnes, types, valeurs manquantes
+
+auto = entreprises[entreprises["secteur"] == "Automobile"].copy()   # filtrer ; .copy() avant d'ajouter
+auto["marge"] = marge_nette(auto["resultat_net"], auto["chiffre_affaires"])   # une nouvelle colonne
+auto[auto["annee"] == 2023].sort_values("marge", ascending=False)   # trier
+
+# -- Le premier graphique ---------------------------------------------------
+fig, ax = plt.subplots(figsize=(8, 4))
+for nom, groupe in auto.groupby("entreprise"):       # une ligne par entreprise
+    ax.plot(groupe["annee"], groupe["marge"], label=nom)
+ax.set_title("Marge nette des constructeurs, 2010-2024")
+ax.set_ylabel("Résultat net / chiffre d'affaires")
+ax.legend()
+fig.savefig("sorties/seance02_marges.png", dpi=150, bbox_inches="tight")
+```
+
+Le piège macOS : si `pd.read_csv("https://...")` échoue avec `CERTIFICATE_VERIFY_FAILED`,
+lancez `python 02-installer-la-plateforme/00-pre-seance/verifier_environnement.py` et suivez
+son message.
+
+### Séance 3 · Le DataFrame et l'importation des données
+
+```python
+# -- Le DataFrame : sélectionner, filtrer, créer, résumer -------------------
+import pandas as pd
+
+df = pd.read_csv("data/entreprises.csv")
+df[["entreprise", "annee", "chiffre_affaires"]]                # des colonnes : double crochet
+a23 = df[df["annee"] == 2023].copy()                           # des lignes : une condition
+df[(df["secteur"] == "Automobile") & (df["annee"] >= 2020)]    # deux conditions : & | et des parenthèses
+df[df["ticker"].isin(["TSLA", "F", "GM"])]                     # appartenir à une liste
+df.loc[df["annee"] == 2023, ["entreprise", "resultat_net"]]    # lignes ET colonnes, par nom
+
+a23["marge_nette"] = a23["resultat_net"] / a23["chiffre_affaires"]   # nouvelles variables
+a23["roa"] = a23["resultat_net"] / a23["actifs_totaux"]
+a23["roe"] = a23["resultat_net"] / a23["capitaux_propres"]     # capitaux propres négatifs : ROE illisible
+a23.nlargest(5, "roa")[["entreprise", "secteur", "roa"]]       # le top 5
+a23.isna().sum()                                               # valeurs manquantes par colonne
+
+par_secteur = a23.groupby("secteur").agg(                      # résumer par groupe
+    n=("ticker", "count"),
+    marge_mediane=("marge_nette", "median"),
+    roa_median=("roa", "median"))
+
+# -- Importer : fichiers ----------------------------------------------------
+fr = pd.read_csv("data/entreprises_fr.csv", sep=";", decimal=",", encoding="cp1252")   # Excel français
+
+# -- Importer : une URL, avec un cache --------------------------------------
+from pathlib import Path
+
+CACHE = Path("data/cache")
+CACHE.mkdir(parents=True, exist_ok=True)
+
+def charger(nom, telecharger):
+    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
+    fichier = CACHE / f"{nom}.parquet"
+    if fichier.exists():
+        return pd.read_parquet(fichier)
+    resultat = telecharger()
+    resultat.to_parquet(fichier)
+    return resultat
+
+URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
+co2 = charger("owid_co2", lambda: pd.read_csv(
+    URL_CO2, usecols=["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]))
+
+# -- Interroger une API : requests ------------------------------------------
+import requests
+
+PAYS = ["USA", "CHN", "DEU", "NOR", "CAN"]
+url = "https://api.worldbank.org/v2/country/" + ";".join(PAYS) + "/indicator/EG.ELC.RNEW.ZS"
+r = requests.get(url, params={"format": "json", "date": "2015:2023", "per_page": 500}, timeout=30)
+r.raise_for_status()                                           # une erreur HTTP arrête le script
+meta, lignes = r.json()                                        # regardez le JSON avant de le ranger
+elec = pd.json_normalize(lignes)[["countryiso3code", "date", "value"]]
+elec.columns = ["iso3", "annee", "renouv_pct"]
+# Une clé d'API se lit dans l'environnement, jamais dans le script : os.environ["MA_CLE"]
+
+# -- Une base de données : SQL ----------------------------------------------
+import sqlite3
+
+requete = """
+SELECT entreprise, annee, rd, chiffre_affaires, rd * 100.0 / chiffre_affaires AS intensite_rd
+FROM entreprises
+WHERE secteur = ? AND annee >= ?
+ORDER BY entreprise, annee
+"""
+with sqlite3.connect("data/strategie.db") as con:
+    rd = pd.read_sql(requete, con, params=("Automobile", 2019))    # les valeurs passent par params=
+```
+
+**WRDS** (Compustat, CRSP…) : compte personnel par l'abonnement de HEC Montréal ; le paquet
+s'installe à part, après `requirements.txt`, avec `python -m pip install --no-deps wrds`.
+
+```python
+# non exécuté ici : exige un compte WRDS
+import wrds
+
+db = wrds.Connection(wrds_username="votre_identifiant")   # demande le mot de passe
+db.create_pgpass_file()                                   # une fois : plus de mot de passe ensuite
+db.list_libraries()                                       # les bases auxquelles HEC est abonnée
+db.list_tables(library="comp")
+db.describe_table(library="comp", table="funda")
+
+funda = db.raw_sql("""
+    SELECT gvkey, tic, conm, fyear, datadate, sale, ni, at, ceq, xrd
+    FROM comp.funda
+    WHERE tic IN %(tickers)s AND fyear BETWEEN 2010 AND 2024
+      AND indfmt = 'INDL' AND datafmt = 'STD' AND popsrc = 'D' AND consol = 'C'
+    ORDER BY tic, fyear
+""", params={"tickers": ("TSLA", "F", "GM")}, date_cols=["datadate"])
+db.close()
+```
+
+Les données WRDS sont sous licence : on remet le **code**, jamais l'extrait. Pour chaque source,
+notez producteur, mode d'accès, date d'accès, unité, licence et dernière année disponible.
+
+### Séance 4 · Manipuler et représenter ; modèle de marché
+
+```python
+# -- Nettoyer ---------------------------------------------------------------
+import numpy as np
+import pandas as pd
+
+brut = pd.read_csv("04-manipuler-et-representer/02-pratique/donnees/annonces_fa.csv", sep=";")
+fa = brut.rename(columns={"Acquéreur": "ticker", "Cible": "cible", "Date annonce": "date",
+                          "Valeur (G$)": "valeur_gusd", "Secteur cible": "secteur_cible"})
+fa["ticker"] = fa["ticker"].str.strip().str.upper()                  # le texte : espaces, casse
+fa["date"] = pd.to_datetime(fa["date"], format="%d/%m/%Y")           # une vraie date
+fa["valeur_gusd"] = pd.to_numeric(fa["valeur_gusd"].astype(str).str.replace(",", "."),
+                                  errors="coerce")                   # "n.d." devient NaN, pas une erreur
+fa["valeur_manquante"] = fa["valeur_gusd"].isna()                    # garder la trace AVANT de traiter
+fa = fa.drop_duplicates()                                            # comptez avant et après
+
+# -- Joindre, empiler, remodeler --------------------------------------------
+entreprises = pd.read_csv("data/entreprises.csv")
+noms = entreprises[["ticker", "entreprise", "secteur"]].drop_duplicates()
+fa = fa.merge(noms, on="ticker", how="left", validate="m:1", indicator=True)
+fa["_merge"].value_counts()                  # combien de lignes ont trouvé leur correspondance ?
+# pd.concat([df1, df2])                      # empiler des tableaux de mêmes colonnes
+
+pays = pd.read_csv("data/pays.csv")
+large = (pays[pays["iso3"].isin(["CAN", "USA", "MEX"])]
+         .pivot(index="pays", columns="annee", values="pib_hab_usd"))          # long -> large
+long = large.reset_index().melt(id_vars="pays", var_name="annee", value_name="pib_hab_usd")
+
+# -- Agréger, et comparer à son groupe --------------------------------------
+entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]
+entreprises["roa_secteur"] = entreprises.groupby(["secteur", "annee"])["roa"].transform("mean")
+entreprises["ecart_secteur"] = entreprises["roa"] - entreprises["roa_secteur"]   # sur CHAQUE ligne
+entreprises["croissance"] = entreprises.groupby("ticker")["chiffre_affaires"].pct_change()   # par entité
+
+# -- Le modèle de marché et les rendements anormaux --------------------------
+from pathlib import Path
+import yfinance as yf
+
+def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
+    """Cours de clôture ajustés, mis en cache dans data/cache/ au premier appel."""
+    fichier = Path("data/cache") / f"{ticker}.parquet"
+    if not fichier.exists():
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        d = yf.download(ticker, start=debut, end=fin, progress=False, auto_adjust=True)
+        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
+        d.to_parquet(fichier)
+    return pd.read_parquet(fichier)["Close"]
+
+ESTIMATION, EVENEMENT = (-130, -11), (-5, 5)          # fixées AVANT de regarder les résultats
+
+prix = pd.DataFrame({"MSFT": cours("MSFT"), "SPY": cours("SPY")})
+r = prix.pct_change().dropna()                                       # rendements journaliers
+i = r.index.searchsorted(pd.Timestamp("2022-01-18"))                 # Microsoft annonce Activision
+
+est = r.iloc[i + ESTIMATION[0] : i + ESTIMATION[1] + 1]              # 120 jours, loin de l'annonce
+beta, alpha = np.polyfit(est["SPY"], est["MSFT"], 1)                 # R_titre = alpha + beta R_marché
+
+w = r.iloc[i + EVENEMENT[0] : i + EVENEMENT[1] + 1].copy()
+w["anormal"] = w["MSFT"] - (alpha + beta * w["SPY"])                 # rendement anormal
+w["rac"] = w["anormal"].cumsum()                                     # rendement anormal cumulé
+w["rac_naif"] = (w["MSFT"] - w["SPY"]).cumsum()                      # comme si alpha = 0 et beta = 1
+sigma = (est["MSFT"] - alpha - beta * est["SPY"]).std(ddof=2)
+print(f"bêta = {beta:.2f} ; RAC = {w['rac'].iloc[-1]:.1%} ; bruit sur 11 jours = {sigma * np.sqrt(11):.1%}")
+
+# -- Représenter : adapter un graphique de la galerie PyStatlas --------------
+import matplotlib.pyplot as plt
+
+plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")      # le style de la galerie
+fig, ax = plt.subplots(figsize=(8, 4.5))
+ax.plot(range(EVENEMENT[0], EVENEMENT[1] + 1), w["rac"] * 100)
+ax.axvline(0, color="#8E8E93", ls="--"); ax.axhline(0, color="#8E8E93", lw=0.8)
+ax.set_title("Microsoft après l'annonce Activision : le marché retiré")   # un titre-message
+ax.set_xlabel("Jours de Bourse autour de l'annonce"); ax.set_ylabel("RAC (%)")
+fig.savefig("sorties/seance04_rac.png")
+```
+
+La méthode de la galerie (<https://warint.github.io/pystatlas/fr/>) : trouver le graphique qui
+répond à la question, copier son script, remplacer les données, réécrire les textes. Un RAC
+plus petit que le bruit de la fenêtre ne dit rien ; le test vient à la séance 5.
+
+### Séance 5 · Statistiques, régression, panel et effets fixes
+
+```python
+# -- Décrire et comparer ----------------------------------------------------
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+from scipy import stats
+
+entreprises = pd.read_csv("data/entreprises.csv")
+entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]
+entreprises["intensite_rd"] = entreprises["rd"] / entreprises["chiffre_affaires"]
+entreprises["log_actifs"] = np.log(entreprises["actifs_totaux"])
+
+coupe = entreprises[entreprises["annee"] == 2023].dropna(subset=["intensite_rd", "roa"])
+x = coupe["roa"]
+stats.t.interval(0.95, df=len(x) - 1, loc=x.mean(), scale=stats.sem(x))   # IC à 95 % d'une moyenne
+
+fort = coupe.loc[coupe["intensite_rd"] > coupe["intensite_rd"].median(), "roa"]
+faible = coupe.loc[coupe["intensite_rd"] <= coupe["intensite_rd"].median(), "roa"]
+test = stats.ttest_ind(fort, faible, equal_var=False)       # test de Welch : deux groupes
+print(f"écart = {fort.mean() - faible.mean():+.3f}, p = {test.pvalue:.3f}")   # l'écart d'abord, p ensuite
+
+stats.pearsonr(coupe["intensite_rd"], coupe["roa"])         # corrélation linéaire
+stats.spearmanr(coupe["intensite_rd"], coupe["roa"])        # corrélation de rangs : résiste aux extrêmes
+
+# -- Régresser sur une coupe ------------------------------------------------
+m1 = smf.ols("roa ~ intensite_rd", data=coupe).fit()                 # régression simple
+m2 = smf.ols("roa ~ intensite_rd + log_actifs", data=coupe).fit()    # multiple : à taille égale
+print(m2.summary().tables[1])                                        # coefficients, erreurs types, IC
+m2.params["intensite_rd"], m2.conf_int().loc["intensite_rd"]         # un coefficient et son intervalle
+
+# -- Le panel : entreprise x année ------------------------------------------
+panel = entreprises.dropna(subset=["intensite_rd", "roa"]).copy()
+g = {"groups": panel["ticker"]}                                      # une grappe par entreprise
+
+naif = smf.ols("roa ~ intensite_rd", data=panel).fit()               # MCO empilé : erreurs types trop petites
+grappes = smf.ols("roa ~ intensite_rd", data=panel).fit(cov_type="cluster", cov_kwds=g)
+ef = smf.ols("roa ~ intensite_rd + C(ticker)", data=panel).fit(cov_type="cluster", cov_kwds=g)
+ef_deux = smf.ols("roa ~ intensite_rd + C(ticker) + C(annee)", data=panel).fit(
+    cov_type="cluster", cov_kwds=g)                                  # effets fixes d'entreprise ET d'année
+
+for nom, m in {"empilé": naif, "grappes": grappes, "EF entreprise": ef, "EF deux": ef_deux}.items():
+    bas, haut = m.conf_int().loc["intensite_rd"]
+    print(f"{nom:14s} {m.params['intensite_rd']:+.3f}  [{bas:+.3f} ; {haut:+.3f}]")
+
+# -- Les effets fixes « à la main » : la transformation within ---------------
+moy = panel.groupby("ticker")[["roa", "intensite_rd"]].transform("mean")   # la moyenne de CHAQUE entreprise
+panel["roa_intra"] = panel["roa"] - moy["roa"]
+panel["rd_intra"] = panel["intensite_rd"] - moy["intensite_rd"]
+smf.ols("roa_intra ~ rd_intra - 1", data=panel).fit().params         # la même pente que `ef`
+
+# -- Un délai, dans chaque entreprise ---------------------------------------
+panel["rd_retard"] = panel.groupby("ticker")["intensite_rd"].shift(1)   # la R-D de l'année précédente
+```
+
+Lire un coefficient à effets fixes : « quand **une même entreprise** augmente son intensité de
+R-D d'un point, son ROA varie de… » — jamais « les entreprises qui font plus de R-D… ». Les
+effets fixes ne règlent ni les variables omises qui changent dans le temps, ni la causalité
+inverse.
+
+### Séance 6 · Web scraping et analyse de textes par LLM
+
+L'API d'abord, le scraping ensuite : si le site offre une API ou un fichier, utilisez-les.
+
+```python
+# non exécuté ici : la collecte en ligne, dans les règles
+import time
+from pathlib import Path
+from urllib.robotparser import RobotFileParser
+import requests
+
+ENTETES = {"User-Agent": "MNGT60439 (cours HEC Montréal) votre.courriel@hec.ca"}   # dites qui vous êtes
+BASE = "https://warint.github.io/pystatlas/"
+
+robots = RobotFileParser(BASE + "robots.txt")
+robots.read()                                                  # ce que le site autorise aux robots
+PAGES = Path("data/cache/pages")
+PAGES.mkdir(parents=True, exist_ok=True)
+
+for famille in ["distributions", "correlation"]:
+    url = f"{BASE}fr/{famille}/index.html"
+    fichier = PAGES / f"{famille}.htm"
+    if fichier.exists() or not robots.can_fetch(ENTETES["User-Agent"], url):
+        continue                                               # déjà en cache, ou interdit
+    r = requests.get(url, headers=ENTETES, timeout=30)
+    r.raise_for_status()
+    fichier.write_text(r.text, encoding="utf-8")               # on garde la page telle que reçue
+    time.sleep(1)                                              # un débit raisonnable
+```
+
+```python
+# -- Du HTML au DataFrame : BeautifulSoup -----------------------------------
+from pathlib import Path
+import pandas as pd
+from bs4 import BeautifulSoup
+
+DONNEES = Path("06-scraping-et-textes/02-pratique/donnees")
+html = (DONNEES / "pages" / "pystatlas_distributions.htm").read_text(encoding="utf-8")
+soupe = BeautifulSoup(html, "lxml")
+famille = soupe.select_one("h1").get_text(strip=True)          # un sélecteur CSS, un élément
+lignes = [{"famille": famille,
+           "titre": v.select_one("h3").get_text(strip=True),
+           "resume": v.select_one("p").get_text(strip=True),
+           "url": v["href"]}                                   # un attribut
+          for v in soupe.select("a.card")]                     # tous les <a class="card">
+galerie = pd.DataFrame(lignes)
+galerie["resume"].str.contains("intervalle").sum()             # le texte est une colonne comme une autre
+# pd.read_html(html) lit directement les <table> d'une page
+
+# -- Mesurer par le texte : valider avant d'utiliser -------------------------
+phrases = pd.read_csv(DONNEES / "allegations_env.csv")         # id, texte, expert (codage humain)
+reponses = pd.read_csv(DONNEES / "classements_llm.csv")        # le cache : une ligne par réponse du modèle
+reponses["allegation"] = reponses["allegation"].astype(str).eq("True").astype(int)
+tout = reponses.merge(phrases, on="id")
+
+def accord(a, b):
+    """Part des textes sur lesquels deux codages sont identiques."""
+    return (a == b).mean()
+
+def kappa(a, b):
+    """Kappa de Cohen : l'accord, corrigé de celui que le hasard donnerait."""
+    po = accord(a, b)
+    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return (po - pe) / (1 - pe)
+
+bilan = tout.groupby(["modele", "consigne"])[["allegation", "expert"]].apply(lambda g: pd.Series({
+    "n": len(g), "accord": accord(g["allegation"], g["expert"]),
+    "kappa": kappa(g["allegation"], g["expert"]), "part_oui": g["allegation"].mean()}))
+print(bilan.round(2).sort_values("kappa"))                     # 75 % d'accord peut cacher un kappa nul
+
+m = tout[(tout["modele"] == "apertus-8b") & (tout["consigne"] == "v2")]
+pd.crosstab(m["expert"], m["allegation"])                      # faux positifs et faux négatifs
+oui = tout[tout["allegation"] == 1]
+exact = [str(e) in t for e, t in zip(oui["extrait"], oui["texte"])]   # l'extrait cité existe-t-il ?
+```
+
+Tout le code LLM tient dans une fonction `classer(texte, consigne, modele) -> dict`, dont on
+change l'intérieur sans toucher au reste (`06-scraping-et-textes/02-pratique/classer_textes.py`) :
+
+```python
+# non exécuté ici : exige Ollama sur votre ordinateur (ou une clé d'API, lue dans l'environnement)
+import json
+import requests
+
+SCHEMA = {"type": "object",                                    # la sortie imposée : raison AVANT verdict
+          "properties": {"raison": {"type": "string"}, "allegation": {"type": "boolean"},
+                         "extrait": {"type": "string"}},
+          "required": ["raison", "allegation", "extrait"]}
+
+def classer(texte, consigne, modele="qwen3:4b"):
+    r = requests.post("http://localhost:11434/api/chat", timeout=300, json={
+        "model": modele, "stream": False, "format": SCHEMA,
+        "messages": [{"role": "user", "content": consigne.format(texte=texte)}],
+        "options": {"temperature": 0, "seed": 60439}})
+    r.raise_for_status()
+    return json.loads(r.json()["message"]["content"])
+
+classer("We cut our emissions by 30% since 2020.",
+        "Cette phrase contient-elle une allégation environnementale ?\n\nPhrase : {texte}")
+```
+
+Cinq règles : écrire chaque réponse dans un cache (on ne paie ni n'attend deux fois) ; coder un
+échantillon **à la main** avant de regarder la machine ; rapporter accord **et** kappa ; noter
+modèle, version, consigne, date et température ; ne rien envoyer de confidentiel à une API. La
+variable produite contient une erreur de mesure : dites-le quand vous l'utilisez.

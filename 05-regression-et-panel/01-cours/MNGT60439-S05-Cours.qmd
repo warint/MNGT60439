@@ -1,0 +1,928 @@
+---
+title: "Séance 5 : Statistiques et régression"
+subtitle: "Du test t aux données de panel et aux effets fixes"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+jupyter: mngt60439
+execute:
+  echo: true
+  warning: false
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 05 · Thierry Warin, PhD · HEC Montréal"
+---
+
+```{python}
+#| include: false
+# Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
+import os, sys
+os.chdir("../..")
+sys.path.insert(0, "slides")
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+import statsmodels.formula.api as smf
+from plotstyle import setup, CL
+plt = setup()
+# le style de la galerie (séance 4)
+_style = sorted(Path(".").glob("*/pystatlas.mplstyle")) + sorted(Path(".").glob("*/*/pystatlas.mplstyle"))
+plt.style.use(str(_style[0]))
+BLEU, ORANGE, VERT, ROUGE, GRIS = "#007AFF", "#FF9500", "#34C759", "#FF3B30", "#8E8E93"
+
+entreprises = pd.read_csv("data/entreprises.csv")
+entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]
+entreprises["marge"] = entreprises["resultat_net"] / entreprises["chiffre_affaires"]
+entreprises["intensite_rd"] = entreprises["rd"] / entreprises["chiffre_affaires"]
+entreprises["log_actifs"] = np.log(entreprises["actifs_totaux"])
+e23 = entreprises[entreprises["annee"] == 2023].copy()
+
+_tech = e23.loc[e23["secteur"] == "Technologie", "roa"]
+_autres = e23.loc[e23["secteur"] != "Technologie", "roa"]
+_welch = stats.ttest_ind(_tech, _autres, equal_var=False)
+_x = e23.dropna(subset=["intensite_rd", "marge"])
+_panel = entreprises.dropna(subset=["intensite_rd", "roa"])
+_g = {"groups": _panel["ticker"]}
+_m_naif = smf.ols("roa ~ intensite_rd", data=_panel).fit()
+_m_clu = smf.ols("roa ~ intensite_rd", data=_panel).fit(cov_type="cluster", cov_kwds=_g)
+_m_ef = smf.ols("roa ~ intensite_rd + C(ticker)", data=_panel).fit(cov_type="cluster", cov_kwds=_g)
+_m_ef2 = smf.ols("roa ~ intensite_rd + C(ticker) + C(annee)", data=_panel).fit(cov_type="cluster", cov_kwds=_g)
+_inter = _panel.groupby("ticker")[["roa", "intensite_rd"]].mean()
+_m_inter = smf.ols("roa ~ intensite_rd", data=_inter).fit()
+_st = _panel[_panel["ticker"] != "TSLA"]
+_m_st = smf.ols("roa ~ intensite_rd + C(ticker) + C(annee)", data=_st).fit(cov_type="cluster", cov_kwds={"groups": _st["ticker"]})
+```
+
+## Plan · La séance {.center .scrollable}
+
+1. Deux manchettes, revues avec de l'incertitude
+2. Décrire et estimer : centre, dispersion, intervalle de confiance
+3. Comparer : le test t, et ce qu'une valeur p n'est pas
+4. Retour sur la séance 4 : le rendement anormal est-il différent de zéro ?
+5. Relier : corrélation, régression simple, régression multiple
+6. Corrélation n'est pas causalité
+7. Les données de panel : MCO empilé, variation inter et intra, **effets fixes**
+8. Ce que les effets fixes ne règlent pas — et la suite
+
+## À quoi sert la séance 5 {.scrollable}
+::::: columns
+
+:::: {.column width="33%"}
+
+### La stratégie
+
+- Passer de « Tesla est plus rentable que Ford » à « Tesla est plus rentable que Ford **de tant, avec telle marge d'erreur** »
+- Distinguer « les entreprises qui font plus de R-D » de « **une** entreprise quand **elle** fait plus de R-D »
+- Dire ce qu'un coefficient **ne permet pas** de recommander
+
+::::
+
+:::: {.column width="33%"}
+
+### Le Python
+
+- `describe`, `groupby().agg()` ; `scipy.stats` : `t.interval`, `ttest_ind(equal_var=False)`, `ttest_rel`, `pearsonr`, `spearmanr`
+- `smf.ols` : régression simple et multiple
+- Panel : `groupby().transform("mean")`, `C(ticker)`, `C(annee)`, `cov_type="cluster"`
+
+::::
+
+:::: {.column width="33%"}
+
+### La méthode
+
+- Rapporter l'écart, son intervalle, puis la valeur p
+- Ne jamais traiter quinze années d'une entreprise comme quinze entreprises
+- Savoir **d'où vient la variation** qui identifie un coefficient : entre entreprises, ou dans le temps
+
+::::
+
+:::::
+
+## Voir la statistique : la galerie PyStatlas {.scrollable}
+
+À la séance 4, on adaptait la **forme** des graphiques de la galerie. Aujourd'hui, on lit les
+**chiffres** qu'ils affichent.
+
+| Notion | Graphique de la galerie | L'exemple de la galerie |
+|---|---|---|
+| L'intervalle de confiance | [Ce que veut dire un IC à 95 %](https://warint.github.io/pystatlas/fr/inference-uncertainty/confidence-intervals/) | âge moyen des 944 répondants de l'enquête électorale américaine de 1996 |
+| Le bootstrap | [Distribution bootstrap](https://warint.github.io/pystatlas/fr/inference-uncertainty/bootstrap-distribution/) | criminalité et familles monoparentales, 51 États |
+| Comparer deux groupes | [Graphique d'estimation](https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/) | criminalité violente des États pauvres et moins pauvres |
+| Relier deux variables | [Nuage avec statistiques](https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/), [matrice de corrélation](https://warint.github.io/pystatlas/fr/correlation/correlation-matrix/) | districts scolaires californiens ; criminalité des États |
+| Régresser | [Graphique de coefficients](https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/) | ce qui prédit la criminalité violente des États |
+
+::: {.muted}
+Chaque graphique s'adapte à **nos** entreprises avec les quatre gestes de la séance 4 : trouver,
+copier, remplacer, réécrire. Références des données : [Sources des données](https://warint.github.io/pystatlas/fr/about.html#data) de la galerie.
+:::
+
+# Deux manchettes, revues {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Où nous en sommes {.scrollable}
+
+À la séance 2, on a vu qu'en 2023 Tesla gardait une plus grande part de chaque dollar de ventes
+que Ford. Aux séances 3 et 4, on a appris à importer, nettoyer, combiner et représenter les
+données — et à calculer un rendement anormal autour d'une annonce.
+
+Il reste une question : **ce que l'on voit est-il assez solide pour être affirmé ?**
+
+> « Tesla est plus rentable que Ford. »
+
+> « Les entreprises qui investissent en R-D sont plus rentables. »
+
+::: {.warn}
+Une différence observée dans un échantillon peut être réelle, ou être le produit du hasard de
+cet échantillon. La statistique ne supprime pas cette incertitude : elle la **mesure**.
+:::
+
+## Quatre variables, construites une fois {.scrollable}
+
+```{python}
+entreprises = pd.read_csv("data/entreprises.csv")
+
+entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]          # rendement de l'actif
+entreprises["marge"] = entreprises["resultat_net"] / entreprises["chiffre_affaires"]     # marge nette
+entreprises["intensite_rd"] = entreprises["rd"] / entreprises["chiffre_affaires"]        # R-D par dollar de ventes
+entreprises["log_actifs"] = np.log(entreprises["actifs_totaux"])                         # taille
+
+e23 = entreprises[entreprises["annee"] == 2023].copy()      # une coupe : une ligne par entreprise
+e23[["entreprise", "secteur", "roa", "marge", "intensite_rd"]].head()
+```
+
+::: {.muted}
+`e23` est une **coupe transversale** : une observation par entreprise. `entreprises` est un
+**panel** : une observation par entreprise **et par année**. La seconde moitié de la séance porte
+sur cette différence.
+:::
+
+# Décrire et estimer {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Centre et dispersion {.scrollable}
+
+```{python}
+ca = e23["chiffre_affaires"]
+print(f"Ventes — moyenne : {ca.mean():,.0f} M$ · médiane : {ca.median():,.0f} M$ · asymétrie : {ca.skew():.2f}")
+print(e23["roa"].describe().round(3).to_frame().T)
+```
+
+- La moyenne est le **point d'équilibre** ; la médiane, le **milieu du classement**. Quelques
+  géants (Walmart, Amazon) tirent la moyenne ; la médiane ne bouge presque pas.
+- L'**écart type** est sensible aux valeurs extrêmes ; l'**écart interquartile** (Q3 − Q1) ne l'est pas.
+
+::: {.step}
+**Règle pratique.** Variable de taille (ventes, actifs, capitalisation) : la médiane, ou le
+**logarithme** — on parle alors d'écarts relatifs. Ratio à peu près symétrique (marge, ROA) : la
+moyenne suffit.
+:::
+
+## Décrire par groupe {.scrollable}
+
+```{python}
+(e23.groupby("secteur")["roa"]
+    .agg(n="count", moyenne="mean", mediane="median", ecart_type="std")
+    .sort_values("mediane", ascending=False)
+    .round(3))
+```
+
+::: {.warn}
+Un secteur à **deux** entreprises n'a pas d'écart type fiable. Regardez toujours la colonne `n`
+avant de comparer des moyennes.
+:::
+
+# De l'échantillon à la population {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Ce que nos 32 entreprises représentent {.scrollable}
+
+- **Population** : l'ensemble sur lequel on veut conclure (les grandes entreprises cotées aux États-Unis ? toutes les entreprises ?).
+- **Échantillon** : ce que l'on observe (32 entreprises, choisies **par nous**, parce qu'elles sont connues).
+
+::: {.warn}
+Aucun test statistique ne corrige un échantillon mal choisi. Nos 32 entreprises sont de grands
+survivants : ce qui est vrai pour elles ne l'est pas forcément pour une PME québécoise. On le dit
+dans le rapport, à chaque fois.
+:::
+
+## Erreur type et intervalle de confiance à 95 % {.scrollable}
+
+Si l'on tirait un autre échantillon, la moyenne changerait. L'**erreur type** mesure de combien,
+typiquement : $\text{ET}(\bar x) = s / \sqrt{n}$.
+
+```{python}
+roa = e23["roa"].dropna()
+n, moyenne, s = len(roa), roa.mean(), roa.std()
+erreur_type = s / np.sqrt(n)
+ic = stats.t.interval(0.95, df=n - 1, loc=moyenne, scale=erreur_type)
+print(f"n = {n}, ROA moyen = {moyenne:.3f}, erreur type = {erreur_type:.3f}, IC 95 % : [{ic[0]:.3f} ; {ic[1]:.3f}]")
+```
+
+**Lecture correcte :** si l'on répétait l'échantillonnage un grand nombre de fois, 95 % des
+intervalles construits ainsi contiendraient la vraie moyenne.
+
+::: {.muted}
+Lecture incorrecte, mais courante : « il y a 95 % de chances que la vraie moyenne soit dans
+*cet* intervalle ». La vraie moyenne n'est pas aléatoire ; c'est l'intervalle qui l'est. Et
+quatre fois plus d'observations divisent l'erreur type par **deux**, pas par quatre.
+:::
+
+## Ce que « 95 % » veut dire : l'exemple de la galerie {.scrollable}
+
+[inference-uncertainty/confidence-intervals](https://warint.github.io/pystatlas/fr/inference-uncertainty/confidence-intervals/) ·
+une **population connue** — les 944 répondants de l'enquête électorale américaine de 1996 — et
+cent sondages de 30 personnes chacun.
+
+```{python}
+#| output-location: slide
+#| fig-width: 10
+#| fig-height: 5.6
+import statsmodels.api as sm
+
+age = sm.datasets.anes96.load_pandas().data["age"].to_numpy()     # la population : 944 personnes
+rng = np.random.default_rng(2024)
+mu, n_s, reps = age.mean(), 30, 100
+echantillons = np.array([rng.choice(age, n_s, replace=False) for _ in range(reps)])
+m_s = echantillons.mean(axis=1)
+et_s = echantillons.std(axis=1, ddof=1) / np.sqrt(n_s)
+bas_s, haut_s = stats.t.interval(0.95, df=n_s - 1, loc=m_s, scale=et_s)
+rate = (bas_s > mu) | (haut_s < mu)
+
+fig, ax = plt.subplots(figsize=(10, 5.6))
+y = np.arange(1, reps + 1)
+couleurs = np.where(rate, ROUGE, "#7FB8FF")
+ax.hlines(y, bas_s, haut_s, color=couleurs, lw=np.where(rate, 2.2, 1.2))
+ax.scatter(m_s, y, s=np.where(rate, 16, 9), color=couleurs, zorder=3, lw=0)
+ax.axvline(mu, color="#1D1D1F", ls="--", lw=1.2)
+ax.set_yticks([1, 25, 50, 75, 100])
+ax.set(xlabel="Âge moyen et son intervalle de confiance à 95 % (années)", ylabel="Sondage")
+ax.grid(axis="y", visible=False); ax.grid(axis="x")
+ax.set_title(f"{reps - rate.sum()} intervalles sur {reps} contiennent le vrai âge moyen ({mu:.1f} ans)", pad=26)
+ax.text(0, 1.02, f"Chaque sondage : n = {n_s} parmi {len(age)} répondants · en rouge, les {rate.sum()} intervalles qui ratent",
+        transform=ax.transAxes, fontsize=10, color="#6E6E73")
+fig.text(0.01, -0.03, "Source : ANES 1996 Time Series Study (Rosenstone, Kinder, Miller et al., ICPSR 6896, v6), "
+         "sous-ensemble distribué avec statsmodels · adapté de PyStatlas", fontsize=8, color=GRIS)
+plt.show()
+```
+
+## Ce que montre la figure {.scrollable}
+
+- Chaque ligne est un sondage ; chaque sondage donne un intervalle **différent**.
+- Environ 95 sur 100 contiennent la vraie moyenne ; quelques-uns la ratent, **sans que rien ne
+  les distingue** de l'intérieur.
+- Dans la vraie vie, on n'a qu'**un** sondage — une seule ligne — et on ne sait pas laquelle.
+
+::: {.step}
+Nos 32 entreprises sont **une** de ces lignes. L'intervalle du ROA moyen calculé plus haut est
+fiable au sens de cette figure — à condition que l'échantillon ait été tiré au hasard, ce qui
+n'est pas le cas (diapositive « Ce que nos 32 entreprises représentent »).
+:::
+
+## Le bootstrap : la même idée, sans formule {.scrollable}
+
+On ré-échantillonne **nos propres données**, avec remise, des milliers de fois.
+
+```{python}
+rng = np.random.default_rng(60)
+mediane_boot = [np.median(rng.choice(roa.values, size=n, replace=True)) for _ in range(5_000)]
+bas, haut = np.percentile(mediane_boot, [2.5, 97.5])
+print(f"Médiane du ROA : {roa.median():.3f}, IC bootstrap 95 % : [{bas:.3f} ; {haut:.3f}]")
+```
+
+Utile quand il n'existe pas de formule simple — pour une médiane, un écart de médianes, une
+corrélation. La galerie le montre : [distribution bootstrap](https://warint.github.io/pystatlas/fr/inference-uncertainty/bootstrap-distribution/).
+
+# Comparer {background-color="#E3120B" style="color:#F7F4ED"}
+
+## La logique d'un test, en quatre temps {.scrollable}
+
+| | Étape | Exemple |
+|---|---|---|
+| **1** | Une hypothèse nulle $H_0$ | « Le ROA moyen de la technologie est égal à celui des autres secteurs » |
+| **2** | Une statistique qui mesure l'écart à $H_0$ | $t = \text{écart} / \text{ET}(\text{écart})$ |
+| **3** | Sa distribution **si $H_0$ était vraie** | une loi de Student |
+| **4** | La valeur p | la probabilité d'un écart au moins aussi grand **si $H_0$ était vraie** |
+
+## Deux groupes : la technologie est-elle plus rentable ? {.scrollable}
+
+```{python}
+tech = e23.loc[e23["secteur"] == "Technologie", "roa"]
+autres = e23.loc[e23["secteur"] != "Technologie", "roa"]
+print(f"Technologie : n = {len(tech)}, ROA moyen = {tech.mean():.3f}")
+print(f"Autres      : n = {len(autres)}, ROA moyen = {autres.mean():.3f}")
+
+welch = stats.ttest_ind(tech, autres, equal_var=False)    # test de Welch
+print(f"\nt = {welch.statistic:.2f}, p = {welch.pvalue:.3f}")
+```
+
+## Comment lire ce résultat {.scrollable}
+
+L'écart observé est de `{python} f"{_tech.mean() - _autres.mean():.3f}"` (environ
+`{python} f"{100*(_tech.mean() - _autres.mean()):.0f}"` points de ROA), et la valeur p vaut
+`{python} f"{_welch.pvalue:.2f}"`.
+
+- L'écart est **grand en gestion** : c'est énorme en points de rendement.
+- Il est **mal mesuré** : 7 entreprises tech, des ROA très dispersés (Nvidia, Intel).
+- Au seuil conventionnel de 5 %, on **ne rejette pas** l'égalité des moyennes.
+
+::: {.warn}
+« Pas significatif » ne veut pas dire « pas de différence ». Cela veut dire que **ces données**
+ne suffisent pas à l'établir. Un résultat nul bien documenté est un résultat.
+:::
+
+## Montrer l'écart, pas seulement p : le graphique d'estimation {.scrollable}
+
+[group-comparisons/estimation-plot](https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/) · dans la galerie :
+la criminalité des États pauvres et moins pauvres. Ici : le ROA de la technologie et des autres
+secteurs.
+
+```{python}
+#| output-location: slide
+#| fig-width: 10
+#| fig-height: 5.4
+import seaborn as sns
+
+df = e23.dropna(subset=["roa"]).assign(
+    groupe=lambda d: np.where(d["secteur"] == "Technologie", "Technologie", "Autres"),
+    roa_pct=lambda d: 100 * d["roa"])
+low = df.loc[df.groupe == "Autres", "roa_pct"].to_numpy()       # les noms du script de la galerie
+high = df.loc[df.groupe == "Technologie", "roa_pct"].to_numpy()
+
+diff = lambda a, b, axis=-1: np.mean(b, axis=axis) - np.mean(a, axis=axis)
+boot = stats.bootstrap((low, high), diff, n_resamples=5000, method="BCa",
+                       random_state=np.random.default_rng(1))
+lo, hi = boot.confidence_interval
+delta = high.mean() - low.mean()
+
+fig, (ax, ax2) = plt.subplots(1, 2, figsize=(10, 5.4), width_ratios=[2.2, 1], layout="none")
+fig.subplots_adjust(wspace=0.12, top=0.84)
+sns.swarmplot(data=df, x="groupe", y="roa_pct", hue="groupe", palette=[GRIS, BLEU], size=7,
+              order=["Autres", "Technologie"], hue_order=["Autres", "Technologie"], legend=False, ax=ax)
+for i, d in enumerate([low, high]):
+    ax.vlines(i + 0.32, d.mean() - d.std(ddof=1), d.mean() + d.std(ddof=1), color="#3A3A3C", lw=1.5)
+    ax.scatter(i + 0.32, d.mean(), s=30, color="white", edgecolor="#3A3A3C", lw=1.5, zorder=3)
+ax.set(xlabel="", ylabel="ROA 2023 (%)")
+ax.set_xticks([0, 1], [f"Autres secteurs\n(n = {len(low)})", f"Technologie\n(n = {len(high)})"])
+ax.set_xlim(-0.55, 1.6)
+ymin, ymax = ax.get_ylim()
+ax2.set_ylim(ymin - low.mean(), ymax - low.mean())      # le zéro aligné sur la moyenne des autres
+ax2.axhline(0, color="#3A3A3C", lw=1)
+v = ax2.violinplot(boot.bootstrap_distribution, positions=[0], widths=0.8, showextrema=False, side="high")
+v["bodies"][0].set(facecolor=BLEU, alpha=0.3, edgecolor="none")
+ax2.vlines(0, lo, hi, color="#1D1D1F", lw=2.5)
+ax2.scatter(0, delta, s=70, color="#1D1D1F", zorder=3)
+ax2.annotate(f"Δ = {delta:+.1f} points\n[{lo:.1f} ; {hi:.1f}]", (0, hi), xytext=(-6, 8),
+             textcoords="offset points", ha="right", fontsize=10, fontweight="semibold", color=BLEU)
+ax2.set_xlim(-0.6, 0.6); ax2.set_xticks([0], ["Tech − autres"])
+ax2.yaxis.tick_right(); ax2.yaxis.set_label_position("right")
+ax2.set_ylabel("Écart de moyennes (points de ROA)"); ax2.grid(False)
+ax.set_title(f"La technologie rapporte {delta:.1f} points de ROA de plus — mais l'intervalle est large", pad=26)
+ax.text(0, 1.02, f"IC bootstrap BCa à 95 % [{lo:.1f} ; {hi:.1f}] · test de Welch p = {welch.pvalue:.2f} · 2023",
+        transform=ax.transAxes, fontsize=10, color="#6E6E73")
+plt.show()
+```
+
+## Lire un graphique d'estimation {.scrollable}
+
+| Panneau | Ce qu'il montre |
+|---|---|
+| **Gauche** | Chaque entreprise, la moyenne et l'écart type de chaque groupe |
+| **Droite** | L'**écart** de moyennes, sur un axe dont le zéro est la moyenne des « autres » |
+| **Le violon bleu** | Les 5 000 écarts bootstrap : l'incertitude, visible |
+| **Le trait noir** | L'intervalle à 95 % de l'écart |
+
+::: {.step}
+C'est la règle de la diapositive « Ce qu'une valeur p n'est pas », mise en image : l'**écart en
+unités** d'abord, son **intervalle** ensuite, la valeur p en dernier.
+:::
+
+::: {.warn}
+Ici, l'intervalle bootstrap exclut zéro, alors que le test de Welch donne p = `{python} f"{_welch.pvalue:.2f}"`.
+Avec **7** entreprises tech, le bootstrap ne connaît que ces 7 valeurs : il **sous-estime**
+l'incertitude. L'intervalle de Welch, lui, va de
+`{python} f"{100*_welch.confidence_interval()[0]:.1f}"` à `{python} f"{100*_welch.confidence_interval()[1]:.1f}"` points.
+Quand deux méthodes honnêtes divergent sur un si petit échantillon, la conclusion prudente
+l'emporte : l'écart n'est **pas établi**.
+:::
+
+::: {.muted}
+`equal_var=False` (test de **Welch**) **par défaut** dans ce cours : le test de Student classique
+suppose des variances égales, ce que rien ne garantit ici.
+:::
+
+## Tesla contre Ford : des observations appariées {.scrollable}
+
+Les deux entreprises sont observées **les mêmes années** : on compare année par année.
+
+```{python}
+tf = (entreprises[entreprises["ticker"].isin(["TSLA", "F"])]
+      .pivot(index="annee", columns="ticker", values="marge"))
+tf["ecart"] = tf["TSLA"] - tf["F"]
+p_tout = stats.ttest_rel(tf["TSLA"], tf["F"])
+p_recent = stats.ttest_rel(tf.loc[2020:, "TSLA"], tf.loc[2020:, "F"])
+print(f"2010-2024 : écart moyen = {tf['ecart'].mean():+.3f}, p = {p_tout.pvalue:.3f}")
+print(f"2020-2024 : écart moyen = {tf.loc[2020:, 'ecart'].mean():+.3f}, p = {p_recent.pvalue:.3f}")
+```
+
+Sur quinze ans, Tesla est **moins** rentable que Ford en moyenne (les pertes des années de
+démarrage). Depuis 2020, elle l'est **plus** — mais cinq années ne suffisent pas à l'établir au
+seuil de 5 %.
+
+::: {.warn}
+La réponse dépend de la **période choisie**. Choisir la période après avoir vu les données, puis
+tester, c'est se tester soi-même. Fixez la période **avant**, et justifiez-la.
+:::
+
+## Ce qu'une valeur p n'est pas {.scrollable}
+
+L'American Statistical Association a publié six principes (Wasserstein et Lazar, 2016). Les quatre
+qui comptent pour un gestionnaire :
+
+| Une valeur p… | |
+|---|---|
+| …mesure l'incompatibilité des données avec un modèle précis | ✓ |
+| …n'est **pas** la probabilité que l'hypothèse soit vraie | ✗ |
+| …ne mesure **pas** l'ampleur ni l'importance d'un effet | ✗ |
+| …ne doit **pas** à elle seule fonder une décision | ✗ |
+
+::: {.step}
+Rapportez toujours **l'écart, en unités**, son **intervalle de confiance**, et seulement ensuite
+la valeur p.
+:::
+
+# Retour sur la séance 4 {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Le rendement anormal est-il différent de zéro ?
+:::
+
+## Le modèle de marché était déjà une régression {.scrollable}
+
+$$r_{\text{MSFT},t} = \alpha + \beta \, r_{\text{marché},t} + \varepsilon_t$$
+
+```{python}
+def cours(ticker):                       # la fonction de la séance 4 : lit le cache, sinon télécharge
+    fichier = Path("data/cache") / f"{ticker}.parquet"
+    if not fichier.exists():
+        import yfinance as yf
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        d = yf.download(ticker, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
+        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
+        d.to_parquet(fichier)
+    return pd.read_parquet(fichier)["Close"]
+
+rendements = pd.DataFrame({t: cours(t) for t in ["MSFT", "SPY"]}).pct_change().dropna()
+i = rendements.index.get_loc(pd.Timestamp("2022-01-18"))      # annonce Microsoft–Activision
+estimation = rendements.iloc[i - 130 : i - 10]                # 120 jours, arrêtés 10 jours avant
+mm = smf.ols("MSFT ~ SPY", data=estimation).fit()
+print(mm.summary().tables[1])
+```
+
+`SPY` est le **bêta** : quand le marché gagne 1 %, Microsoft gagne en moyenne
+`{python} f"{mm.params['SPY']:.2f}"` %. Son intervalle se lit comme celui de n'importe quel coefficient.
+
+## Tester le rendement anormal cumulé {.scrollable}
+
+Le rendement **anormal** est le résidu hors période d'estimation : ce que l'action a fait, moins
+ce que le modèle prédisait.
+
+```{python}
+evenement = rendements.iloc[i - 1 : i + 2]                    # fenêtre [−1 ; +1], fixée d'avance
+anormal = evenement["MSFT"] - mm.predict(evenement)
+car = anormal.sum()
+sigma = np.sqrt(mm.scale)                                     # écart type des résidus, période d'estimation
+t_car = car / (sigma * np.sqrt(len(anormal)))
+p_car = 2 * stats.t.sf(abs(t_car), df=int(mm.df_resid))
+print(f"CAR[-1;+1] = {100*car:+.2f} %, t = {t_car:.2f}, p = {p_car:.3f}")
+```
+
+Même logique qu'un test t : un **écart** (le CAR), divisé par son **erreur type** (la volatilité
+habituelle de l'action, sur trois jours).
+
+::: {.warn}
+**Une** annonce ne prouve rien : un CAR de quelques points est dans le bruit ordinaire d'une
+action. L'étude d'événement (MacKinlay, 1997 ; séance 8) fait la **moyenne** des CAR de
+nombreuses opérations — et retrouve alors le test t sur un échantillon de cette séance.
+:::
+
+# Relier {background-color="#E3120B" style="color:#F7F4ED"}
+
+## R-D et marge : d'abord, le nuage de points {.scrollable}
+
+```{python}
+#| output-location: column
+#| fig-width: 6
+#| fig-height: 4.4
+x = e23.dropna(subset=["intensite_rd", "marge"])
+fig, ax = plt.subplots(figsize=(6, 4.4))
+ax.scatter(x["intensite_rd"], x["marge"], color=CL.ink)
+for _, r in x.iterrows():
+    ax.annotate(r["ticker"], (r["intensite_rd"], r["marge"]),
+                fontsize=8, color=CL.muted,
+                xytext=(3, 3), textcoords="offset points")
+ax.set_xlabel("Intensité de R-D (R-D / ventes)")
+ax.set_ylabel("Marge nette")
+ax.set_title("2023, entreprises qui publient leur R-D")
+plt.show()
+```
+
+## Pearson et Spearman {.scrollable}
+
+```{python}
+pearson = stats.pearsonr(x["intensite_rd"], x["marge"])
+spearman = stats.spearmanr(x["intensite_rd"], x["marge"])
+print(f"n = {len(x)}")
+print(f"Pearson  r   = {pearson.statistic:+.3f}  (p = {pearson.pvalue:.2f})")
+print(f"Spearman rho = {spearman.statistic:+.3f}  (p = {spearman.pvalue:.2f})")
+```
+
+- **Pearson** mesure une relation **linéaire** ; une seule entreprise extrême peut la faire.
+- **Spearman** travaille sur les **rangs** ; il mesure une relation **monotone** et résiste aux extrêmes.
+
+*Pour la figure du rapport : le [nuage de points avec statistiques](https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/)
+de la galerie ajoute au nuage la droite, sa bande de confiance, et r avec son intervalle en
+sous-titre. L'exemple de la galerie : 303 districts scolaires californiens, r = −0,83 entre la
+part d'élèves défavorisés et les résultats en maths.*
+
+En 2023, sur ces `{python} f"{len(_x)}"` entreprises, les deux sont proches de zéro : **aucune
+relation détectable** entre intensité de R-D et marge.
+
+
+::: {.muted}
+Pour plusieurs variables à la fois : `e23[cols].corr(method="spearman")`, et la
+[matrice de corrélation](https://warint.github.io/pystatlas/fr/correlation/correlation-matrix/) de la galerie.
+:::
+
+# Régresser {background-color="#E3120B" style="color:#F7F4ED"}
+
+## La droite qui résume un nuage {.scrollable}
+
+$$
+\text{ROA}_i = \beta_0 + \beta_1 \times \text{intensité R-D}_i + \varepsilon_i
+$$
+
+```{python}
+coupe = e23.dropna(subset=["intensite_rd", "roa"])
+m = smf.ols("roa ~ intensite_rd", data=coupe).fit()
+print(m.summary().tables[1])
+print(f"R² = {m.rsquared:.3f}, n = {int(m.nobs)}")
+```
+
+## Lire la sortie, ligne par ligne {.scrollable}
+
+| Élément | Ce qu'il dit | Ici |
+|---|---|---|
+| `Intercept` | ROA prédit quand l'intensité de R-D vaut 0 | une entreprise sans R-D |
+| `intensite_rd` | Variation du ROA quand l'intensité de R-D augmente de **1** (soit 100 points de %) | à diviser par 100 pour « 1 point » |
+| P>\|t\| | Valeur p du test « coefficient = 0 » | |
+| `[0.025 0.975]` | Intervalle de confiance du coefficient | **lisez-le en premier** |
+| `R²` | Part de la variance du ROA expliquée par la droite | |
+
+Le coefficient vaut `{python} f"{m.params['intensite_rd']:.3f}"` mais son intervalle
+contient zéro, et le R² est quasi nul : **en 2023, rien ne relie R-D et ROA dans ces données.**
+
+## La régression multiple : « toutes choses égales par ailleurs » {.scrollable}
+
+```{python}
+m2 = smf.ols("roa ~ intensite_rd + log_actifs", data=coupe).fit()
+print(m2.summary().tables[1])
+```
+
+- Chaque coefficient se lit **à valeur constante des autres variables** : l'effet de l'intensité
+  de R-D en comparant des entreprises de **même taille**.
+- `log_actifs` : un coefficient de 0,02 veut dire qu'une entreprise **deux fois plus grande** a un
+  ROA plus élevé d'environ 0,02 × ln 2 ≈ 1,4 point. Ici, son intervalle contient largement zéro.
+
+::: {.warn}
+Avec `{python} f"{int(m2.nobs)}"` entreprises, chaque variable ajoutée coûte cher. Une coupe d'une
+année ne permet pas d'aller loin : c'est ce qui pousse vers le **panel**.
+:::
+
+# Corrélation n'est pas causalité {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Trois histoires derrière une même corrélation {.scrollable}
+
+| Histoire | Mécanisme | Exemple ici |
+|---|---|---|
+| **Causalité** | La R-D crée des produits qui rapportent | ce que la manchette affirme |
+| **Causalité inverse** | Les entreprises rentables *peuvent se permettre* la R-D | Apple, Microsoft |
+| **Variable confondante** | Un troisième facteur cause les deux | le **secteur**, la culture de l'entreprise, la qualité de sa direction |
+
+::: {.warn}
+Une régression ne choisit pas entre ces histoires. C'est le **raisonnement**, et le dispositif
+de recherche, qui le font.
+:::
+
+::: {.step}
+Certains facteurs confondants se mesurent (le secteur, la taille). D'autres non (la culture, le
+talent des dirigeants). Si ces derniers **ne changent pas dans le temps**, un panel permet de
+les neutraliser **sans les mesurer**. C'est l'idée des effets fixes.
+:::
+
+# Les données de panel {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Un panel : une ligne par entreprise **et** par année {.scrollable}
+
+```{python}
+panel = entreprises.dropna(subset=["intensite_rd", "roa"]).copy()
+print(f"{len(panel)} lignes = {panel['ticker'].nunique()} entreprises × jusqu'à {panel['annee'].nunique()} années")
+panel.set_index(["ticker", "annee"])[["roa", "intensite_rd", "log_actifs"]].loc[["MSFT", "PFE"]].groupby("ticker").head(2).round(3)
+```
+
+| | Coupe transversale | Série temporelle | **Panel** |
+|---|---|---|---|
+| Unité | $i$ : entreprises | $t$ : années | $i$ **et** $t$ |
+| Exemple | `e23` | Tesla, 2010–2024 | `entreprises` |
+| Variation | **entre** entreprises | **dans le temps** | les deux |
+
+::: {.muted}
+Le panel est **non cylindré** : `panel.groupby("ticker").size()` montre que toutes les
+entreprises n'ont pas quinze années. Les méthodes qui suivent le tolèrent.
+:::
+
+## Le MCO empilé : traiter 343 lignes comme 343 entreprises {.scrollable}
+
+```{python}
+naif = smf.ols("roa ~ intensite_rd", data=panel).fit()
+grappes = smf.ols("roa ~ intensite_rd", data=panel).fit(
+    cov_type="cluster", cov_kwds={"groups": panel["ticker"]})
+print(f"Coefficient (identique)   : {naif.params['intensite_rd']:+.3f}")
+print(f"Erreur type naïve         : {naif.bse['intensite_rd']:.3f}  p = {naif.pvalues['intensite_rd']:.3f}")
+print(f"Erreur type par entreprise: {grappes.bse['intensite_rd']:.3f}  p = {grappes.pvalues['intensite_rd']:.3f}")
+```
+
+Apple en 2022 ressemble beaucoup à Apple en 2023 : quinze années d'une même entreprise ne sont
+pas quinze informations **indépendantes**. Les erreurs **regroupées par entreprise**
+(`cov_type="cluster"`) en tiennent compte : l'incertitude est
+`{python} f"{_m_clu.bse['intensite_rd']/_m_naif.bse['intensite_rd']:.1f}"` fois plus grande.
+
+::: {.warn}
+Premier problème du MCO empilé : des erreurs types trop optimistes. Les grappes le corrigent.
+Second problème, plus grave : le **coefficient lui-même** mélange deux comparaisons différentes.
+:::
+
+## Deux variations dans un panel : inter et intra {.scrollable}
+
+```{python}
+moy = panel.groupby("ticker")[["roa", "intensite_rd"]].transform("mean")   # la moyenne de CHAQUE entreprise
+panel["rd_intra"] = panel["intensite_rd"] - moy["intensite_rd"]            # écart à sa propre moyenne
+panel["roa_intra"] = panel["roa"] - moy["roa"]
+inter = panel.groupby("ticker")[["roa", "intensite_rd"]].mean()            # une ligne par entreprise
+
+print(f"Écart type de l'intensité de R-D — entre entreprises : {inter['intensite_rd'].std():.3f}"
+      f" · dans le temps : {panel['rd_intra'].std():.3f}")
+```
+
+| Variation | Question à laquelle elle répond |
+|---|---|
+| **Inter** (*between*) : Merck contre Caterpillar | Les entreprises **qui font plus** de R-D sont-elles plus rentables ? |
+| **Intra** (*within*) : Merck 2023 contre Merck en moyenne | Une entreprise est-elle plus rentable **les années où elle** fait plus de R-D ? |
+
+Le MCO empilé fait une moyenne pondérée des deux. Rien ne garantit qu'elles aient le même signe.
+
+## Ici, elles n'ont pas le même signe {.scrollable}
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.6
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.6))
+b_inter = smf.ols("roa ~ intensite_rd", data=inter).fit().params
+a1.scatter(100 * inter["intensite_rd"], 100 * inter["roa"], color=BLEU, s=36)
+for tk, r in inter.iterrows():
+    a1.annotate(tk, (100 * r["intensite_rd"], 100 * r["roa"]), fontsize=7, color="#6E6E73", xytext=(3, 3), textcoords="offset points")
+xs = np.array([0, inter["intensite_rd"].max()])
+a1.plot(100 * xs, 100 * (b_inter["Intercept"] + b_inter["intensite_rd"] * xs), color=BLEU, lw=1.5)
+a1.set(xlabel="Intensité de R-D moyenne (%)", ylabel="ROA moyen (%)")
+a1.set_title(f"Inter : pente {b_inter['intensite_rd']:+.2f}", pad=22)
+a1.text(0, 1.02, "une entreprise = un point (ses moyennes 2010-2024)", transform=a1.transAxes, fontsize=9, color="#6E6E73")
+b_intra = (panel["rd_intra"] * panel["roa_intra"]).sum() / (panel["rd_intra"] ** 2).sum()
+tsla = panel["ticker"] == "TSLA"
+a2.scatter(100 * panel.loc[~tsla, "rd_intra"], 100 * panel.loc[~tsla, "roa_intra"], color="#AEAEB2", s=12)
+a2.scatter(100 * panel.loc[tsla, "rd_intra"], 100 * panel.loc[tsla, "roa_intra"], color=ORANGE, s=26, label="Tesla")
+xs = np.array([panel["rd_intra"].min(), panel["rd_intra"].max()])
+a2.plot(100 * xs, 100 * b_intra * xs, color=ORANGE, lw=1.5)
+a2.set(xlabel="Intensité de R-D, écart à la moyenne de l'entreprise (points)", ylabel="ROA, écart à sa moyenne (points)")
+a2.set_title(f"Intra : pente {b_intra:+.2f}", pad=22)
+a2.text(0, 1.02, "une entreprise-année = un point", transform=a2.transAxes, fontsize=9, color="#6E6E73")
+a2.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+**Entre** entreprises, plus de R-D va (faiblement) avec plus de ROA. **Dans** une même entreprise,
+les années de forte intensité de R-D sont des années de ROA plus faible. Le MCO empilé
+(`{python} f"{_m_clu.params['intensite_rd']:+.2f}"`) ne décrit ni l'un ni l'autre.
+
+# Les effets fixes {background-color="#E3120B" style="color:#F7F4ED"}
+
+## L'idée : une constante par entreprise {.scrollable}
+
+$$
+\text{ROA}_{it} = \alpha_i + \beta \times \text{intensité R-D}_{it} + \varepsilon_{it}
+$$
+
+- $\alpha_i$ : l'**effet fixe** de l'entreprise $i$ — tout ce qui la distingue et **ne change pas**
+  sur la période : son secteur, son pays, sa culture, son modèle d'affaires.
+- On ne mesure pas ces facteurs ; on les **absorbe**. $\beta$ n'est plus estimé que sur la
+  variation **intra-entreprise**.
+
+::: {.step}
+Deux façons équivalentes de l'estimer : soustraire à chaque variable la moyenne de l'entreprise
+(transformation ***within***), ou ajouter une variable indicatrice par entreprise (`C(ticker)`).
+:::
+
+## Deux chemins, un même coefficient {.scrollable}
+
+```{python}
+within = smf.ols("roa_intra ~ rd_intra - 1", data=panel).fit()            # à la main : variables centrées
+ef = smf.ols("roa ~ intensite_rd + C(ticker)", data=panel).fit(           # indicatrices d'entreprise
+    cov_type="cluster", cov_kwds={"groups": panel["ticker"]})
+print(f"Within, à la main   : {within.params['rd_intra']:+.4f}")
+print(f"C(ticker)           : {ef.params['intensite_rd']:+.4f}   erreur type par entreprise = {ef.bse['intensite_rd']:.3f}")
+print(f"MCO empilé          : {grappes.params['intensite_rd']:+.4f}")
+print(f"Paramètres estimés  : {len(ef.params)} (dont {panel['ticker'].nunique() - 1} indicatrices d'entreprise)")
+```
+
+::: {.muted}
+Utilisez `C(ticker)` : ses erreurs types comptent correctement les degrés de liberté. La version
+« à la main » sert à **comprendre**, pas à publier. `ef.summary()` affiche les 23 indicatrices :
+lisez `ef.params["intensite_rd"]` et `ef.conf_int().loc["intensite_rd"]`.
+:::
+
+## Effets fixes d'année, et les deux à la fois {.scrollable}
+
+```{python}
+g = {"groups": panel["ticker"]}
+ef_annee = smf.ols("roa ~ intensite_rd + C(annee)", data=panel).fit(cov_type="cluster", cov_kwds=g)
+ef_deux = smf.ols("roa ~ intensite_rd + C(ticker) + C(annee)", data=panel).fit(cov_type="cluster", cov_kwds=g)
+for nom, mod in {"Effets fixes d'année": ef_annee, "Entreprise + année": ef_deux}.items():
+    bas_c, haut_c = mod.conf_int().loc["intensite_rd"]
+    print(f"{nom:22s}: {mod.params['intensite_rd']:+.3f}  IC 95 % [{bas_c:+.3f} ; {haut_c:+.3f}]")
+```
+
+| Effet fixe | Ce qu'il absorbe | Exemple |
+|---|---|---|
+| **Entreprise** `C(ticker)` | Ce qui est propre à l'entreprise et constant dans le temps | secteur, culture, pays du siège |
+| **Année** `C(annee)` | Ce qui frappe toutes les entreprises la même année | pandémie de 2020, hausse des taux de 2022 |
+| **Les deux** | Les deux à la fois : le modèle de référence en stratégie | *two-way fixed effects* |
+
+::: {.warn}
+Les effets fixes ne dispensent **pas** des erreurs regroupées : ils corrigent le coefficient,
+les grappes corrigent son incertitude. On garde `cov_type="cluster"`.
+:::
+
+## Mêmes données, quatre réponses {.scrollable}
+
+[regression-models/coefficient-plot](https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/) · dans la galerie :
+ce qui prédit la criminalité violente des États. Ici : le même coefficient, quatre modèles.
+
+```{python}
+#| output-location: column
+#| fig-width: 6
+#| fig-height: 4.2
+avec_secteur = smf.ols("roa ~ intensite_rd + C(secteur)", data=panel).fit(cov_type="cluster", cov_kwds=g)
+modeles = {"MCO empilé": grappes, "+ secteur": avec_secteur,
+           "Effets fixes d'entreprise": ef, "Entreprise + année": ef_deux}
+fig, ax = plt.subplots(figsize=(6, 4.2))
+for k, (nom, mod) in enumerate(modeles.items()):
+    b = mod.params["intensite_rd"]
+    bas_c, haut_c = mod.conf_int().loc["intensite_rd"]
+    c = BLEU if mod.pvalues["intensite_rd"] < 0.05 else "#AEAEB2"
+    ax.hlines(k, bas_c, haut_c, color=c, lw=2.5)
+    ax.scatter(b, k, s=80, color=c, edgecolor="white", lw=1.5, zorder=3)
+    ax.annotate(f"{b:+.2f}", (haut_c, k), xytext=(8, 0),
+                textcoords="offset points", va="center")
+ax.axvline(0, color=GRIS, lw=1, ls="--")
+ax.set_yticks(range(len(modeles)), list(modeles))
+ax.set_ylim(len(modeles) - 0.5, -0.5)
+ax.set_xlabel("Effet de l'intensité de R-D sur le ROA, IC 95 %")
+ax.grid(axis="x"); ax.grid(axis="y", visible=False)
+ax.margins(x=0.25)
+ax.set_title("Plus on compare de près, plus le signe est net", pad=20)
+ax.text(0, 1.02, "erreurs regroupées par entreprise · bleu : p < 0,05",
+        transform=ax.transAxes, fontsize=9, color="#6E6E73")
+plt.show()
+```
+
+Du MCO empilé aux effets fixes, le coefficient passe de
+`{python} f"{_m_clu.params['intensite_rd']:+.2f}"` à `{python} f"{_m_ef2.params['intensite_rd']:+.2f}"`.
+`C(secteur)` faisait déjà une partie du chemin : c'est un effet fixe plus grossier.
+
+## Lire un coefficient « intra-entreprise » {.scrollable}
+
+Le coefficient vaut `{python} f"{_m_ef2.params['intensite_rd']:+.2f}"`. La phrase correcte :
+
+> Une année où l'intensité de R-D d'une entreprise dépasse **sa propre moyenne** de 1 point de
+> pourcentage, son ROA est inférieur à **sa propre moyenne** d'environ
+> `{python} f"{abs(_m_ef2.params['intensite_rd']):.2f}"` point, une fois retirés les chocs communs à l'année.
+
+Ce que la phrase **ne dit pas** :
+
+- rien sur la comparaison **entre** entreprises (Merck contre Caterpillar) : elle a été absorbée ;
+- rien sur les entreprises dont l'intensité de R-D **ne bouge pas** (ExxonMobil : 0,3 % chaque
+  année) : elles ne contribuent presque pas à l'estimation ;
+- rien sur l'effet de ce qui est **constant** : avec `C(ticker)`, le coefficient du secteur ou
+  du pays du siège n'est plus estimable.
+
+## Et Tesla dans tout ça ? {.scrollable}
+
+```{python}
+sans_tesla = panel[panel["ticker"] != "TSLA"]
+ef_st = smf.ols("roa ~ intensite_rd + C(ticker) + C(annee)", data=sans_tesla).fit(
+    cov_type="cluster", cov_kwds={"groups": sans_tesla["ticker"]})
+for nom, mod in {"Avec Tesla": ef_deux, "Sans Tesla": ef_st}.items():
+    bas_c, haut_c = mod.conf_int().loc["intensite_rd"]
+    print(f"{nom}: {mod.params['intensite_rd']:+.3f}  IC 95 % [{bas_c:+.3f} ; {haut_c:+.3f}]  p = {mod.pvalues['intensite_rd']:.3f}")
+```
+
+Tesla, de 2010 à 2012 : une R-D qui pèse de 66 % à 102 % des ventes, et des pertes. Ces trois
+points portent une grande part de la variation intra (les points orange de la figure). Sans
+Tesla, le signe tient, mais l'intervalle s'élargit nettement et **touche zéro**.
+
+::: {.step}
+Un effet fixe ne protège pas des valeurs extrêmes. **Regardez toujours le nuage** — ici, le
+nuage *intra* — avant de croire un coefficient, et refaites l'estimation sans l'entreprise qui
+pèse le plus.
+:::
+
+## Ce que les effets fixes ne règlent pas {.scrollable}
+
+| Problème | Pourquoi les effets fixes n'y peuvent rien | Ici |
+|---|---|---|
+| **Variable omise qui varie dans le temps** | $\alpha_i$ n'absorbe que ce qui est constant | une mauvaise année : les ventes chutent, le budget de R-D ne suit pas — l'intensité **monte** et le ROA **baisse**, mécaniquement |
+| **Causalité inverse** | Le sens de la flèche n'est pas dans le modèle | une entreprise en difficulté coupe (ou sanctuarise) sa R-D |
+| **Délai** | On relie la R-D de l'année au ROA de la **même** année | la R-D de 2020 rapporte, peut-être, en 2025 |
+| **Peu de grappes** | Les erreurs regroupées supposent beaucoup d'entreprises | `{python} f"{_panel['ticker'].nunique()}"` entreprises : c'est peu |
+
+::: {.muted}
+Une piste simple pour le délai : `panel.groupby("ticker")["intensite_rd"].shift(1)` donne la R-D
+de l'année précédente. La pratique vous la propose.
+:::
+
+## Effets aléatoires, Hausman, et les outils {.scrollable}
+
+- **Effets aléatoires.** On suppose que $\alpha_i$ est **sans lien** avec les variables
+  explicatives ; le modèle utilise alors aussi la variation inter, et gagne en précision.
+  Hypothèse forte en stratégie : la culture d'une entreprise est rarement sans lien avec sa R-D.
+- **Test de Hausman.** Compare les deux estimations ; si elles diffèrent trop, on garde les
+  effets fixes.
+- **Séance 11** (rémunération des dirigeants et R-D) : effets fixes et aléatoires, Hausman et
+  endogénéité, sur un article de recherche.
+
+::: {.muted}
+`statsmodels` suffit pour ce cours. Pour des panels plus grands (des milliers d'entreprises, où
+`C(ticker)` devient lent), les paquets `linearmodels` (`PanelOLS`) et `pyfixest` (`feols`)
+font la même estimation ; WRDS, vu à la séance 3, fournit ces panels.
+:::
+
+## Ce que l'on peut écrire, et ce que l'on ne peut pas {.scrollable}
+
+| On peut écrire | On ne peut pas écrire |
+|---|---|
+| « Dans un échantillon de 32 grandes entreprises américaines, en 2023, on ne détecte pas de relation entre intensité de R-D et rentabilité. » | « La R-D ne sert à rien. » |
+| « De 2010 à 2024, les années où une entreprise consacre à la R-D une part plus grande de ses ventes que d'habitude sont des années de ROA plus faible (effets fixes d'entreprise et d'année, erreurs regroupées). » | « Réduire la R-D augmenterait la rentabilité. » |
+| « Depuis 2020, la marge de Tesla dépasse celle de Ford chaque année sauf une. » | « Tesla est plus rentable que Ford » (sans période ni incertitude) |
+
+# Et maintenant {background-color="#E3120B" style="color:#F7F4ED"}
+
+## De la séance à votre proposition {.scrollable}
+
+La **proposition** du travail individuel (plan d'action, implémentation technique, analyse de
+faisabilité) est à remettre **avant la séance 7**. La séance d'aujourd'hui en fournit trois
+éléments :
+
+::: {.tight}
+- **L'unité d'observation** : une coupe (entreprises), une série, ou un panel (entreprise × année) ?
+- **La variation** qui répondra à votre question : entre entreprises, ou dans le temps ?
+- **Le modèle** : test, régression, effets fixes — et ce qu'il ne permettra pas de conclure
+:::
+
+::: {.muted}
+Modalités d'évaluation : [`EVALUATION.md`](https://github.com/warint/MNGT60439/blob/main/EVALUATION.md), à la racine du dépôt.
+:::
+
+## Avant la pratique {.scrollable}
+
+- Les indicateurs (`roa`, `intensite_rd`, `log_actifs`) sont calculés
+- Vous savez pourquoi on n'empile pas quinze années sans regrouper les erreurs
+- Vous savez écrire `C(ticker) + C(annee)` et lire le coefficient **intra-entreprise**
+
+**Pratique, en équipes de trois :** *Les entreprises qui investissent en R-D sont-elles plus
+rentables ? Trois modèles, un graphique de coefficients, et **deux minutes** pour dire ce que
+vous ne pouvez pas conclure.*

@@ -1,0 +1,742 @@
+---
+title: "Séance 4 : Manipuler et représenter les données"
+subtitle: "Du tableau au graphique — et un premier modèle : le marché et les rendements anormaux"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+jupyter: mngt60439
+execute:
+  echo: true
+  warning: false
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 04 · Thierry Warin, PhD · HEC Montréal"
+---
+
+```{python}
+#| include: false
+# Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
+import os
+os.chdir("../..")
+import pandas as pd
+import numpy as np
+pd.set_option("display.width", 120)
+pd.set_option("display.max_columns", 12)
+```
+
+## Plan · La séance {.center .scrollable}
+
+1. Deux questions de stratégie
+2. Nettoyer : types, texte, doublons, valeurs manquantes
+3. Joindre et remodeler : `merge`, `concat`, `pivot`, `melt`
+4. Agréger : `groupby`, `agg`, `transform`
+5. Représenter : ce que l'œil lit bien, et la galerie PyStatlas
+6. Le temps : des prix aux rendements
+7. Le modèle de marché et les rendements anormaux
+8. Ce que le calcul ne permet pas de conclure
+
+## À quoi sert la séance 4 {.scrollable}
+::::: columns
+
+:::: {.column width="33%"}
+
+### La stratégie
+
+- Comparer une entreprise à **son** secteur plutôt qu'à la moyenne de tout le monde
+- Mesurer la réaction de la Bourse à une annonce d'acquisition : le **rendement anormal**
+- Choisir le graphique qu'un comité de direction lira **sans aide**
+
+::::
+
+:::: {.column width="33%"}
+
+### Le Python
+
+- Nettoyer avec `.str`, `astype`, `pd.to_numeric`
+- `merge(..., validate=, indicator=)`, `pivot`, `melt`
+- `groupby().agg()` et `groupby().transform()`
+- `pct_change`, `np.polyfit`, `cumsum`
+- Adapter un script de la galerie **PyStatlas**
+
+::::
+
+:::: {.column width="33%"}
+
+### La méthode
+
+- Compter les lignes **avant et après** chaque jointure
+- Ne jamais remplir une valeur manquante sans le signaler
+- Titrer par le **message**, mettre la **statistique** en sous-titre
+- Fixer la fenêtre d'événement **avant** de regarder le résultat
+
+::::
+
+:::::
+
+# Deux questions de stratégie {background-color="#E3120B" style="color:#F7F4ED"}
+
+## « Qui sont mes vrais concurrents ? »
+
+Dire « Tesla a un rendement des actifs de 14 % » ne veut rien dire tant qu'on ne sait pas
+**à qui** la comparer.
+
+| Comparer à | Ce qu'il faut savoir faire |
+|---|---|
+| La moyenne de toutes les entreprises | `mean()` — facile, mais trompeur |
+| La moyenne de **son secteur, la même année** | `groupby(["secteur", "annee"]).transform("mean")` |
+| Les entreprises du même pays | `merge` avec une table de pays |
+
+## « Les fusions-acquisitions créent-elles de la valeur ? »
+
+Le 18 janvier 2022, Microsoft annonce l'acquisition d'Activision Blizzard. Si le marché juge
+que l'opération détruit de la valeur pour l'acquéreur, son cours doit baisser **plus que ce
+que l'on attendait ce jour-là**.
+
+Tout tient dans « ce que l'on attendait ». Il faut :
+
+1. **importer** des cours quotidiens (séance 3) et **calculer** des rendements ;
+2. **estimer**, sur une période *antérieure*, la relation normale entre le titre et le marché :
+   c'est le **modèle de marché** ;
+3. **soustraire** ce rendement normal autour de l'annonce : le **rendement anormal** ;
+4. le **cumuler**, et le **montrer**.
+
+::: {.muted}
+C'est le cœur de l'étude d'événement (MacKinlay, 1997). Le test statistique vient à la séance 5 ;
+l'étude complète, sur de nombreuses opérations, au cas de la séance 8.
+:::
+
+# Nettoyer {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Des données comme on les reçoit
+
+```{python}
+brut = pd.DataFrame({
+    "Entreprise ": [" Tesla", "Ford", "ford", "General Motors", "Ford"],
+    "Annee":       ["2023", "2023", "2023", "2023", "2023"],
+    "Ventes (M$)": ["96 773", "176 191", "176 191", "157 658", "176 191"],
+    "R&D":         ["3 969", "8 200", "8 200", "n.d.", "8 200"],
+})
+brut
+```
+
+Tout est du texte (`object` ou `str`) : on ne peut **rien** additionner. Le nettoyage suit
+toujours le même ordre — les **noms**, le **texte**, les **types**, puis les **doublons**.
+
+## Noms, texte, types, doublons
+
+```{python}
+propre = brut.rename(columns={"Entreprise ": "entreprise", "Annee": "annee",
+                              "Ventes (M$)": "ventes", "R&D": "rd"})
+propre["entreprise"] = propre["entreprise"].str.strip().str.title()          # le texte
+propre["annee"] = propre["annee"].astype(int)                                # les types
+propre["ventes"] = propre["ventes"].str.replace(" ", "").astype(float)
+propre["rd"] = pd.to_numeric(propre["rd"].str.replace(" ", ""), errors="coerce")
+print(propre.duplicated().sum(), "ligne(s) en double")                       # les doublons
+propre = propre.drop_duplicates()
+propre
+```
+
+::: {.warn}
+`astype(float)` **échoue** sur `"n.d."` ; `pd.to_numeric(..., errors="coerce")` le transforme en
+`NaN`. Et sans `.str.title()`, `"ford"` et `"Ford"` seraient deux entreprises : **l'ordre des
+étapes compte**.
+:::
+
+## Valeurs manquantes : trois stratégies
+
+| Stratégie | Code | Quand |
+|---|---|---|
+| **Retirer** | `dropna(subset=["rd"])` | La variable est indispensable à l'analyse |
+| **Remplir** | `fillna(0)` | Vous **savez** que l'absence signifie zéro |
+| **Signaler** | `df["rd_manquant"] = df["rd"].isna()` | Toujours, avant de retirer ou de remplir |
+
+```{python}
+entreprises = pd.read_csv("data/entreprises.csv")
+entreprises["rd_manquant"] = entreprises["rd"].isna()
+(entreprises.groupby("entreprise")["rd_manquant"].mean()
+    .loc[lambda s: s > 0].sort_values(ascending=False).round(2).head(6))
+```
+
+::: {.warn}
+Amazon ne publie pas de ligne « R-D » ; elle dépense pourtant des dizaines de milliards en
+technologie. Remplir par zéro en ferait l'entreprise la **moins** innovante du commerce de
+détail. Une valeur manquante est souvent une **information**.
+:::
+
+# Joindre et remodeler {background-color="#E3120B" style="color:#F7F4ED"}
+
+## `merge` : deux tables, une clé
+
+`pays_siege` contient `"USA"` ; `pays.csv` a une colonne `iso3`. Les noms diffèrent : on le dit.
+
+```{python}
+pays = pd.read_csv("data/pays.csv")
+avant = len(entreprises)
+ent_pays = entreprises.merge(
+    pays[["iso3", "annee", "pib_hab_usd", "croissance_pib"]],
+    left_on=["pays_siege", "annee"], right_on=["iso3", "annee"],
+    how="left", validate="m:1", indicator=True,
+)
+print(avant, "→", len(ent_pays), "lignes")
+ent_pays.loc[ent_pays["_merge"] == "left_only", "annee"].value_counts()
+```
+
+- `validate="m:1"` : si une clé apparaît deux fois à droite, pandas **s'arrête** au lieu de
+  dupliquer en silence.
+- `indicator=True` : les 32 orphelines sont toutes en **2024** — la Banque mondiale s'arrête
+  en 2023 dans notre fichier. Une **limite des données**, que `how="inner"` aurait cachée.
+
+## Les quatre façons de joindre, et `concat`
+
+| `how=` | Garde | Usage typique |
+|---|---|---|
+| `"inner"` | Les clés présentes **des deux côtés** | Analyse sur l'échantillon commun |
+| `"left"` | Toutes les lignes de gauche | Ajouter des attributs à vos observations |
+| `"right"` | Toutes les lignes de droite | Rare — inversez plutôt les tables |
+| `"outer"` | Tout, des deux côtés | Diagnostiquer ce qui ne correspond pas |
+
+`merge` ajoute des **colonnes**, alignées sur une clé ; `pd.concat([a, b])` empile des
+**lignes**, alignées sur les noms de colonnes.
+
+::: {.step}
+**Comptez les lignes avant et après chaque jointure.** Un `merge` qui ajoute des lignes
+sans que vous l'ayez voulu est l'erreur la plus coûteuse — et la plus silencieuse — de
+l'analyse de données.
+:::
+
+## Des données « rangées » : `pivot` et `melt`
+
+Wickham (2014) : chaque **variable** est une colonne, chaque **observation** une ligne.
+Beaucoup de sources publient pourtant un format **large** : une colonne par année.
+
+```{python}
+large = (pays[pays["iso3"].isin(["CAN", "USA", "MEX", "CHN"]) & (pays["annee"] >= 2020)]
+         .pivot(index="pays", columns="annee", values="pib_hab_usd").round(0))
+large
+```
+
+```{python}
+long = large.reset_index().melt(id_vars="pays", var_name="annee", value_name="pib_hab_usd")
+print(long.shape)
+```
+
+Le format large se **lit** ; le format long se **calcule** et se **trace**. `melt` est
+l'opération que vous ferez le plus souvent sur une donnée téléchargée ; `pivot_table` remodèle
+**et** agrège (`aggfunc="median"`).
+
+# Agréger {background-color="#E3120B" style="color:#F7F4ED"}
+
+## `agg` réduit, `transform` conserve
+
+```{python}
+(entreprises[entreprises["annee"] == 2023]
+ .groupby("secteur")
+ .agg(n=("ticker", "nunique"),
+      ventes_mediane=("chiffre_affaires", "median"),
+      rd_publiee=("rd", "count"))
+ .sort_values("ventes_mediane", ascending=False).head(5))
+```
+
+| | `agg` | `transform` |
+|---|---|---|
+| Sortie | **une ligne par groupe** | **autant de lignes qu'au départ** |
+| Usage | Un tableau de synthèse | Comparer chaque ligne à son groupe |
+
+## Les vrais concurrents : l'écart au secteur
+
+```{python}
+entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]
+entreprises["roa_secteur"] = (entreprises.groupby(["secteur", "annee"])["roa"]
+                              .transform("mean"))
+entreprises["ecart_secteur"] = entreprises["roa"] - entreprises["roa_secteur"]
+classement = (entreprises[entreprises["annee"] == 2023]
+              [["entreprise", "secteur", "roa", "roa_secteur", "ecart_secteur"]]
+              .sort_values("ecart_secteur", ascending=False).round(3))
+pd.concat([classement.head(4), classement.tail(4)])
+```
+
+## Le choix du groupe change le diagnostic
+
+```{python}
+classement[classement["entreprise"].str.contains("Microsoft|Netflix")]
+```
+
+::: {.warn}
+Microsoft a un rendement des actifs supérieur à celui de la plupart des 32 entreprises, mais
+**inférieur** à celui de son secteur en 2023. Netflix est **seule** dans le sien : son écart
+vaut zéro par construction. Une moyenne de groupe sur une ou deux entreprises ne dit presque
+rien — donnez toujours le **n**.
+:::
+
+# Représenter {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Pourquoi regarder : le quartet d'Anscombe (1973)
+
+Quatre jeux de onze points : mêmes moyennes, même variance, même corrélation (0,82).
+**Les tableaux disent que ce sont les mêmes données.**
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.3
+import matplotlib.pyplot as plt
+plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")   # le style de la galerie
+BLEU, ORANGE, VERT, ROUGE, GRIS = "#007AFF", "#FF9500", "#34C759", "#FF3B30", "#8E8E93"
+
+x  = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
+x4 = [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8]
+ys = {"I":   [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68],
+      "II":  [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74],
+      "III": [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73],
+      "IV":  [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]}
+fig, axes = plt.subplots(1, 4, figsize=(11, 3.3), sharex=True, sharey=True)
+for ax, (jeu, y) in zip(axes, ys.items()):
+    xx = x4 if jeu == "IV" else x
+    ax.scatter(xx, y, color=BLEU)
+    b, a = np.polyfit(xx, y, 1)
+    ax.plot([3, 20], [a + 3 * b, a + 20 * b], color=ORANGE, lw=1.5)
+    ax.set_title(f"Jeu {jeu} · r = {np.corrcoef(xx, y)[0, 1]:.2f}")
+plt.show()
+```
+
+Une relation linéaire, une courbe, une valeur aberrante qui tord la droite, un seul point qui
+**fabrique** la corrélation. Regardez **avant** de résumer — une droite ajustée (`np.polyfit`)
+ne dit pas si elle a le droit d'exister.
+
+## Ce que l'œil lit bien : Cleveland et McGill (1984)
+
+| Rang | Encodage | Exemple |
+|---|---|---|
+| **1** | Position sur une échelle commune | Nuage de points, barres alignées |
+| **2** | Position sur des échelles non alignées | Petits multiples |
+| **3** | Longueur | Barres empilées |
+| **4** | Angle, pente | Secteurs (« camembert ») |
+| **5** | Aire | Bulles |
+| **6** | Volume, saturation, teinte | Graphiques en 3D, cartes colorées |
+
+::: {.step}
+Mettez la comparaison **la plus importante** sur l'encodage **le plus précis**. La couleur sert
+à grouper ou à attirer l'œil, rarement à faire lire une quantité.
+:::
+
+| La question | La forme simple | En matplotlib |
+|---|---|---|
+| **Comparer** des catégories | Barres horizontales **triées**, depuis zéro | `ax.barh` après `sort_values` |
+| **Suivre** une évolution | Lignes étiquetées **au bout** | `ax.plot` + `ax.text` |
+| Montrer une **composition** | Barres empilées, pas de secteurs | `df.plot.barh(stacked=True)` |
+
+## PyStatlas : une galerie rangée par question
+
+**[warint.github.io/pystatlas/fr](https://warint.github.io/pystatlas/fr/)** — une soixantaine de
+graphiques **statistiques**, chacun avec son script Python complet, sur de vraies données de
+sciences sociales ([sources](https://warint.github.io/pystatlas/fr/about.html#data)).
+
+| La question | La famille | Graphiques utiles | Séance |
+|---|---|---|---|
+| Quelle **forme** a cette variable ? | Distributions | Histogramme avec densité, crêtes | **04** |
+| Ces **groupes** diffèrent-ils ? | Distributions ; Comparaisons de groupes | Nuage de pluie, graphique d'estimation | **04**, 05 |
+| Ces deux variables **vont-elles ensemble** ? | Corrélation et association | Nuage de points avec statistiques | **04**, 05 |
+| Qu'est-ce qui **explique** le résultat ? | Modèles de régression | Graphique de coefficients | 05, cas |
+| Quelle **part** de chaque groupe ? | Proportions et enquêtes | Proportions avec IC | cas 08–11 |
+
+::: {.muted}
+On n'apprend pas soixante graphiques. On apprend à **partir de la question**, à trouver la
+famille, et à lire un script assez bien pour le faire travailler sur ses propres données.
+:::
+
+## L'anatomie d'un script : quatre blocs
+
+Extrait de *Histogramme avec densité* ([distributions/histogram-density](https://warint.github.io/pystatlas/fr/distributions/histogram-density/)) :
+
+```python
+"""
+title: Histogram with density            ← 1. LA FICHE : ce que montre le graphique
+"""
+wb = sm.datasets.fertility.load_pandas().data                         # ← 2. LES DONNÉES
+x = wb["2011"].dropna().to_numpy()            # fécondité de chaque pays en 2011
+
+skew, kurt = stats.skew(x), stats.kurtosis(x)                          # ← 3. LA STATISTIQUE
+
+fig, ax = plt.subplots(figsize=(8, 5))                                 # ← 4. LA FIGURE
+ax.hist(x, bins=30, density=True, ...)
+ax.set_title(f"Fertility is right-skewed: median {median:.1f} births per woman", pad=26)
+ax.text(0, 1.02, f"n = {len(x)} · skewness = {skew:.2f} · ...",        #    sous-titre = la preuve
+        transform=ax.transAxes, fontsize=9.5, color="#6E6E73")
+```
+
+`fig` est la page, `ax` le système d'axes où l'on dessine. Une ligne règle le style de toutes
+vos figures : `plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")`.
+
+## La méthode : trouver, copier, remplacer, réécrire
+
+| | Geste | Ce que vous faites |
+|---|---|---|
+| **1** | **Trouver** | Formulez la question, ouvrez la famille, choisissez le graphique |
+| **2** | **Copier** | Bouton « Copier le code » ; collez dans une cellule `# %%` |
+| **3** | **Remplacer** | Le bloc « données » : `pd.read_csv("data/…")` à la place du jeu d'exemple, en **gardant les noms** de variables du script (`x`, `y`, `data`) |
+| **4** | **Réécrire** | Titre-message, axes avec unités, sous-titre en français, source |
+
+::: {.warn}
+Trois pièges : les **constantes d'échelle** calibrées pour l'exemple (bornes d'axes,
+graduations) ; les **textes en anglais** ; les **hypothèses du test** affiché en sous-titre.
+:::
+
+Deux démonstrations aujourd'hui : un **nuage de pluie** tout de suite, un **nuage de points
+avec statistiques** pour le modèle de marché.
+
+## Démonstration · Groupes : le nuage de pluie
+
+[distributions/raincloud](https://warint.github.io/pystatlas/fr/distributions/raincloud/) · *la marge nette diffère-t-elle selon le secteur ?*<br>*Exemple de la galerie : durée au pouvoir des dirigeants selon le type de régime.*
+
+```{python}
+#| output-location: slide
+#| fig-width: 10
+#| fig-height: 5.2
+from scipy import stats
+
+# 2. DONNÉES — le bloc remplacé
+ent = entreprises.assign(marge=entreprises["resultat_net"] / entreprises["chiffre_affaires"] * 100)
+choix = ["Commerce de détail", "Automobile", "Industrie", "Pharmaceutique", "Technologie"]
+data = [ent.loc[ent["secteur"] == g, "marge"].dropna().to_numpy() for g in choix]
+palette = [GRIS, ROUGE, ORANGE, VERT, BLEU]
+
+# 3. STATISTIQUE — test de Kruskal-Wallis + epsilon²
+H, p = stats.kruskal(*data)
+eps2 = H / (sum(len(d) for d in data) - 1)
+
+# 4. FIGURE — reprise de la galerie, textes réécrits
+fig, ax = plt.subplots(figsize=(10, 5.2))
+rng = np.random.default_rng(7)
+for i, (d, c) in enumerate(zip(data, palette)):
+    grid = np.linspace(max(d.min(), -40), d.max() + 2, 300)
+    dens = stats.gaussian_kde(d)(grid)
+    ax.fill_between(grid, i, i + 0.55 * dens / dens.max(), color=c, alpha=0.3, lw=0)   # le nuage
+    ax.plot(grid, i + 0.55 * dens / dens.max(), color=c, lw=1.4)
+    ax.boxplot(d, positions=[i - 0.1], widths=0.09, vert=False, showfliers=False,       # la boîte
+               patch_artist=True, boxprops=dict(facecolor="white", edgecolor="#3A3A3C", lw=1),
+               medianprops=dict(color=c, lw=2.2), whiskerprops=dict(color="#3A3A3C"),
+               capprops=dict(visible=False))
+    ax.scatter(d, i - 0.3 + rng.uniform(-0.08, 0.08, len(d)), s=12, color=c, alpha=0.55, lw=0)  # la pluie
+ax.set_yticks(range(len(choix)), [f"{g}\nmédiane {np.median(d):.1f} % · n = {len(d)}" for g, d in zip(choix, data)])
+ax.set_ylim(-0.5, len(choix) - 0.3); ax.set_xlim(-40, 60)
+ax.axvline(0, color=GRIS, lw=0.8)
+ax.grid(axis="x"); ax.grid(axis="y", visible=False)
+ax.set_xlabel("Marge nette (résultat net / chiffre d'affaires, %)")
+med = dict(zip(choix, map(np.median, data)))
+ax.set_title(f"La technologie garde {med['Technologie']:.0f} cents par dollar de ventes ; "
+             f"le commerce de détail, {med['Commerce de détail']:.1f}".replace(".", ","), pad=26)
+ax.text(0, 1.02, f"Kruskal-Wallis H(4) = {H:.0f}, p = {p:.0e}, ε² = {eps2:.2f} · une observation = une entreprise-année, 2010-2024",
+        transform=ax.transAxes, fontsize=10, color="#6E6E73")
+fig.text(0.01, -0.03, "Source : SEC EDGAR · axe coupé à −40 % (Tesla 2010-2012 hors champ) · adapté de PyStatlas", fontsize=8, color=GRIS)
+plt.show()
+```
+
+## Lire — et relire — une figure
+
+| Couche du nuage de pluie | Ce qu'elle montre | Ce qu'elle remplace |
+|---|---|---|
+| Le **nuage** (demi-violon) | La forme de la distribution | L'histogramme |
+| La **boîte** | Médiane et quartiles | La boîte à moustaches |
+| La **pluie** | Chaque entreprise-année | Le tableau de données |
+
+**La grille de relecture, avant de remettre une figure :**
+
+1. Le **titre** énonce-t-il le message ? Le **sous-titre** donne-t-il le n et la statistique ?
+2. Chaque axe a-t-il une **unité** ? La **source** est-elle indiquée ?
+3. Les barres partent-elles de **zéro** ? Un axe coupé est-il **signalé** ? Pas de double axe.
+4. Les catégories sont-elles **triées** ? Une légende peut-elle devenir un étiquetage direct ?
+5. Les chiffres du titre **sortent-ils du code** ?
+
+::: {.warn}
+Le test traite chaque **entreprise-année** comme indépendante. Apple 2015 et Apple 2016 ne le
+sont pas : la valeur p est trop optimiste. La séance 5 corrige l'inférence (panel, effets fixes).
+:::
+
+# Le temps : des prix aux rendements {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Dans un panel : trier d'abord, décaler par entité
+
+```{python}
+entreprises = entreprises.sort_values(["ticker", "annee"])
+entreprises["croissance"] = entreprises.groupby("ticker")["chiffre_affaires"].pct_change()
+entreprises["croissance_3ans"] = (entreprises.groupby("ticker")["croissance"]
+                                  .transform(lambda s: s.rolling(3).mean()))
+(entreprises[entreprises["ticker"] == "TSLA"]
+ [["annee", "chiffre_affaires", "croissance", "croissance_3ans"]].tail(4).round(3))
+```
+
+::: {.warn}
+Sans `groupby("ticker")`, `pct_change` prendrait l'année 2024 d'une entreprise comme « année
+précédente » de 2010 pour la suivante. Dans un panel, on décale **toujours par entité**.
+:::
+
+## Importer les cours, une seule fois
+
+```{python}
+from pathlib import Path
+import yfinance as yf
+
+def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
+    """Cours de clôture ajustés, mis en cache dans data/cache/ au premier appel."""
+    fichier = Path("data/cache") / f"{ticker}.parquet"
+    if not fichier.exists():
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        d = yf.download(ticker, start=debut, end=fin, progress=False, auto_adjust=True)
+        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
+        d.to_parquet(fichier)
+    return pd.read_parquet(fichier)["Close"]
+
+prix = pd.DataFrame({t: cours(t) for t in ["MSFT", "PFE", "AMZN", "SPY"]})
+rendements = prix.pct_change().dropna()            # r_t = P_t / P_{t-1} - 1
+(rendements.describe().loc[["mean", "std", "min", "max"]] * 100).round(2)
+```
+
+`SPY` est un fonds indiciel qui réplique le S&P 500 : c'est **le marché**. Les rendements sont
+en **% par jour** : un écart-type quotidien de 1 à 2,5 % — retenez cet ordre de grandeur.
+
+# Le modèle de marché et les rendements anormaux {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Un rendement « anormal » par rapport à quoi ?
+
+$$AR_{i,t} = R_{i,t} - \underbrace{E[R_{i,t} \mid \text{pas d'annonce}]}_{\text{le rendement « normal »}}$$
+
+| Modèle du rendement normal | Hypothèse | Rendement anormal |
+|---|---|---|
+| **Ajusté du marché** (naïf) | Le titre suit le marché un pour un : α = 0, β = 1 | $R_{i,t} - R_{m,t}$ |
+| **Modèle de marché** | Chaque titre a **sa** sensibilité au marché | $R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t})$ |
+
+$$R_{i,t} = \alpha_i + \beta_i R_{m,t} + \varepsilon_{i,t}$$
+
+- $\beta_i$ : quand le marché gagne 1 %, le titre gagne en moyenne $\beta_i$ %.
+- $\alpha_i$ : ce que le titre gagne en moyenne un jour où le marché ne bouge pas.
+- $\varepsilon_{i,t}$ : ce qui est propre à l'entreprise ce jour-là — **c'est là que loge l'annonce**.
+
+## Deux fenêtres, fixées **avant** de regarder
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.6
+jour0 = prix.index.searchsorted(pd.Timestamp("2022-01-18"))
+p = prix["MSFT"].iloc[jour0 - 140 : jour0 + 16]
+t = np.arange(-140, 16)
+fig, ax = plt.subplots(figsize=(11, 3.6))
+ax.plot(t, p.to_numpy(), color="#3A3A3C", lw=1.4)
+ax.axvspan(-130, -11, color=BLEU, alpha=0.12); ax.axvspan(-5, 5, color=ROUGE, alpha=0.18)
+ax.axvline(0, color=ROUGE, lw=1)
+ax.text(-70, p.min(), "Fenêtre d'estimation : jours −130 à −11 (120 jours)\non y estime α et β",
+        ha="center", va="bottom", color=BLEU, fontweight="semibold")
+ax.text(6.5, p.min(), "Fenêtre\nd'événement\n−5 à +5", ha="left", va="bottom", color=ROUGE, fontweight="semibold")
+ax.set(xlabel="Jours de Bourse autour de l'annonce (jour 0 = 18 janvier 2022)", ylabel="Cours de Microsoft ($ US)")
+ax.set_title("On estime le « normal » avant l'annonce, on mesure l'« anormal » autour")
+fig.text(0.01, -0.04, "Source : Yahoo Finance (cours ajustés)", fontsize=8, color=GRIS)
+plt.show()
+```
+
+- **Estimation** : assez longue pour estimer β (100 à 250 jours), et **terminée avant**
+  l'événement — sinon l'annonce contamine le « normal ».
+- **Tampon** (jours −10 à −6) : les rumeurs et les fuites précèdent souvent l'annonce.
+- **Événement** : courte. Plus elle est longue, plus d'autres nouvelles s'y glissent.
+
+## Estimer α et β : une droite des moindres carrés
+
+```{python}
+i = rendements.index.searchsorted(pd.Timestamp("2022-01-18"))     # la position du jour 0
+est = rendements.iloc[i - 130 : i - 10]                           # jours −130 à −11
+beta, alpha = np.polyfit(est["SPY"], est["MSFT"], 1)              # pente, puis ordonnée
+residus = est["MSFT"] - (alpha + beta * est["SPY"])
+print(f"{len(est)} jours, du {est.index[0].date()} au {est.index[-1].date()}")
+print(f"alpha = {alpha * 100:.3f} % par jour · beta = {beta:.2f} · "
+      f"écart-type des résidus = {residus.std(ddof=2) * 100:.2f} % par jour")
+```
+
+`np.polyfit(x, y, 1)` ajuste la droite qui minimise la somme des carrés des écarts : ce sont
+les **moindres carrés ordinaires** (MCO).
+
+::: {.muted}
+Aujourd'hui, on **calcule** la droite. Ses erreurs types, ses tests et ses hypothèses — la
+régression proprement dite, avec `statsmodels` — sont l'objet de la séance 5.
+:::
+
+## Démonstration · Le modèle de marché, en nuage de points avec statistiques
+
+[correlation/scatter-with-stats](https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/) · *Microsoft suit-elle le marché, et de combien ?*<br>*Exemple de la galerie : 303 districts scolaires californiens (élèves défavorisés et résultats en maths).*
+
+```{python}
+#| output-location: slide
+#| fig-width: 10
+#| fig-height: 5.2
+import statsmodels.api as sm
+
+# 2. DONNÉES — la fenêtre d'estimation, en %
+x, y = est["SPY"].to_numpy() * 100, est["MSFT"].to_numpy() * 100
+n = len(x)
+
+# 3. STATISTIQUE — mêmes noms que dans le script de la galerie
+res = stats.pearsonr(x, y); ci = res.confidence_interval(0.95)
+fit = sm.OLS(y, sm.add_constant(x)).fit()
+grid = np.linspace(x.min(), x.max(), 200)
+band = fit.get_prediction(sm.add_constant(grid)).conf_int(alpha=0.05)
+
+# 4. FIGURE — histogrammes marginaux retirés, textes réécrits
+fig, ax = plt.subplots(figsize=(10, 5.2))
+ax.scatter(x, y, s=26, color=BLEU, alpha=0.5, lw=0)
+ax.fill_between(grid, band[:, 0], band[:, 1], color=ORANGE, alpha=0.25, lw=0)
+ax.plot(grid, fit.params[0] + fit.params[1] * grid, color=ORANGE, lw=2.2)
+ax.plot(grid, grid, color=GRIS, lw=1.2, ls="--")
+ax.annotate("un pour un (β = 1) :\nl'hypothèse naïve", (grid[5], grid[5]), xytext=(10, -28),
+            textcoords="offset points", color=GRIS, fontsize=9)
+ax.axhline(0, color=GRIS, lw=0.6); ax.axvline(0, color=GRIS, lw=0.6)
+ax.set(xlabel="Rendement quotidien du marché, SPY (%)", ylabel="Rendement quotidien de Microsoft (%)")
+ax.grid(axis="x")
+ax.set_title(f"Quand le marché gagne 1 %, Microsoft gagne {fit.params[1]:.2f} % en moyenne".replace(".", ","), pad=26)
+ax.text(0, 1.02, f"β = {fit.params[1]:.2f} · α = {fit.params[0]:.3f} % par jour · Pearson r = {res.statistic:.2f}, "
+        f"IC 95 % [{ci.low:.2f} ; {ci.high:.2f}] · n = {n} jours de Bourse, 14 juill.–31 déc. 2021".replace(".", ",").replace("juill,", "juill.").replace("déc,", "déc."),
+        transform=ax.transAxes, fontsize=10, color="#6E6E73")
+fig.text(0.01, -0.03, "Source : Yahoo Finance (cours ajustés) · adapté de PyStatlas", fontsize=8, color=GRIS)
+plt.show()
+```
+
+## Du rendement normal au rendement anormal cumulé
+
+```{python}
+w = rendements.iloc[i - 5 : i + 6][["MSFT", "SPY"]].copy()        # jours −5 à +5
+w["jour"] = range(-5, 6)
+w["normal"] = alpha + beta * w["SPY"]                              # ce que le modèle attendait
+w["anormal"] = w["MSFT"] - w["normal"]                             # AR
+w["rac"] = w["anormal"].cumsum()                                   # RAC (CAR en anglais)
+(w.set_index("jour") * 100).round(2)
+```
+
+$$AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}), \qquad RAC_i(-5, +5) = \sum_{t=-5}^{+5} AR_{i,t}$$
+
+Le jour de l'annonce, Microsoft perd 2,4 % — mais le marché perd 1,8 % : l'essentiel de la
+baisse était **attendu**. Le rendement anormal du jour 0 n'est que de −0,4 %.
+
+## Une fonction, pour le refaire sans se tromper
+
+```{python}
+def modele_marche(ticker, annonce, estimation=(-130, -11), evenement=(-5, 5)):
+    """Rendements anormaux autour d'une annonce : modèle de marché et version naïve."""
+    r = rendements[[ticker, "SPY"]]
+    i = r.index.searchsorted(pd.Timestamp(annonce))      # jour de Bourse de l'annonce, ou le suivant
+    est = r.iloc[i + estimation[0] : i + estimation[1] + 1]
+    beta, alpha = np.polyfit(est["SPY"], est[ticker], 1)
+    w = r.iloc[i + evenement[0] : i + evenement[1] + 1].copy()
+    w["jour"] = range(evenement[0], evenement[1] + 1)
+    w["anormal"] = w[ticker] - (alpha + beta * w["SPY"])
+    w["rac"] = w["anormal"].cumsum()
+    w["rac_naif"] = (w[ticker] - w["SPY"]).cumsum()      # α = 0, β = 1
+    sigma = (est[ticker] - alpha - beta * est["SPY"]).std(ddof=2)
+    return w.assign(ticker=ticker, beta=beta, sigma=sigma)
+
+annonces = {"Microsoft · Activision": ("MSFT", "2022-01-18"),
+            "Pfizer · Seagen": ("PFE", "2023-03-13"),
+            "Amazon · One Medical": ("AMZN", "2022-07-21")}
+etudes = pd.concat([modele_marche(t, d).assign(operation=nom) for nom, (t, d) in annonces.items()])
+```
+
+Les fenêtres sont des **arguments par défaut**, écrits une fois : on ne les ajuste pas
+opération par opération. `pd.concat` empile les trois fenêtres en un seul tableau rangé.
+
+## Naïf ou modèle de marché : cela change-t-il la réponse ?
+
+```{python}
+bilan = (etudes[etudes["jour"] == 5].set_index("operation")
+         [["beta", "rac_naif", "rac", "sigma"]])
+bilan[["rac_naif", "rac", "sigma"]] *= 100
+bilan["bruit_11j"] = bilan["sigma"] * np.sqrt(11)        # écart-type attendu d'un cumul de 11 jours
+bilan.round(2)
+```
+
+- **Pfizer** (β ≈ 0,6) : les deux calculs concordent, le marché a peu bougé.
+- **Amazon** (β ≈ 1,7) : le naïf dit **+3,7 %**, le modèle de marché **−1,3 %**. Le marché
+  montait ; un titre à fort bêta devait monter davantage. Le naïf attribue à l'acquisition ce
+  qui revient au marché.
+
+::: {.warn}
+`bruit_11j` : l'écart-type d'un cumul de onze jours **sans aucune annonce**. Aucun des trois
+RAC ne dépasse cet ordre de grandeur. Le test formel vient à la séance 5.
+:::
+
+## Le graphique du rendement anormal cumulé
+
+```{python}
+#| output-location: slide
+#| fig-width: 10
+#| fig-height: 5
+fig, ax = plt.subplots(figsize=(10, 5))
+for (nom, g), c, dy in zip(etudes.groupby("operation", sort=False), [BLEU, VERT, ORANGE], [0.9, 0, -0.9]):
+    ax.plot(g["jour"], g["rac"] * 100, marker="o", color=c, lw=2)
+    ax.plot(g["jour"], g["rac_naif"] * 100, color=c, lw=1, ls=":")
+    ax.text(5.2, g["rac"].iloc[-1] * 100 + dy,                        # étiquetage direct
+            f"{nom}\nRAC = {g['rac'].iloc[-1] * 100:+.1f} % · bruit ± {bilan.loc[nom, 'bruit_11j']:.1f}".replace(".", ","),
+            color=c, va="center", fontsize=9.5, fontweight="semibold")
+ax.axvline(0, color=ROUGE, lw=1); ax.axhline(0, color="#3A3A3C", lw=0.8)
+ax.set_xlim(-5, 8.6); ax.set_xticks(range(-5, 6))
+ax.set(xlabel="Jours de Bourse autour de l'annonce (jour 0)", ylabel="Rendement anormal cumulé de l'acquéreur (%)")
+ax.set_title("Trois annonces, aucun rendement anormal qui sorte du bruit", pad=26)
+ax.text(0, 1.02, "Trait plein : modèle de marché · pointillé : ajustement du marché · "
+        "bruit : écart-type d'un cumul de 11 jours sans annonce (%)",
+        transform=ax.transAxes, fontsize=10, color="#6E6E73")
+fig.text(0.01, -0.03, "Source : Yahoo Finance (cours ajustés), marché = SPY · dates : communiqués des acquéreurs", fontsize=8, color=GRIS)
+plt.show()
+```
+
+# Ce que le calcul ne permet pas de conclure {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Les mises en garde
+
+| Mise en garde | Pourquoi |
+|---|---|
+| **La fenêtre se fixe avant** de regarder | Parmi (−1, +1), (−5, +5), (0, +10)…, il y en a toujours une qui « marche ». La choisir après coup, c'est fabriquer le résultat |
+| **Les événements confondants** | Résultats trimestriels, décision de la Fed, autre annonce dans la fenêtre : le RAC les additionne tous |
+| **La date** | Une annonce un dimanche ou après la clôture se lit le jour de Bourse **suivant** ; une rumeur l'a peut-être précédée |
+| **Le modèle** | α et β sont **estimés**, sur une période qui peut ne pas ressembler à la suivante |
+| **L'acquéreur n'est pas l'opération** | La valeur créée inclut la **cible** — dont le cours bondit presque toujours |
+
+::: {.warn}
+Trois annonces et un bruit quotidien de l'ordre du pour cent : **le code est juste ; conclure
+que ces acquisitions ont créé ou détruit de la valeur serait faux.**
+:::
+
+## Ce qu'il reste à faire, et quand
+
+| Ce que nous avons fait | Ce qu'une étude d'événement ajoute (MacKinlay, 1997) | Où |
+|---|---|---|
+| Un modèle de marché par titre | Le même, sur des **dizaines ou des centaines** d'opérations | Cas F&A, **séance 8** |
+| Un RAC par opération | Le RAC **moyen**, et sa dispersion | Séance 8 |
+| Un ordre de grandeur du bruit | Un **test** : le RAC diffère-t-il de zéro ? | **Séance 5** |
+| Une droite par `np.polyfit` | La régression : erreurs types, hypothèses, **panel et effets fixes** | **Séance 5** |
+| Des dates saisies à la main | Des bases d'opérations (SDC, WRDS — séance 3) | Votre projet |
+
+## Ce que vous savez faire maintenant
+
+| Opération | Outil |
+|---|---|
+| Nettoyer | `.str.strip()`, `astype`, `pd.to_numeric(errors="coerce")`, `drop_duplicates()` |
+| Joindre, empiler | `merge(how=, validate=, indicator=)`, `pd.concat` |
+| Remodeler | `pivot`, `pivot_table`, `melt` |
+| Agréger / comparer au groupe | `groupby().agg()`, `groupby().transform()` |
+| Le temps, par entité | `groupby().pct_change()`, `rolling()` |
+| Représenter | Galerie PyStatlas : trouver, copier, remplacer, réécrire ; `fig.savefig` **avant** `plt.show()` |
+| Modèle de marché | `np.polyfit` sur la fenêtre d'estimation ; AR, puis `cumsum` → RAC |
+
+**Pratique :** *Votre entreprise face à son secteur — et que dit la Bourse de neuf acquisitions,
+une fois le marché correctement retiré ?* Deux minutes par équipe pour le dire.

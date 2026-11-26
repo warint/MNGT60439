@@ -1,4 +1,4 @@
-# MNGT 60439 — environnement Python du cours (séances 1 à 6)
+# MNGT 60439 — environnement Python du cours (séances 2 à 6)
 # Installation :  python -m pip install -r requirements.txt
 
 # Le cœur : tableaux de données et calcul
@@ -8,21 +8,31 @@ pyarrow>=15.0          # formats parquet et feather
 
 # Importer des données (séance 3)
 requests>=2.31         # interroger une API web
-certifi>=2024.2        # certificats SSL (le piège macOS de la séance 1)
+certifi>=2024.2        # certificats SSL (le piège macOS de la séance 2)
 openpyxl>=3.1          # lire et écrire des fichiers Excel
 lxml>=5.0              # lire des tableaux HTML (pd.read_html)
 yfinance>=0.2.40       # cours boursiers (Yahoo Finance)
 wbgapi>=1.0            # API de la Banque mondiale
 duckdb>=1.0            # SQL directement sur des fichiers
+psycopg2-binary>=2.9   # pilote PostgreSQL (WRDS, séance 3)
+sqlalchemy>=2.0        # connexion aux bases de données (WRDS, séance 3)
+# wrds : à installer À PART, après ce fichier, avec  python -m pip install --no-deps wrds
+# (wrds 3.5 exige pandas<2.3 ; listé ici, il rétrograderait le pandas 3 du cours)
 
-# Représenter les données (séance 5)
+# Représenter les données (séance 4)
 matplotlib>=3.8
 seaborn>=0.13
 plotly>=5.20
 
-# Statistiques (séance 6 ; dès la séance 5, les graphiques PyStatlas affichent leurs tests)
+# Statistiques et régression (séance 5 ; dès la séance 4, les graphiques PyStatlas affichent leurs tests)
 scipy>=1.11
 statsmodels>=0.14
+
+# Web scraping et analyse de textes (séance 6)
+beautifulsoup4>=4.12   # lire une page HTML (avec requests et lxml, déjà listés)
+# Un modèle de langage est facultatif ; installez à part, selon votre choix :
+#   modèle local : Ollama (https://ollama.com), sans paquet Python — on l'interroge avec requests
+#   API          : python -m pip install anthropic   (ou le paquet d'un autre fournisseur)
 
 # Notebooks, si vous les préférez aux scripts
 jupyter>=1.0

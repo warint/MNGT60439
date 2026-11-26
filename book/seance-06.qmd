@@ -1,5 +1,5 @@
 ---
-title: "Statistiques de base : décrire, comparer, relier"
+title: "Web scraping et analyse de textes par LLM"
 ---
 
 ```{python}
@@ -7,505 +7,656 @@ title: "Statistiques de base : décrire, comparer, relier"
 import os, sys
 os.chdir("..")
 sys.path.insert(0, "slides")
+sys.path.insert(0, "06-scraping-et-textes/02-pratique")
+import json
+import re
+from io import StringIO
+from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy import stats
-import statsmodels.formula.api as smf
+from bs4 import BeautifulSoup
 from plotstyle import setup, CL
 plt = setup()
-plt.style.use("05-representer-les-donnees/pystatlas.mplstyle")   # le style de la galerie
 plt.rcParams["figure.dpi"] = 160
-BLEU, ORANGE, ROUGE, GRIS = "#007AFF", "#FF9500", "#FF3B30", "#8E8E93"
+pd.set_option("display.max_colwidth", 60)
+pd.set_option("display.width", 100)
 
-entreprises = pd.read_csv("data/entreprises.csv")
-entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]
-entreprises["marge"] = entreprises["resultat_net"] / entreprises["chiffre_affaires"]
-entreprises["intensite_rd"] = entreprises["rd"] / entreprises["chiffre_affaires"]
-e23 = entreprises[entreprises["annee"] == 2023].copy()
-
-ca = e23["chiffre_affaires"]
-roa = e23["roa"].dropna()
-n, moy, s = len(roa), roa.mean(), roa.std()
-et = s / np.sqrt(n)
-ic = stats.t.interval(0.95, df=n - 1, loc=moy, scale=et)
-
-tech = e23.loc[e23["secteur"] == "Technologie", "roa"]
-autres = e23.loc[e23["secteur"] != "Technologie", "roa"]
-welch = stats.ttest_ind(tech, autres, equal_var=False)
-
-tf = (entreprises[entreprises["ticker"].isin(["TSLA", "F"])]
-      .pivot(index="annee", columns="ticker", values="marge"))
-tf["ecart"] = tf["TSLA"] - tf["F"]
-p_tout = stats.ttest_rel(tf["TSLA"], tf["F"])
-p_rec = stats.ttest_rel(tf.loc[2020:, "TSLA"], tf.loc[2020:, "F"])
-n_rec_pos = int((tf.loc[2020:, "ecart"] > 0).sum())
-
-x = e23.dropna(subset=["intensite_rd", "marge"])
-pear = stats.pearsonr(x["intensite_rd"], x["marge"])
-spear = stats.spearmanr(x["intensite_rd"], x["marge"])
-
-panel = entreprises.dropna(subset=["intensite_rd", "roa"])
-naif = smf.ols("roa ~ intensite_rd", data=panel).fit()
-grappe = smf.ols("roa ~ intensite_rd", data=panel).fit(
-    cov_type="cluster", cov_kwds={"groups": panel["ticker"]})
-secteur = smf.ols("roa ~ intensite_rd + C(secteur)", data=panel).fit(
-    cov_type="cluster", cov_kwds={"groups": panel["ticker"]})
+DONNEES = Path("06-scraping-et-textes/02-pratique/donnees")
+PAGES = DONNEES / "pages"
 ```
 
-## Ce que l'on voit, et ce que l'on peut affirmer
+## Ce que les entreprises écrivent
 
-Les cinq premiers chapitres ont appris à obtenir des données et à les regarder. Celui-ci pose une
-question que le regard seul ne tranche pas : **une différence observée est-elle assez solide pour
-être affirmée ?** Tesla affiche en 2023 une marge nette supérieure à celle de Ford ; les
-entreprises technologiques semblent plus rentables que les autres ; les grandes dépenses de R-D
-paraissent aller avec de grands profits. Chacune de ces impressions peut être vraie, ou être un
-accident de l'échantillon que l'on a sous les yeux.
+Les chapitres précédents ont travaillé sur des nombres : des ventes, des actifs, des cours
+boursiers, des rendements anormaux. Une grande part de ce qu'une entreprise révèle de sa stratégie
+n'est pourtant pas chiffrée. Elle est écrite : dans le rapport annuel, où la direction décrit ses
+risques et ses priorités ; dans les communiqués ; dans les rapports de durabilité ; sur le site
+web. La manchette qui a ouvert ce livre — « Tesla est bonne pour l'environnement » — est d'abord
+une phrase que Tesla écrit elle-même, comme presque toutes les grandes entreprises écrivent la
+leur.
 
-La statistique ne supprime pas cette incertitude. Elle la **mesure**, et elle oblige à dire, avec
-chaque résultat, de combien il pourrait être faux. C'est une discipline plus qu'une technique : la
-plupart des erreurs de ce chapitre ne sont pas des erreurs de calcul, mais des phrases qui affirment
-plus que les chiffres ne le permettent.
+Ce chapitre traite ces textes comme des données [@gentzkow2019]. La question de stratégie qui le
+traverse prépare le cas sur l'écoblanchiment de la séance 9 : **quand une entreprise parle
+d'environnement, affirme-t-elle quelque chose — et peut-on confier la lecture de milliers de
+phrases à une machine ?**
 
-Le chapitre travaille sur trois indicateurs construits à partir de `data/entreprises.csv` : le
-**rendement de l'actif** (`roa`, résultat net divisé par les actifs totaux), la **marge nette**
-(`marge`, résultat net divisé par le chiffre d'affaires) et l'**intensité de R-D** (`intensite_rd`,
-dépenses de R-D divisées par le chiffre d'affaires).
+Deux problèmes se posent, et le chapitre a deux moitiés. Le premier est de **collecter** : les
+textes sont sur le web, pas dans un fichier CSV. Le second est de **mesurer** : personne ne lira
+cent mille paragraphes, et compter des mots ne suffit pas à distinguer une entreprise qui *parle*
+du climat d'une entreprise qui *affirme* agir. On confiera cette lecture à un modèle de langage
+(LLM, pour *large language model*) — non pas en l'entraînant, mais en l'employant comme on
+emploierait un assistant de recherche : avec un livre de codes, et un contrôle de qualité. Tout ce
+que la méthode exige d'un codeur humain s'exigera de lui.
+
+## Collecter
+
+### API d'abord, corpus publié ensuite, scraping en dernier
+
+Il y a trois façons d'obtenir des textes, et elles se tentent dans cet ordre.
+
+Une **API**, quand le site en offre une, est un contrat : des champs nommés, une documentation,
+des limites affichées. Le chapitre 3 a interrogé ainsi la SEC et la Banque mondiale. Un **corpus
+déjà publié** par des chercheurs épargne des semaines et vient avec sa documentation ; c'est un
+tel corpus que la seconde moitié du chapitre utilise. Le **web scraping** — lire par programme une
+page faite pour un navigateur — vient en dernier, quand rien d'autre n'existe et que le site le
+permet. Une page web n'est pas un contrat mais une mise en page : elle change sans prévenir, et le
+programme casse.
+
+L'API de la SEC qui donnait des chiffres au chapitre 3 donne aussi la liste de tous les documents
+déposés par une entreprise. La réponse pour Apple est enregistrée dans le dépôt du cours ; le
+chapitre se construit ainsi sans réseau.
 
 ```{python}
-entreprises = pd.read_csv("data/entreprises.csv")
-entreprises["roa"] = entreprises["resultat_net"] / entreprises["actifs_totaux"]
-entreprises["marge"] = entreprises["resultat_net"] / entreprises["chiffre_affaires"]
-entreprises["intensite_rd"] = entreprises["rd"] / entreprises["chiffre_affaires"]
+# requests.get("https://data.sec.gov/submissions/CIK0000320193.json", headers=ENTETES).json()
+depots = json.loads((PAGES / "sec_submissions_AAPL.json").read_text())
 
-e23 = entreprises[entreprises["annee"] == 2023].copy()   # une ligne par entreprise
+recents = pd.DataFrame(depots["filings"]["recent"])
+rapports = recents[recents["form"] == "10-K"]
+rapports[["filingDate", "reportDate", "form", "primaryDocument"]].head(4)
 ```
 
-### Voir la statistique
+L'adresse du rapport annuel se construit à partir de trois champs.
 
-Chaque notion du chapitre a son graphique dans la galerie PyStatlas [@warin2026statlas],
-présentée au chapitre précédent. La galerie montre déjà ces graphiques sur de vraies données de
-sciences sociales ; le chapitre les adapte à nos entreprises.
+```{python}
+k = rapports.iloc[0]
+cik = int(depots["cik"])
+numero = k["accessionNumber"].replace("-", "")
+url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{numero}/{k['primaryDocument']}"
+print(url)
+```
 
-| Notion | Graphique de la galerie | L'exemple de la galerie |
+Ce document n'est plus du JSON. C'est une page HTML de plusieurs mégaoctets, le rapport tel qu'on
+le lirait à l'écran. L'API s'arrête ici ; le scraping commence.
+
+### Une page web est un arbre de balises
+
+Une page HTML est faite de **balises** imbriquées. Chacune a un type (`<a>` pour un lien, `<h3>`
+pour un titre, `<p>` pour un paragraphe), des **attributs** (`href` pour l'adresse d'un lien,
+`class` pour le nom que l'auteur du site donne à un type d'élément) et, souvent, du texte.
+
+```html
+<a class="card" href="../distributions/raincloud/">
+  <div class="card-body">
+    <span class="kicker">Distributions</span>
+    <h3>Graphique en nuage de pluie</h3>
+    <p>Demi-violon, boîte à moustaches et points bruts par groupe.</p>
+  </div>
+</a>
+```
+
+Un **sélecteur CSS** désigne des éléments par leur balise, leur classe ou leur place : `h3`
+désigne tous les titres de ce niveau, `a.card` les liens de classe `card`, `a.card h3` les titres
+situés à l'intérieur d'un tel lien. L'outil de travail est l'inspecteur du navigateur : clic droit
+sur un élément, puis « Inspecter ».
+
+Le terrain d'exercice est la galerie PyStatlas [@warin2026statlas] des chapitres 4 et 5 : un site
+que l'on connaît, et dont l'auteur est d'accord. Deux paquets se partagent le travail. `requests`
+télécharge la page ; `BeautifulSoup` la lit.
+
+```{python}
+#| eval: false
+import requests
+from bs4 import BeautifulSoup
+
+ENTETES = {"User-Agent": "MNGT60439-cours/1.0 (HEC Montréal ; votre.courriel@hec.ca)"}
+url = "https://warint.github.io/pystatlas/fr/distributions/index.html"
+
+reponse = requests.get(url, headers=ENTETES, timeout=30)
+reponse.raise_for_status()          # s'arrête si le serveur répond 403, 404, 500…
+html = reponse.text
+```
+
+```{python}
+html = (PAGES / "pystatlas_distributions.htm").read_text(encoding="utf-8")   # la page enregistrée
+soupe = BeautifulSoup(html, "lxml")
+
+vignette = soupe.select_one("a.card")                    # la première vignette
+print(len(soupe.select("a.card")), "vignettes sur la page")
+print(vignette.select_one("h3").get_text(strip=True))    # le texte d'une balise
+print(vignette["href"])                                  # la valeur d'un attribut
+```
+
+Trois gestes suffisent à presque tout : `select` rend la liste des éléments qui correspondent à un
+sélecteur, `select_one` le premier (ou `None`), `get_text` et les crochets donnent le texte et un
+attribut. Quand la page n'a pas la forme attendue, `select_one` rend `None` et la ligne suivante
+plante. C'est une bonne nouvelle : mieux vaut un programme qui s'arrête qu'un tableau
+silencieusement faux.
+
+### De la page au DataFrame
+
+On écrit une fonction par type de page. Elle reçoit du HTML et rend des lignes ; le téléchargement
+est ailleurs, ce qui permet de la tester sur une page enregistrée.
+
+```{python}
+def lire_vignettes(html: str) -> list[dict]:
+    """Une ligne par graphique de la page."""
+    soupe = BeautifulSoup(html, "lxml")
+    famille = soupe.select_one("h1").get_text(strip=True)
+    return [{"famille": famille,
+             "titre": v.select_one("h3").get_text(strip=True),
+             "resume": v.select_one("p").get_text(strip=True),
+             "url": v["href"]}
+            for v in soupe.select("a.card")]
+```
+
+La plupart des sites répartissent leur contenu sur plusieurs pages dont les adresses suivent un
+motif : `…/fr/{famille}/index.html`, `…?page=2`, `…&start=40`. Trouver le motif, dans la barre
+d'adresse, est la moitié du travail ; le reste est une boucle.
+
+```{python}
+familles = ["distributions", "group-comparisons", "correlation",
+            "regression-models", "inference-uncertainty"]
+
+lignes = []
+for f in familles:
+    # url = f"https://warint.github.io/pystatlas/fr/{f}/index.html"
+    page = (PAGES / f"pystatlas_{f}.htm").read_text(encoding="utf-8")
+    lignes += lire_vignettes(page)
+
+galerie = pd.DataFrame(lignes)
+galerie.groupby("famille").size()
+```
+
+Le résultat — `{python} len(galerie)` graphiques, quatre colonnes — est un tableau de données
+ordinaire. Quand la page contient un vrai tableau HTML (`<table>`), une ligne suffit :
+`pd.read_html(StringIO(html))` rend la liste de tous les tableaux de la page, chacun en DataFrame.
+Deux limites sont à connaître. Beaucoup de « tableaux » à l'écran ne sont pas des `<table>`, comme
+les vignettes de la galerie. Et une page construite par JavaScript après son chargement n'a presque
+rien dans son HTML ; il faut alors chercher, dans l'onglet « Réseau » de l'inspecteur, l'API que la
+page interroge elle-même.
+
+### Collecter poliment
+
+Qu'une page soit publique ne veut pas dire que l'on peut en faire ce que l'on veut. Cinq questions
+se posent avant la première requête.
+
+| Question | Où regarder |
+|---|---|
+| Le site accepte-t-il les robots ? | Le fichier `robots.txt`, à la racine du site |
+| Que disent les conditions d'utilisation ? | En bas de page : « Conditions », « Terms » |
+| Le contenu est-il protégé ? | Droit d'auteur, licence : un article de presse l'est ; un dépôt à la SEC est du domaine public |
+| Y a-t-il des renseignements personnels ? | Loi 25 au Québec, LPRPDE au Canada, RGPD en Europe : noms, courriels, avis signés, profils |
+| Un comité d'éthique doit-il le savoir ? | La politique de votre université, dès que des personnes sont identifiables |
+
+Le fichier `robots.txt` n'est pas une loi : c'est la volonté affichée du site. La contourner, comme
+contourner un mur de connexion ou un captcha, change la nature de ce que l'on fait, et de ce que
+l'on pourra publier. Python sait le lire.
+
+```{python}
+from urllib.robotparser import RobotFileParser
+
+robots = RobotFileParser()
+robots.parse((PAGES / "pystatlas_robots.txt").read_text().splitlines())    # le fichier enregistré
+robots.can_fetch("MNGT60439-cours", "https://warint.github.io/pystatlas/fr/distributions/")
+```
+
+Chaque requête porte un en-tête `User-Agent` qui dit qui la fait. Par défaut, `requests` envoie
+`python-requests/2.x`, anonyme et souvent refusé. La SEC en fait une règle écrite : un `User-Agent`
+qui nomme une personne joignable, et dix requêtes par seconde au plus. En préparant ce chapitre, le
+programme du cours a demandé un rapport 10-K avec un `User-Agent` sans adresse de contact. La
+réponse a été immédiate :
+
+```text
+requests.exceptions.HTTPError: 403 Client Error: Forbidden for url:
+https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm
+```
+
+La réponse correcte à un `403` n'est pas de se déguiser en navigateur. C'est de lire les règles du
+site et de s'y conformer : ici, se nommer.
+
+Reste à aller lentement, et à ne jamais demander deux fois la même page.
+
+```{python}
+#| eval: false
+import time
+
+def telecharger(url: str, fichier: Path) -> str:
+    """Rend le contenu de `url` ; le lit sur le disque s'il y est déjà."""
+    if fichier.exists():
+        return fichier.read_text(encoding="utf-8")
+    reponse = requests.get(url, headers=ENTETES, timeout=60)
+    reponse.raise_for_status()
+    fichier.write_text(reponse.text, encoding="utf-8")
+    time.sleep(0.5)                       # deux requêtes par seconde au plus
+    return reponse.text
+```
+
+Ce **cache** fait trois choses à la fois. Il ménage le site, puisque chaque page n'est demandée
+qu'une fois, même si le script tourne cent fois. Il protège le chercheur : quand la page change ou
+disparaît, ce qui a été analysé existe encore. Et il rend l'analyse reproductible, car le lecteur
+relit les mêmes pages.
+
+### Du rapport annuel aux paragraphes
+
+Le script `construire_corpus.py` de la séance applique ces gestes aux rapports 10-K des 32
+entreprises du cours : l'API pour trouver le rapport, `telecharger` pour l'obtenir, puis une
+fonction qui découpe le HTML en paragraphes — les blocs de texte sans bloc imbriqué, hors tableaux,
+entre 300 et 1 500 caractères. Un **dictionnaire** garde ensuite les paragraphes qui parlent du
+sujet.
+
+```{python}
+MOTS_CLIMAT = re.compile(r"climate change|greenhouse gas|carbon|net[- ]zero|renewable energy",
+                         flags=re.IGNORECASE)
+
+bool(MOTS_CLIMAT.search("We aim to be carbon neutral across our operations by 2030."))
+```
+
+Chaque seuil et chaque mot du dictionnaire est un choix de mesure : il s'écrit dans le rapport, et
+il se fixe avant de regarder les résultats. Les dictionnaires ont une longue histoire en finance,
+et leurs pièges sont connus : dans un rapport annuel, *liability* n'est pas un mot négatif
+[@loughran2011].
+
+Surtout, le dictionnaire ne répond qu'à une question : l'entreprise *parle*-t-elle du climat ?
+Trois phrases peuvent contenir le même mot-clé et dire trois choses différentes : une contrainte
+subie (« nos usines relèvent du marché européen du carbone »), un risque (« le changement
+climatique pourrait perturber notre chaîne d'approvisionnement »), ou une affirmation sur ce que
+l'entreprise fait (« nos activités sont alimentées à 100 % par de l'énergie renouvelable »). Pour
+la stratégie, et pour l'écoblanchiment, c'est la troisième catégorie qui compte. La distinguer
+demande de lire.
+
+## D'un texte à une variable
+
+### Ce que l'on demande à un modèle de langage
+
+Un modèle de langage fait bien trois choses utiles à la recherche en stratégie : **classer** un
+texte dans des catégories définies d'avance, en **extraire** un élément (une cible, une date, les
+mots qui portent une affirmation), et le **résumer dans un format fixe**. Dans les trois cas, on
+lui soumet un texte court à la fois, avec la même consigne pour tous, et on attend une réponse
+brève et structurée.
+
+On ne lui demande pas si une entreprise « fait de l'écoblanchiment » : c'est un jugement que la
+phrase ne contient pas. On ne lui demande pas un chiffre absent du texte fourni, ni de lire trois
+cents pages d'un coup pour en « dégager les tendances ». Plus la question est large, moins la
+réponse est vérifiable.
+
+Le modèle tient donc le rôle d'un assistant de recherche qui code des textes selon un livre de
+codes. Et l'on commence là où la bonne réponse est connue : avant de lâcher un modèle sur cent
+mille paragraphes de rapports annuels, on le regarde travailler sur quelques centaines de phrases
+que des humains ont lues.
+
+### Le matériau
+
+Stammbach et ses coauteurs [-@stammbach2023] ont publié un jeu de phrases tirées de rapports
+annuels, de rapports de durabilité et de conférences sur les résultats de grandes entreprises
+cotées. Chaque phrase a été codée par des annotateurs — les auteurs et des étudiant·es en finance
+durable de l'Université de Zurich : contient-elle, oui ou non, une **allégation
+environnementale** ? Le dépôt du cours contient la partition de test, sous sa licence d'origine
+(CC BY-NC-SA 4.0).
+
+```{python}
+phrases = pd.read_csv(DONNEES / "allegations_env.csv")
+print(phrases.shape, "· part d'allégations selon les experts :", round(phrases["expert"].mean(), 3))
+phrases.sample(4, random_state=3)
+```
+
+### La consigne, le schéma, la fonction
+
+La **consigne** est le livre de codes : une définition, des règles pour les cas limites, une règle
+pour le doute. C'est exactement ce que l'on remettrait à un·e assistant·e.
+
+```{python}
+#| echo: false
+from classer_textes import CONSIGNES, SCHEMA
+print(CONSIGNES["v2"])
+```
+
+Le **schéma de sortie** dit au modèle quelle forme doit avoir sa réponse, pour que Python puisse la
+lire sans que personne la relise.
+
+```{python}
+SCHEMA
+```
+
+Trois champs, dans cet ordre. `raison` fait écrire au modèle pourquoi avant de trancher ; `extrait`
+l'oblige à montrer sur quels mots il s'appuie, et donne quelque chose à vérifier.
+
+Reste à poser la question. Tout le code du chapitre ne connaît qu'une fonction,
+`classer(texte, consigne, modele)`, qui rend un dictionnaire. Le cours n'impose aucun fournisseur :
+on peut la remplir de deux façons, et le reste de l'analyse ne change pas d'une ligne.
+
+La première interroge un modèle ouvert qui tourne sur l'ordinateur, servi par le logiciel Ollama.
+
+```python
+def classer_local(texte: str, consigne: str, modele: str) -> dict:
+    reponse = requests.post(
+        "http://localhost:11434/api/chat",
+        json={
+            "model": modele,
+            "messages": [{"role": "user", "content": CONSIGNES[consigne].format(texte=texte)}],
+            "format": SCHEMA,                                   # la sortie doit respecter le schéma
+            "options": {"temperature": 0, "seed": 60439},
+            "stream": False,
+        },
+        timeout=300,
+    )
+    reponse.raise_for_status()
+    return json.loads(reponse.json()["message"]["content"])
+```
+
+La seconde interroge un modèle hébergé, par l'API de son fournisseur — ici celle d'Anthropic ; la
+clé est lue dans une variable d'environnement, jamais écrite dans le script.
+
+```python
+def classer_api(texte: str, consigne: str, modele: str = "claude-opus-5-5") -> dict:
+    client = anthropic.Anthropic()                              # lit ANTHROPIC_API_KEY
+    reponse = client.messages.create(
+        model=modele,
+        max_tokens=2000,
+        messages=[{"role": "user", "content": CONSIGNES[consigne].format(texte=texte)}],
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+    )
+    if reponse.stop_reason == "refusal":                        # le modèle a décliné
+        return {"raison": "", "allegation": None, "extrait": ""}
+    return json.loads(next(b.text for b in reponse.content if b.type == "text"))
+```
+
+| | Modèle local | Modèle hébergé |
 |---|---|---|
-| Forme d'une distribution | [Diagramme Q–Q](https://warint.github.io/pystatlas/fr/distributions/qq-plot/) | revenus de 235 ménages belges (Engel), bruts puis en log |
-| Intervalle de confiance | [Ce que veut dire un IC à 95 %](https://warint.github.io/pystatlas/fr/inference-uncertainty/confidence-intervals/) | âge moyen des répondants de l'enquête électorale américaine de 1996 |
-| Bootstrap | [Distribution bootstrap](https://warint.github.io/pystatlas/fr/inference-uncertainty/bootstrap-distribution/) | criminalité et familles monoparentales dans les 51 États |
-| Comparer deux groupes | [Graphique d'estimation](https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/) | criminalité violente des États pauvres et moins pauvres |
-| Relier deux variables | [Nuage avec statistiques](https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/) | 303 districts scolaires californiens |
-| Régresser | [Graphique de coefficients](https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/) | ce qui prédit la criminalité violente des États |
+| Coût | gratuit, hors électricité | à l'usage, au jeton lu et au jeton écrit |
+| Qualité | petits modèles : inégale | grands modèles : nettement meilleure sur les cas limites |
+| Confidentialité | le texte ne quitte pas l'ordinateur | le texte part chez le fournisseur |
+| Reproductibilité | le fichier du modèle reste à vous | le fournisseur retire ses anciens modèles |
+| Vitesse | quelques secondes par phrase | plus rapide, et en parallèle |
 
-Les références complètes de ces données — étude originale, distributeur, conditions d'usage — figurent sur la page [Sources des données](https://warint.github.io/pystatlas/fr/about.html#data) de la galerie. Les exemples y illustrent des méthodes ; leurs conclusions de fond appartiennent aux études citées.
-
-## Décrire
-
-### Le centre
-
-La **moyenne** est le point d'équilibre d'une distribution ; la **médiane**, le milieu de son
-classement. Les deux coïncident quand la distribution est symétrique, et divergent quand elle ne
-l'est pas. Le chiffre d'affaires de nos 32 entreprises en 2023 en donne un exemple net.
+Une troisième fonction, `classer_colonne`, applique `classer` à chaque ligne d'un DataFrame et
+écrit chaque réponse dans un fichier **dès qu'elle arrive**. Une réponse déjà présente n'est jamais
+redemandée. Ce cache des réponses joue le même rôle que le cache des pages : on peut interrompre et
+reprendre, on ne paie qu'une fois, et chaque réponse reste consultable. Tout ce qui suit lit ce
+fichier : de vraies réponses de deux petits modèles ouverts, `qwen3:4b` et `apertus-8b`, produites
+sur un ordinateur portable et laissées telles quelles.
 
 ```{python}
-ca = e23["chiffre_affaires"]
-print(f"Moyenne : {ca.mean():,.0f} M$   Médiane : {ca.median():,.0f} M$   Asymétrie : {ca.skew():.2f}")
+reponses = pd.read_csv(DONNEES / "classements_llm.csv")
+n_illisibles = int(reponses["allegation"].isna().sum())
+reponses["allegation"] = reponses["allegation"].astype(str).eq("True").astype(int)
+tout = reponses.merge(phrases, on="id")
+reponses.groupby(["modele", "consigne"]).size()
 ```
 
-La moyenne (`{python} f"{ca.mean():,.0f}"` millions de dollars) est près de deux fois la médiane
-(`{python} f"{ca.median():,.0f}"` millions), parce que quelques géants de la distribution — Walmart et
-Amazon en tête — tirent le point d'équilibre vers eux. Pour une variable de **taille** (ventes,
-actifs, effectifs, capitalisation), la médiane décrit mieux « l'entreprise typique » ; la moyenne
-reste utile quand c'est le **total** qui compte. Dans le doute, on rapporte les deux.
+## Valider
 
-### La dispersion
+### Un taux d'accord qui ne veut rien dire
 
-L'**écart type** mesure l'éloignement typique à la moyenne ; il est sensible aux valeurs extrêmes.
-L'**écart interquartile** (Q3 − Q1) délimite la moitié centrale des observations et y résiste.
+La première tentative est celle que l'on écrit en cinq minutes : la question nue (« cette phrase
+contient-elle une allégation environnementale ? ») et un schéma à deux champs, le verdict puis
+l'extrait. C'est la consigne `v0`.
 
 ```{python}
-print(e23["roa"].describe().round(3))
+v0 = tout[(tout["modele"] == "qwen3:4b") & (tout["consigne"] == "v0")]
+print(f"Accord avec les experts : {(v0['allegation'] == v0['expert']).mean():.1%}")
 ```
+
+Le modèle répond comme les experts trois fois sur quatre. Avant de s'en réjouir, on regarde le
+tableau croisé.
 
 ```{python}
-(e23.groupby("secteur")["roa"]
-    .agg(n="count", moyenne="mean", mediane="median", ecart_type="std")
-    .sort_values("mediane", ascending=False)
-    .round(3))
+pd.crosstab(v0["expert"], v0["allegation"], margins=True)
 ```
 
-La colonne `n` est la première à lire. Un secteur représenté par deux entreprises n'a pas d'écart
-type digne de ce nom, et une moyenne sur deux observations n'est qu'une anecdote chiffrée.
+Le modèle a répondu « non » à presque toutes les phrases. Comme
+`{python} f"{1 - phrases['expert'].mean():.0%}"` des phrases ne sont pas des allégations, répondre
+toujours non donne `{python} f"{1 - phrases['expert'].mean():.0%}"` d'accord sans avoir lu une
+seule phrase. Un taux d'accord ne vaut rien sans la répartition des réponses.
 
-### La forme
+### Le kappa de Cohen
 
-```{python}
-#| label: fig-s06-hist
-#| fig-cap: "Chiffre d'affaires 2023 des 32 entreprises, en milliards de dollars US (à gauche) et en logarithme décimal (à droite). Le logarithme rend la distribution plus symétrique."
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(8, 3.2))
-a1.hist(e23["chiffre_affaires"] / 1000, bins=12, color=CL.ink)
-a1.set_title("Ventes (G$)")
-a2.hist(np.log10(e23["chiffre_affaires"]), bins=12, color=CL.accent)
-a2.set_title("log10(ventes en M$)")
-plt.tight_layout()
-plt.show()
-```
-
-Le passage au logarithme est courant pour les variables de taille. Il a un prix : une différence de
-logarithmes est une différence **relative**. On ne peut plus dire « 10 milliards de plus », mais
-« tant de pour cent de plus ».
-
-## De l'échantillon à la population
-
-Nos 32 entreprises ne sont pas « les entreprises ». Ce sont de grandes sociétés cotées aux
-États-Unis, choisies parce qu'elles sont connues — c'est-à-dire, pour la plupart, parce qu'elles ont
-réussi. Toute conclusion porte d'abord sur elles. L'étendre à une population plus large exige un
-argument, et aucun test statistique ne remplace cet argument.
-
-Supposons tout de même que ces entreprises soient un tirage dans une population plus vaste. Un
-autre tirage aurait donné une autre moyenne. L'**erreur type** mesure de combien, typiquement :
+Le **kappa** [@cohen1960] corrige l'accord observé $p_o$ de celui que le hasard donnerait, $p_e$,
+si chaque codeur répondait au hasard avec sa propre part de « oui » :
 
 $$
-\text{ET}(\bar x) = \frac{s}{\sqrt{n}}
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = p_a\,p_b + (1 - p_a)(1 - p_b).
 $$
 
 ```{python}
-roa = e23["roa"].dropna()
-n, moy, s = len(roa), roa.mean(), roa.std()
-et = s / np.sqrt(n)
-ic = stats.t.interval(0.95, df=n - 1, loc=moy, scale=et)
-print(f"ROA moyen = {moy:.3f}, erreur type = {et:.3f}, IC 95 % = [{ic[0]:.3f} ; {ic[1]:.3f}]")
+def kappa(a, b):
+    po = (a == b).mean()
+    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return (po - pe) / (1 - pe)
+
+print(f"kappa = {kappa(v0['allegation'], v0['expert']):.2f}")
 ```
 
-L'intervalle de confiance à 95 % se lit ainsi : si l'on répétait l'échantillonnage un grand nombre
-de fois, 95 % des intervalles construits de cette façon contiendraient la vraie moyenne. Il ne dit
-pas qu'il y a 95 % de chances que la vraie moyenne soit dans **cet** intervalle-ci ; la vraie
-moyenne n'est pas aléatoire, c'est l'intervalle qui l'est. La nuance paraît scolastique ; elle
-devient importante dès que l'on compare deux intervalles.
+Un kappa de 0 est l'accord du hasard ; l'usage parle d'accord modéré entre 0,4 et 0,6, substantiel
+entre 0,6 et 0,8, presque parfait au-delà. Ces seuils sont des conventions : on rapporte toujours
+le chiffre. Celui de la consigne `v0` dit ce que le taux d'accord cachait.
 
-Le **bootstrap** reprend la même idée sans formule : on ré-échantillonne nos propres données, avec
-remise, des milliers de fois, et l'on regarde comment varie la statistique.
+### Le format, la consigne, le modèle
+
+Trois autres passages sont enregistrés. La consigne `v1` pose **la même question, mot pour mot**,
+mais avec le schéma à trois champs : le modèle écrit sa raison avant son verdict. La consigne `v2`
+ajoute la définition et les règles. Et `v2` est aussi soumise à un second modèle.
 
 ```{python}
+def bilan(g):
+    return pd.Series({
+        "n": len(g),
+        "accord": (g["allegation"] == g["expert"]).mean(),
+        "kappa": kappa(g["allegation"], g["expert"]),
+        "part de oui": g["allegation"].mean(),
+        "faux positifs": ((g["allegation"] == 1) & (g["expert"] == 0)).sum(),
+        "faux négatifs": ((g["allegation"] == 0) & (g["expert"] == 1)).sum(),
+    })
+
+resultats = tout.groupby(["modele", "consigne"])[["allegation", "expert"]].apply(bilan).round(3)
+resultats
+```
+
+Le passage de `v0` à `v1` ne change qu'un champ du schéma, et il change tout : forcé de trancher
+dès le premier mot, ce petit modèle disait « non » ; autorisé à raisonner d'abord, il lit. Le
+format de la réponse fait partie de la mesure au même titre que la question, et il se documente
+comme elle.
+
+Un **faux positif** est une phrase où le modèle voit une allégation et les experts non ; un **faux
+négatif**, l'inverse. Les deux mesures utilisables du tableau se trompent dans le même sens :
+beaucoup de faux positifs, presque aucun faux négatif.
+
+La consigne détaillée, elle, n'a pas aidé le petit modèle. Avec `v2`, `qwen3:4b` ne voit plus
+aucune allégation, alors que la même consigne donne le meilleur kappa du tableau sur `apertus-8b`.
+Le champ `raison` montre ce qui s'est passé.
+
+```{python}
+#| echo: false
+ex = tout[(tout["modele"] == "qwen3:4b") & (tout["consigne"] == "v2") & (tout["id"] == "P002")].iloc[0]
+print("Phrase :", ex["texte"])
+print("\nRaison du modèle :", ex["raison"])
+```
+
+La règle 1 disait que *mentionner* un risque, une loi ou une taxe ne suffit pas. Le modèle en a
+fait une condition : pas de risque, de loi ni de taxe, donc pas d'allégation. Une règle écrite en
+négatif, ajoutée à « dans le doute, réponds false », a suffi à faire basculer toutes les réponses.
+Le champ `raison` ne prouve pas que le modèle « raisonne » ainsi, mais il montre comment la
+consigne a été comprise. Deux leçons : une consigne plus longue n'est pas une meilleure consigne,
+et une consigne se valide pour un modèle donné. Aucune ligne du tableau n'atteint un accord presque
+parfait. Ce sont de petits modèles, choisis parce
+qu'ils tournent gratuitement sur un portable ; un grand modèle hébergé fait mieux, et se valide de
+la même façon.
+
+```{python}
+large = reponses.pivot(index="id", columns=["modele", "consigne"], values="allegation")
+a, b, c = large[("qwen3:4b", "v1")], large[("qwen3:4b", "v2")], large[("apertus-8b", "v2")]
+print(f"Même modèle, consigne v1 → v2 : {(a != b).sum()} phrases sur {len(large)} changent (kappa {kappa(a, b):.2f})")
+print(f"Même consigne v2, autre modèle : {(b != c).sum()} phrases sur {len(large)} changent (kappa {kappa(b, c):.2f})")
+print(f"Les deux mesures utilisables     : {(a != c).sum()} phrases sur {len(large)} diffèrent (kappa {kappa(a, c):.2f})")
+```
+
+Une mesure qui dépend à ce point de sa formulation se rapporte avec sa formulation. Elle impose
+aussi une règle : on met au point la consigne sur un échantillon, et l'on mesure l'accord sur un
+**autre**. Retoucher la consigne jusqu'à ce que l'accord monte, puis publier cet accord, est
+l'équivalent exact du choix d'une période après avoir vu les résultats.
+
+### Lire les désaccords, vérifier les extraits
+
+Un kappa ne remplace pas la lecture. Les experts ne sont pas la vérité ; ils sont la référence que
+l'on s'est donnée, et certains désaccords se discutent.
+
+```{python}
+#| echo: false
+meilleur = resultats["kappa"].idxmax()
+d = tout[(tout["modele"] == meilleur[0]) & (tout["consigne"] == meilleur[1])]
+d = d[d["allegation"] != d["expert"]]
+for r in pd.concat([d[d["expert"] == 1].head(2), d[d["expert"] == 0].head(2)]).itertuples():
+    print(f"[{r.id}] experts : {'oui' if r.expert else 'non'} · modèle : {'oui' if r.allegation else 'non'}")
+    print(f"  {r.texte}")
+    print(f"  Raison du modèle : {str(r.raison)[:300]}\n")
+```
+
+La consigne demandait les mots exacts de la phrase. Une ligne suffit à le vérifier.
+
+```{python}
+oui = tout[tout["allegation"] == 1].copy()
+oui["extrait_exact"] = [str(e) in t for e, t in zip(oui["extrait"], oui["texte"])]
+oui.groupby(["modele", "consigne"])["extrait_exact"].agg(n="count", part_exacte="mean").round(3)
+```
+
+```{python}
+#| echo: false
+for r in oui[~oui["extrait_exact"] & (oui["extrait"].astype(str).str.len() > 0)].head(2).itertuples():
+    print("Phrase  :", r.texte)
+    print("Extrait :", r.extrait, "\n")
+```
+
+Un extrait qui ne figure pas dans le texte est une invention : une reformulation, un collage, une
+année « 2020 » devenue « 2:00 ». Tout ce qu'un modèle « cite » se vérifie par programme, et
+l'on vérifie de la même façon qu'un chiffre ou une date qu'il rapporte figure dans le texte.
+
+## Reproductibilité, coût, confidentialité
+
+Pour qu'un autre puisse refaire la mesure, sept choses s'écrivent : le **modèle** exact (ici
+`qwen3:4b` et `Apertus-8B-Instruct-2509`, quantification Q4_K_M), le **logiciel** (Ollama 0.33.2),
+la **date** (26 novembre 2026), la **consigne** mot pour mot, le **schéma** de sortie avec l'ordre de
+ses champs, les **réglages** (température 0, graine 60439, réponse limitée à 300 jetons), et les
+**réponses** elles-mêmes. Sur `{python} f"{len(reponses):,}".replace(",", " ")` réponses,
+`{python} n_illisibles` étaient illisibles, coupées ou mal formées ; elles sont comptées ici comme
+des « non », et le dire fait partie de la méthode.
+
+La température 0 réduit le hasard. Elle ne garantit pas la même réponse sur une autre machine, avec
+une autre version du logiciel, ou le mois suivant chez un fournisseur qui a mis son modèle à jour.
+Le cache des réponses est la seule garantie : c'est lui, et non le modèle, que l'on archive avec le
+travail.
+
+Une API se paie au **jeton** (environ quatre caractères), séparément pour ce que le modèle lit et
+pour ce qu'il écrit. Le coût se calcule avant de lancer.
+
+```{python}
+jetons_lus = (len(CONSIGNES["v2"]) + phrases["texte"].str.len().mean()) / 4      # par phrase
+jetons_ecrits = 150                                                              # raison, verdict, extrait
+
+def cout(n_textes, prix_lu, prix_ecrit):
+    """En dollars ; prix par million de jetons."""
+    return n_textes * (jetons_lus * prix_lu + jetons_ecrits * prix_ecrit) / 1e6
+
+pd.DataFrame({
+    "265 phrases": [cout(265, 0.10, 0.50), cout(265, 4, 20)],
+    "100 000 paragraphes": [cout(100_000, 0.10, 0.50), cout(100_000, 4, 20)],
+}, index=["petit modèle hébergé (0,10 $ / 0,50 $)", "grand modèle hébergé (4 $ / 20 $)"]).round(2)
+```
+
+Ce sont des ordres de grandeur, avec des tarifs publics de novembre 2026 ; un modèle qui
+« réfléchit » avant de répondre écrit davantage. On relit la page de tarifs le jour où l'on lance,
+et l'on essaie sur cinquante textes avant d'en envoyer cent mille.
+
+Enfin, envoyer un texte à une API, c'est le confier à un tiers. Un rapport 10-K est déjà public.
+Des avis de clients, des messages de forums ou des profils contiennent des renseignements
+personnels. Des entrevues, des sondages ou les documents d'une entreprise partenaire ne partent
+chez un fournisseur que si le consentement et l'entente le prévoient ; sinon, on reste sur un
+modèle local. Trois questions se posent au fournisseur : conserve-t-il les textes, combien de
+temps, et s'en sert-il pour entraîner ses modèles ?
+
+## Utiliser une variable mesurée avec erreur
+
+La question de stratégie était : quelle part de ce que les entreprises disent de l'environnement
+est une allégation ? La réponse dépend de l'instrument.
+
+```{python}
+#| label: fig-s06-parts
+#| fig-cap: "Part des 265 phrases codées « allégation environnementale », selon les experts et selon quatre mesures automatiques. Intervalles bootstrap à 95 %. Source : phrases et codage des experts, Stammbach et al. (2023) ; réponses des modèles, calculs du cours."
 rng = np.random.default_rng(60)
-boot_moy = [rng.choice(roa.values, size=n).mean() for _ in range(5_000)]
-boot_med = [np.median(rng.choice(roa.values, size=n)) for _ in range(5_000)]
-print(f"IC bootstrap de la moyenne : [{np.percentile(boot_moy, 2.5):.3f} ; {np.percentile(boot_moy, 97.5):.3f}]")
-print(f"IC bootstrap de la médiane : [{np.percentile(boot_med, 2.5):.3f} ; {np.percentile(boot_med, 97.5):.3f}]")
-```
 
-Les deux méthodes donnent des intervalles voisins pour la moyenne. Le bootstrap a l'avantage de
-s'appliquer tel quel à la médiane, pour laquelle il n'existe pas de formule simple.
+def part_et_ic(x, tirages=2_000):
+    x = np.asarray(x)
+    b = rng.choice(x, (tirages, len(x))).mean(axis=1)
+    return x.mean(), *np.percentile(b, [2.5, 97.5])
 
-### Ce que « 95 % » veut dire
+mesures = {"Experts": phrases["expert"]}
+for (m, c), g in tout.groupby(["modele", "consigne"]):
+    mesures[f"{m} · {c}"] = g["allegation"]
 
-La lecture correcte d'un intervalle de confiance porte sur la **méthode**, pas sur un intervalle
-particulier. Pour la voir, il faut une population dont on connaît la vraie moyenne. La galerie
-utilise les 944 répondants de l'enquête électorale américaine de 1996 : leur âge moyen est connu,
-et l'on peut y tirer cent sondages de trente personnes (@fig-s06-couverture).
-
-```{python}
-#| label: fig-s06-couverture
-#| fig-cap: "Cent sondages de 30 personnes tirés des 944 répondants de l'enquête électorale américaine de 1996, avec leur intervalle de confiance à 95 % de l'âge moyen. En rouge, les intervalles qui ne contiennent pas la vraie moyenne. Données : ANES 1996 [@anes1996], sous-ensemble distribué avec statsmodels. Adapté de PyStatlas, « Ce que veut dire un IC à 95 % »."
-#| fig-width: 7
-#| fig-height: 4.6
-import statsmodels.api as sm
-age = sm.datasets.anes96.load_pandas().data["age"].to_numpy()
-rng = np.random.default_rng(2024)
-mu, n_s, reps = age.mean(), 30, 100
-ech = np.array([rng.choice(age, n_s, replace=False) for _ in range(reps)])
-bas_s, haut_s = stats.t.interval(0.95, df=n_s - 1, loc=ech.mean(axis=1),
-                                 scale=ech.std(axis=1, ddof=1) / np.sqrt(n_s))
-rate = (bas_s > mu) | (haut_s < mu)
-fig, ax = plt.subplots(figsize=(7, 4.6))
-y = np.arange(1, reps + 1)
-ax.hlines(y, bas_s, haut_s, color=np.where(rate, ROUGE, "#7FB8FF"), lw=np.where(rate, 2, 1))
-ax.axvline(mu, color="#1D1D1F", ls="--", lw=1)
-ax.set(xlabel="Âge moyen, IC à 95 % (années)", ylabel="Sondage")
-ax.grid(axis="y", visible=False); ax.grid(axis="x")
-ax.set_title(f"{reps - rate.sum()} intervalles sur {reps} contiennent l'âge moyen ({mu:.1f} ans)", fontsize=11)
+fig, ax = plt.subplots(figsize=(6.4, 3.4))
+for i, (nom, x) in enumerate(mesures.items()):
+    p, bas, haut = part_et_ic(x)
+    coul = CL.ink if nom == "Experts" else CL.accent
+    ax.plot([100 * bas, 100 * haut], [i, i], color=coul, lw=2)
+    ax.plot(100 * p, i, "o", color=coul, ms=7)
+ax.axvline(100 * phrases["expert"].mean(), color=CL.muted, ls="--", lw=1)
+ax.set_yticks(range(len(mesures)), list(mesures))
+ax.invert_yaxis()
+ax.set_xlabel("Part des phrases codées « allégation » (%)")
 plt.show()
 ```
 
-Environ 95 intervalles sur 100 contiennent la vraie moyenne ; les autres la ratent sans que rien,
-de l'intérieur, ne les signale. Dans la pratique, on ne dispose que d'**un** sondage — une seule de
-ces lignes. Nos 32 entreprises en sont une, avec une réserve de taille : elles n'ont pas été tirées
-au hasard.
+Selon l'instrument, la part d'allégations va de zéro à bien plus que celle des experts ; les deux
+mesures utilisables la surestiment d'une dizaine de points. Les intervalles de la @fig-s06-parts disent l'incertitude d'échantillonnage. Ils ne disent rien de
+l'erreur de mesure : une mesure fausse a un intervalle étroit autour d'une valeur fausse.
 
-## Comparer
-
-### La logique d'un test
-
-Un test statistique part d'une **hypothèse nulle** — « le ROA moyen est nul », « les deux groupes ont
-la même moyenne » — et calcule la probabilité d'observer un écart au moins aussi grand que celui des
-données **si cette hypothèse était vraie**. Cette probabilité est la **valeur p**.
+Dans un travail de recherche, la variable ne s'arrête pas là : on calcule une part d'allégations
+par entreprise, puis on la relie à autre chose. Le fichier ne dit pas de quelle entreprise vient
+chaque phrase ; on peut néanmoins voir l'arithmétique à l'œuvre en formant 33 « rapports » fictifs
+de huit phrases.
 
 ```{python}
-t1 = stats.ttest_1samp(roa, popmean=0)
-print(f"t = {t1.statistic:.2f}, p = {t1.pvalue:.2g}")
+modele, consigne = resultats["kappa"].idxmax()
+m = (tout[(tout["modele"] == modele) & (tout["consigne"] == consigne)]
+     .sample(frac=1, random_state=60).reset_index(drop=True))
+m["rapport"] = m.index // 8
+par_rapport = m[m["rapport"] < 33].groupby("rapport")[["expert", "allegation"]].mean()
+r = par_rapport["expert"].corr(par_rapport["allegation"])
+print(f"Corrélation entre la part selon les experts et la part selon le modèle : {r:.2f}")
 ```
 
-Nos entreprises sont rentables en moyenne, et un ROA nul serait très incompatible avec ces données.
-Personne n'en doutait : l'échantillon a été construit à partir d'entreprises qui ont réussi. Le test
-répond rigoureusement à la question posée ; il ne dit rien de la pertinence de la question.
-
-### Deux groupes indépendants
-
-Les entreprises technologiques sont-elles plus rentables que les autres ?
-
-```{python}
-tech = e23.loc[e23["secteur"] == "Technologie", "roa"]
-autres = e23.loc[e23["secteur"] != "Technologie", "roa"]
-welch = stats.ttest_ind(tech, autres, equal_var=False)
-print(f"Tech : n = {len(tech)}, moyenne = {tech.mean():.3f} · Autres : n = {len(autres)}, moyenne = {autres.mean():.3f}")
-print(f"Écart = {tech.mean() - autres.mean():+.3f}, t = {welch.statistic:.2f}, p = {welch.pvalue:.3f}")
-```
-
-L'écart est de `{python} f"{100*(tech.mean() - autres.mean()):.0f}"` points de ROA : considérable du
-point de vue d'un gestionnaire. La valeur p, `{python} f"{welch.pvalue:.2f}"`, dépasse pourtant le
-seuil conventionnel de 5 %. Les deux constats ne se contredisent pas. Le groupe technologique compte
-`{python} f"{len(tech)}"` entreprises seulement, et leurs ROA sont très dispersés : Nvidia et Intel
-n'ont presque rien en commun en 2023. **Ces données ne suffisent pas à établir l'écart** — ce qui ne
-veut pas dire que l'écart n'existe pas.
-
-Le test utilisé est celui de **Welch** (`equal_var=False`), qui n'exige pas que les deux groupes
-aient la même variance. Le test de Student classique l'exige ; rien ne la garantit ici. Quand les
-variances sont égales, les deux tests donnent presque la même réponse ; quand elles ne le sont pas,
-Welch protège. C'est le choix par défaut de ce cours.
-
-### Deux séries appariées
-
-Tesla et Ford sont observées les mêmes années : on peut les comparer **année par année**, ce qui
-élimine tout ce que les deux entreprises partagent une année donnée (la conjoncture, les taux, la
-pandémie).
-
-```{python}
-tf = (entreprises[entreprises["ticker"].isin(["TSLA", "F"])]
-      .pivot(index="annee", columns="ticker", values="marge"))
-tf["ecart"] = tf["TSLA"] - tf["F"]
-tf.round(3)
-```
-
-```{python}
-p_tout = stats.ttest_rel(tf["TSLA"], tf["F"])
-p_rec = stats.ttest_rel(tf.loc[2020:, "TSLA"], tf.loc[2020:, "F"])
-print(f"2010-2024 : écart moyen {tf['ecart'].mean():+.3f}, p = {p_tout.pvalue:.3f}")
-print(f"2020-2024 : écart moyen {tf.loc[2020:, 'ecart'].mean():+.3f}, p = {p_rec.pvalue:.3f}")
-```
-
-Sur quinze ans, l'écart moyen est **négatif** : les pertes massives des années de démarrage de
-Tesla dominent la moyenne. Depuis 2020, Tesla dépasse Ford `{python} f"{n_rec_pos}"` années sur
-cinq, mais cinq années ne suffisent pas à rejeter l'égalité au seuil de 5 %
-(p = `{python} f"{p_rec.pvalue:.2f}"`). « Tesla est plus rentable que Ford » est donc une phrase
-incomplète : il lui manque une période, une mesure et une incertitude.
-
-Elle porte aussi un piège plus subtil. Si l'on choisit la période **après** avoir regardé les
-données — parce qu'elle donne le résultat espéré —, le test ne teste plus rien : il confirme un
-choix déjà fait. La période se fixe avant le calcul, et se justifie par un argument (un changement
-de modèle d'affaires, une première année rentable), pas par la valeur p qu'elle produit.
-
-### Ce qu'une valeur p n'est pas
-
-L'American Statistical Association a jugé nécessaire, en 2016, de rappeler six principes sur la
-valeur p [@wasserstein2016]. Quatre d'entre eux concernent directement le gestionnaire. Une valeur p
-mesure l'incompatibilité des données avec un modèle précis ; elle n'est **pas** la probabilité que
-l'hypothèse étudiée soit vraie ; elle ne mesure **pas** l'ampleur ni l'importance d'un effet ; et
-elle ne devrait **pas**, à elle seule, fonder une décision.
-
-Le contresens le plus coûteux est de lire « non significatif » comme « aucun effet ». L'exemple du
-secteur technologique le montre : un écart de plusieurs points, mesuré sur sept entreprises, peut ne
-pas être significatif tout en étant important. Le contresens symétrique — « significatif » donc
-« important » — n'est pas moins répandu, et une littérature entière montre comment la recherche de
-résultats significatifs, multipliée par la liberté de choisir ses spécifications, remplit les revues
-de résultats fragiles [@ioannidis2005]. En management, Miller et Bamberger plaident pour l'inverse :
-publier et lire les réplications et les **résultats nuls** comme des découvertes à part entière
-[@millerbamberger2016].
-
-La règle de ce cours en découle : on rapporte d'abord l'**écart en unités**, puis son **intervalle
-de confiance**, et seulement ensuite la valeur p.
-
-Le [graphique d'estimation](https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/) de la galerie met cette règle en
-image : à gauche, chaque observation des deux groupes ; à droite, l'écart de moyennes, sur un axe
-dont le zéro est la moyenne du premier groupe, avec la distribution bootstrap de l'écart et son
-intervalle. L'exemple de la galerie compare la criminalité violente des États pauvres et moins
-pauvres. Appliqué à nos sept entreprises technologiques, il montre aussi une limite : avec si peu
-d'observations, l'intervalle bootstrap, qui ne connaît que les valeurs observées, est plus étroit
-que celui du test de Welch. Quand deux méthodes honnêtes divergent sur un petit échantillon, la
-conclusion prudente l'emporte.
-
-## Relier
-
-### Corrélations
-
-Les entreprises qui investissent en R-D ont-elles de meilleures marges ? Le premier geste est
-toujours le nuage de points.
-
-```{python}
-#| label: fig-s06-nuage
-#| fig-cap: "Intensité de R-D et marge nette en 2023, pour les entreprises qui publient leur R-D."
-x = e23.dropna(subset=["intensite_rd", "marge"])
-fig, ax = plt.subplots(figsize=(6.5, 4))
-ax.scatter(x["intensite_rd"], x["marge"], color=CL.ink)
-for _, r in x.iterrows():
-    ax.annotate(r["ticker"], (r["intensite_rd"], r["marge"]), fontsize=8,
-                color=CL.muted, xytext=(3, 3), textcoords="offset points")
-ax.set_xlabel("Intensité de R-D (R-D / ventes)")
-ax.set_ylabel("Marge nette")
-plt.show()
-```
-
-```{python}
-pear = stats.pearsonr(x["intensite_rd"], x["marge"])
-spear = stats.spearmanr(x["intensite_rd"], x["marge"])
-print(f"n = {len(x)} · Pearson r = {pear.statistic:+.3f} (p = {pear.pvalue:.2f}) · Spearman rho = {spear.statistic:+.3f} (p = {spear.pvalue:.2f})")
-```
-
-La corrélation de **Pearson** mesure une relation linéaire, et une seule observation extrême peut
-la fabriquer ou l'effacer. Celle de **Spearman** travaille sur les rangs : elle mesure une relation
-monotone, quelle qu'en soit la forme, et résiste aux extrêmes. Ici, sur
-`{python} f"{len(x)}"` entreprises, les deux sont proches de zéro
-(r = `{python} f"{pear.statistic:+.2f}"`, rho = `{python} f"{spear.statistic:+.2f}"`) : en 2023,
-on ne détecte **aucune relation** entre intensité de R-D et marge nette. Neuf entreprises n'entrent
-pas dans ce calcul, parce qu'elles ne publient pas de ligne de R-D ; la réponse ne porte que sur
-celles qui le font.
-
-```{python}
-#| label: fig-s06-corr
-#| fig-cap: "Corrélations de Spearman entre cinq variables, 2023."
-import seaborn as sns
-cols = ["roa", "marge", "intensite_rd", "chiffre_affaires", "actifs_totaux"]
-fig, ax = plt.subplots(figsize=(5.6, 4.2))
-sns.heatmap(e23[cols].corr(method="spearman"), annot=True, fmt=".2f",
-            cmap="RdBu_r", vmin=-1, vmax=1, cbar=False, ax=ax)
-ax.tick_params(axis="x", rotation=30)
-ax.grid(False)
-plt.show()
-```
-
-### Une première régression
-
-La régression linéaire simple résume le nuage par une droite :
-
-$$
-\text{ROA}_i = \beta_0 + \beta_1 \times \text{intensité R-D}_i + \varepsilon_i
-$$
-
-```{python}
-m = smf.ols("roa ~ intensite_rd", data=e23.dropna(subset=["intensite_rd", "roa"])).fit()
-print(m.summary().tables[1])
-print(f"R² = {m.rsquared:.3f}, n = {int(m.nobs)}")
-```
-
-Le coefficient de `intensite_rd` est la variation du ROA associée à une hausse d'**une unité**
-d'intensité de R-D — soit cent points de pourcentage ; pour un point, on le divise par cent. Ici il
-vaut `{python} f"{m.params['intensite_rd']:.3f}"`, son intervalle de confiance contient largement
-zéro et le R² est quasi nul. La régression dit, avec d'autres mots, ce que disait la corrélation.
-
-## Corrélation n'est pas causalité
-
-Même une corrélation solide n'autoriserait pas la recommandation « investissez en R-D pour être plus
-rentable ». Trois histoires produisent la même corrélation : la R-D crée des produits rentables
-(**causalité**) ; les entreprises rentables peuvent se permettre la R-D (**causalité inverse**) ; un
-troisième facteur, comme le **secteur**, détermine les deux (**variable confondante**). La
-régression ne choisit pas entre elles. C'est le dispositif de recherche qui le fait — et c'est l'objet
-des articles discutés aux séances 7 à 11.
-
-### Un panel n'est pas un échantillon plus grand
-
-Il est tentant d'empiler les quinze années pour gagner des observations.
-
-```{python}
-panel = entreprises.dropna(subset=["intensite_rd", "roa"])
-naif = smf.ols("roa ~ intensite_rd", data=panel).fit()
-grappe = smf.ols("roa ~ intensite_rd", data=panel).fit(
-    cov_type="cluster", cov_kwds={"groups": panel["ticker"]})
-print(f"{int(naif.nobs)} lignes, {panel['ticker'].nunique()} entreprises")
-print(f"Naïf     : coef = {naif.params['intensite_rd']:+.3f}, ET = {naif.bse['intensite_rd']:.3f}, p = {naif.pvalues['intensite_rd']:.3f}")
-print(f"Grappes  : coef = {grappe.params['intensite_rd']:+.3f}, ET = {grappe.bse['intensite_rd']:.3f}, p = {grappe.pvalues['intensite_rd']:.3f}")
-```
-
-Les `{python} f"{int(naif.nobs)}"` lignes ne sont pas `{python} f"{int(naif.nobs)}"` informations
-indépendantes : elles viennent de `{python} f"{panel['ticker'].nunique()}"` entreprises, et Apple en
-2022 ressemble beaucoup à Apple en 2023. L'erreur type naïve l'ignore et se montre trop optimiste
-(p = `{python} f"{naif.pvalues['intensite_rd']:.1g}"`). En **regroupant les erreurs par
-entreprise** (`cov_type="cluster"`), le coefficient ne change pas, mais l'erreur type est multipliée
-par `{python} f"{grappe.bse['intensite_rd']/naif.bse['intensite_rd']:.1f}"` et la valeur p passe à
-`{python} f"{grappe.pvalues['intensite_rd']:.2f}"`. Le résultat « significatif » disparaît.
-
-### Contrôler le secteur
-
-```{python}
-secteur = smf.ols("roa ~ intensite_rd + C(secteur)", data=panel).fit(
-    cov_type="cluster", cov_kwds={"groups": panel["ticker"]})
-print(f"Avec secteur : coef = {secteur.params['intensite_rd']:+.3f}, p = {secteur.pvalues['intensite_rd']:.2g}")
-```
-
-`C(secteur)` ajoute une constante par secteur : on compare désormais les observations **à
-l'intérieur** de leur secteur. Le coefficient passe de `{python} f"{grappe.params['intensite_rd']:+.2f}"`
-à `{python} f"{secteur.params['intensite_rd']:+.2f}"`, et devient nettement différent de zéro. À
-secteur égal, les observations (entreprise-année) à forte intensité de R-D vont avec un ROA **plus
-faible**. Le secteur masquait donc une relation négative.
-
-Le [graphique de coefficients](https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/) de la galerie résume ces trois
-estimations d'un coup d'œil : un point par modèle, son intervalle, une ligne verticale à zéro
-(@fig-s06-coefs).
-
-```{python}
-#| label: fig-s06-coefs
-#| fig-cap: "Le coefficient de l'intensité de R-D sur le ROA dans trois modèles, avec son intervalle de confiance à 95 %. Adapté de PyStatlas, « Graphique de coefficients »."
-#| fig-width: 6.5
-#| fig-height: 2.8
-modeles = {"Panel naïf": naif, "Erreurs par entreprise": grappe, "+ secteur": secteur}
-fig, ax = plt.subplots(figsize=(6.5, 2.8))
-for i, (nom, m) in enumerate(modeles.items()):
-    b = m.params["intensite_rd"]
-    bas_c, haut_c = m.conf_int().loc["intensite_rd"]
-    c = BLEU if m.pvalues["intensite_rd"] < 0.05 else "#AEAEB2"
-    ax.hlines(i, bas_c, haut_c, color=c, lw=2.5)
-    ax.scatter(b, i, s=70, color=c, edgecolor="white", lw=1.5, zorder=3)
-ax.axvline(0, color=GRIS, lw=1, ls="--")
-ax.set_yticks(range(len(modeles)), list(modeles))
-ax.set_ylim(len(modeles) - 0.5, -0.5)
-ax.set_xlabel("Effet de l'intensité de R-D sur le ROA, IC 95 %")
-ax.grid(axis="x"); ax.grid(axis="y", visible=False)
-plt.show()
-```
-
-```{python}
-#| label: fig-s06-tesla
-#| fig-cap: "Intensité de R-D et ROA, toutes les années. Les premières années de Tesla, en rouge, se situent loin du reste du nuage."
-fig, ax = plt.subplots(figsize=(6.5, 4))
-ax.scatter(panel["intensite_rd"], panel["roa"], color=CL.muted, s=12, label="autres entreprises-années")
-t = panel[panel["ticker"] == "TSLA"]
-ax.scatter(t["intensite_rd"], t["roa"], color=CL.warn, s=30, label="Tesla")
-for _, r in t[t["annee"] <= 2012].iterrows():
-    ax.annotate(int(r["annee"]), (r["intensite_rd"], r["roa"]), fontsize=8,
-                color=CL.warn, xytext=(4, 0), textcoords="offset points")
-ax.set_xlabel("Intensité de R-D"); ax.set_ylabel("ROA")
-ax.legend(frameon=False)
-plt.show()
-```
-
-Faut-il en conclure que la R-D détruit de la rentabilité ? Non. Le graphique montre d'où vient une
-partie de la relation : des entreprises en phase de démarrage, comme Tesla avant 2013, dépensent
-beaucoup en R-D par rapport à des ventes encore faibles et perdent de l'argent. La causalité va
-peut-être de la **phase de croissance** à la fois vers la R-D et vers les pertes. Un coefficient
-n'est jamais plus solide que le nuage dont il vient.
+Les erreurs phrase à phrase deviennent du bruit dans la variable de chaque rapport, et la
+corrélation avec la « vraie » part n'est que de `{python} f"{r:.2f}".replace(".", ",")`. Une
+variable explicative bruitée tire en général le coefficient d'une régression vers zéro ; et si le
+modèle se trompe plus souvent pour un type d'entreprise — un secteur, un style de rédaction, une
+langue —, le biais peut aller dans n'importe quel sens. D'où la question à poser à toute mesure par
+LLM : **l'erreur dépend-elle de ce que j'étudie ?**
 
 ## Ce que l'on peut écrire
 
-Le travail de ce chapitre se résume en phrases que l'on peut défendre, et en phrases que l'on ne
-peut pas écrire.
-
 | On peut écrire | On ne peut pas écrire |
 |---|---|
-| Dans un échantillon de 32 grandes entreprises américaines, en 2023, on ne détecte pas de relation entre intensité de R-D et rentabilité. | La R-D ne sert à rien. |
-| À secteur égal, les entreprises-années à forte intensité de R-D ont un ROA plus faible, sur 2010-2024. | Réduire la R-D augmenterait la rentabilité. |
-| Depuis 2020, la marge de Tesla dépasse celle de Ford quatre années sur cinq ; l'écart n'est pas statistiquement établi. | Tesla est plus rentable que Ford. |
+| Sur 265 phrases codées par des experts, notre mesure atteint un kappa de `{python} f"{resultats['kappa'].max():.2f}".replace(".", ",")` ; modèle, consigne, schéma et date sont en annexe. | Le modèle détecte les allégations environnementales. |
+| Selon cette mesure, `{python} f"{resultats.loc[resultats['kappa'].idxmax(), 'part de oui']:.0%}"` des phrases sont des allégations ; les experts en voient `{python} f"{phrases['expert'].mean():.0%}"`. | `{python} f"{resultats.loc[resultats['kappa'].idxmax(), 'part de oui']:.0%}"` de ce que disent les entreprises est une allégation. |
+| L'entreprise A formule plus d'allégations par page que l'entreprise B. | L'entreprise A fait de l'écoblanchiment. |
 
-La colonne de gauche est moins spectaculaire. C'est la seule qui survit à un lecteur attentif.
+La dernière ligne est la plus importante. Une allégation n'est pas un mensonge. Pour parler
+d'écoblanchiment, il faut la confronter à ce que l'entreprise fait — ses émissions, ses
+investissements —, et c'est l'objet du cas de la séance 9.
 
 ::: {.step}
-**Pour aller plus loin.** Le travail 2 des « premiers pas » demande exactement cet exercice sur une
-question que vous choisissez : une source importée avec Python, des statistiques descriptives
-interprétées, deux graphiques, un test lu honnêtement, et un fichier de code qui reproduit chaque
-chiffre. Consigne : `06-statistiques-de-base/PREMIERS-PAS-TRAVAIL-2.md`.
+**Pour votre travail.** Si la proposition du travail individuel, à remettre avant la séance 7,
+passe par des textes, elle répond à quatre questions : d'où viennent les textes et avez-vous le
+droit de les collecter ; combien y en a-t-il ; comment validerez-vous la mesure (combien de textes
+codés à la main, par qui, avec quel accord visé) ; combien cela coûtera, en dollars et en heures —
+avec un plan B si l'accord est faible : un dictionnaire de mots-clés, moins fin mais transparent,
+ou un échantillon plus petit entièrement codé à la main.
 :::

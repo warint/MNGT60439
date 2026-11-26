@@ -1,0 +1,247 @@
+---
+title: "Séance 5 : Pratique"
+subtitle: "Les entreprises qui investissent en R-D sont-elles plus rentables ?"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 05 pratique · Thierry Warin, PhD · HEC Montréal"
+---
+
+## Plan · L'atelier {.center .scrollable}
+
+1. Quatre-vingt-dix minutes
+2. Avant de commencer
+3. Décrire — 10 min
+4. Comparer — 15 min
+5. Régresser sur une coupe — 15 min
+6. Le panel et les effets fixes — 25 min
+7. Casser une hypothèse — 10 min
+8. Présenter — deux minutes par équipe
+9. Après le cours : la proposition
+
+# Pratique {background-color="#E3120B" style="color:#F7F4ED"}
+
+::: {style="margin-top: 1.0em; color:#F7F4ED"}
+### Les entreprises qui investissent en R-D sont-elles plus rentables ?
+:::
+
+## Quatre-vingt-dix minutes {.scrollable}
+
+| | | |
+|---|---|---|
+| **00–10** | Décrire | le ROA, qui publie sa R-D, la structure du panel |
+| **10–25** | Comparer | forte R-D contre faible R-D : écart, intervalle, test |
+| **25–40** | Régresser | une coupe : régression simple, puis multiple |
+| **40–65** | Le panel | MCO empilé, erreurs regroupées, effets fixes d'entreprise et d'année |
+| **65–75** | Casser | une hypothèse, délibérément |
+| **75–90** | Présenter | **deux minutes** par équipe |
+
+::: {.warn}
+On travaille en **équipes de trois**. La présentation de deux minutes est notée : 3 (correct),
+4 (très bon), 5 (excellent). Les six meilleures notes de la session comptent (30 %).
+:::
+
+## Avant de commencer {.scrollable}
+
+Ouvrez le dossier du dépôt dans VS Code, vérifiez que l'interpréteur `.venv` est sélectionné,
+puis ouvrez le fichier de départ :
+
+```text
+05-regression-et-panel/02-pratique/starter/seance05_atelier.py
+```
+
+```bash
+python 05-regression-et-panel/02-pratique/starter/seance05_atelier.py
+```
+
+::: {.muted}
+Le fichier ne s'exécute pas tant que les `...` ne sont pas remplacés : c'est voulu. Avancez
+cellule par cellule (`# %%`, puis `Maj + Entrée`).
+:::
+
+Gardez la galerie ouverte dans un onglet : **[warint.github.io/pystatlas/fr](https://warint.github.io/pystatlas/fr/)**. Votre
+résultat principal se **montre** avec un graphique de la galerie, adapté comme à la séance 4.
+
+## 1 · Décrire — 10 min {.scrollable}
+
+```python
+ANNEE = 2023      # fixée AVANT de regarder les résultats
+coupe = entreprises[entreprises["annee"] == ANNEE].copy()
+coupe["roa"].agg(["mean", "median", "std"])
+
+panel = entreprises.dropna(subset=["intensite_rd", "roa"]).copy()
+panel.groupby("ticker").size()
+```
+
+::: {.step}
+Fixez l'année **avant** de calculer quoi que ce soit, et écrivez pourquoi en commentaire. Changer
+d'année jusqu'à obtenir un résultat qui vous plaît s'appelle du *p-hacking*.
+:::
+
+::: {.check}
+Neuf entreprises ne publient pas de R-D. Lesquelles ? Est-ce le hasard, ou une **différence de
+modèle d'affaires** ? Et le panel : combien de lignes, combien d'entreprises, toutes sur quinze ans ?
+:::
+
+## 2 · Comparer — 15 min {.scrollable}
+
+Coupez les entreprises qui publient leur R-D en deux groupes autour de la **médiane** de
+l'intensité de R-D.
+
+```python
+test = stats.ttest_ind(groupe_fort, groupe_faible, equal_var=False)
+```
+
+Rapportez, dans cet ordre :
+
+::: {.tight}
+1. L'écart de ROA, **en points**
+2. Son intervalle de confiance à 95 % (bootstrap, 5 000 tirages)
+3. La valeur p du test de Welch
+:::
+
+::: {.warn}
+Un groupe de onze entreprises, c'est peu. Si l'intervalle contient zéro, dites-le : c'est la
+réponse.
+:::
+
+::: {.muted}
+S'il vous reste du temps en fin d'atelier : le [graphique d'estimation](https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/)
+de la galerie (`low` et `high` sont déjà dans le fichier) → `sorties/s05_comparer.png`.
+:::
+
+## 3 · Régresser sur une coupe — 15 min {.scrollable}
+
+```python
+m1 = smf.ols("roa ~ intensite_rd", data=donnees).fit()
+m2 = smf.ols("roa ~ intensite_rd + log_actifs", data=donnees).fit()
+```
+
+::: {.step}
+Faites le **nuage de points** avant de lire un seul coefficient. Nommez les deux entreprises les
+plus éloignées de la tendance.
+:::
+
+::: {.check}
+Lisez l'**intervalle** du coefficient de `intensite_rd` avant sa valeur p. Que change la taille
+(`log_actifs`) ? Combien d'observations avez-vous par variable estimée ?
+:::
+
+## 4 · Le panel et les effets fixes — 25 min {.scrollable}
+
+Quatre modèles, **le même coefficient** à suivre :
+
+```python
+g = {"groups": panel["ticker"]}
+naif    = smf.ols("roa ~ intensite_rd", data=panel).fit()
+grappes = smf.ols("roa ~ intensite_rd", data=panel).fit(cov_type="cluster", cov_kwds=g)
+ef      = smf.ols("roa ~ intensite_rd + C(ticker)", data=panel).fit(cov_type="cluster", cov_kwds=g)
+ef_deux = smf.ols("roa ~ intensite_rd + C(ticker) + C(annee)", data=panel).fit(cov_type="cluster", cov_kwds=g)
+```
+
+| Passage | Ce qui change | Pourquoi |
+|---|---|---|
+| `naif` → `grappes` | l'**erreur type** | quinze années d'une entreprise ne sont pas quinze entreprises |
+| `grappes` → `ef` | le **coefficient** | on ne compare plus que chaque entreprise à elle-même |
+| `ef` → `ef_deux` | le coefficient, un peu | on retire les chocs communs à chaque année |
+
+::: {.check}
+Vérifiez à la main : centrez `roa` et `intensite_rd` sur la moyenne de chaque entreprise
+(`groupby("ticker").transform("mean")`). La pente obtenue doit être **exactement** celle de `ef`.
+:::
+
+## Le graphique que vous présenterez {.scrollable}
+
+Adaptez le [graphique de coefficients](https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/) de la galerie :
+une ligne par modèle, le coefficient de `intensite_rd`, son intervalle à 95 %, une ligne
+verticale à zéro.
+
+```python
+modeles = {"MCO empilé, naïf": naif, "MCO empilé, grappes": grappes,
+           "Effets fixes d'entreprise": ef, "Entreprise + année": ef_deux}
+for nom, m in modeles.items():
+    b = m.params["intensite_rd"]
+    bas, haut = m.conf_int().loc["intensite_rd"]
+```
+
+Enregistrez `sorties/s05_coefficients.png`. Le **titre** dit ce qu'il faut voir, pas ce que le
+graphique contient.
+
+## 5 · Casser une hypothèse — 10 min {.scrollable}
+
+Choisissez **une** expérience, sur le modèle `ef_deux` :
+
+| | Expérience | Ce qu'elle teste |
+|---|---|---|
+| **a** | Retirez l'entreprise qui pèse le plus dans la variation intra (laquelle ?) et réestimez | La robustesse aux valeurs extrêmes |
+| **b** | Remplacez `intensite_rd` par sa valeur de l'année précédente : `panel.groupby("ticker")["intensite_rd"].shift(1)` | Le délai : la R-D d'hier et le ROA d'aujourd'hui |
+
+::: {.check}
+C'est la partie qui compte le plus. Une équipe qui montre comment son résultat bouge le
+comprend ; une équipe qui ne montre que sa solidité ne le sait pas encore.
+:::
+
+## 6 · Présenter — deux minutes par équipe {.scrollable}
+
+`sorties/s05_coefficients.png` à l'écran, et cette trame :
+
+> **Entre** entreprises, en 2023, l'écart de ROA entre forte et faible R-D est de **___ points**,
+> intervalle **[___ ; ___]**. **Dans** une même entreprise, une année où l'intensité de R-D monte
+> de 1 point, le ROA **___** de **___ point**, intervalle **[___ ; ___]**. Quand on **___**, la
+> réponse **___**. Nous ne pouvons pas conclure que **___**.
+
+| Note | Ce qui la distingue |
+|---|---|
+| **3** · correct | Les chiffres sont justes et lus dans le bon sens |
+| **4** · très bon | … l'écart **inter / intra** est expliqué, l'incertitude est dite |
+| **5** · excellent | … l'hypothèse cassée change (ou non) la réponse, et la limite énoncée est la bonne |
+
+::: {.muted}
+Deux minutes, chronométrées. La règle permanente s'applique : si l'IA a écrit une partie du
+code, dites ce que vous avez vérifié.
+:::
+
+## Ce qui affaiblit une présentation {.scrollable}
+
+::: {.tight}
+- « Significatif » sans l'écart en unités ni l'intervalle
+- « Pas significatif, donc aucun effet »
+- Un panel de quinze années traité comme 343 entreprises indépendantes
+- Un coefficient à effets fixes lu comme une comparaison **entre** entreprises
+- « La R-D cause la rentabilité » — ou l'inverse — à partir d'un coefficient
+- Une année ou une entreprise retirée **après** avoir vu les résultats, sans le dire
+:::
+
+## Après le cours : la proposition {.scrollable}
+
+Le travail individuel (60 %) commence par une **proposition**, à remettre **avant la séance 7**
+(séance de coaching) : plan d'action, implémentation technique, analyse de faisabilité.
+
+::: {.get}
+**Ce que cette séance y apporte.** L'unité d'observation (coupe ou panel), la variation qui
+répond à votre question (entre entreprises ou dans le temps), le modèle — et une phrase sur ce
+qu'il ne permettra pas de conclure. Modalités : `EVALUATION.md`, à la racine du dépôt.
+:::
+
+::: {.muted}
+Séance 6 : web scraping et analyse de textes par LLM — une autre façon de fabriquer les variables
+que vous mettrez dans ces régressions.
+:::

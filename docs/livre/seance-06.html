@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>6&nbsp; Statistiques de base : décrire, comparer, relier – Données et stratégie avec Python</title>
+<title>6&nbsp; Web scraping et analyse de textes par LLM – Données et stratégie avec Python</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -85,7 +85,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./seances-07-13.html" rel="next">
+<link href="./autres-seances.html" rel="next">
 <link href="./seance-05.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -169,7 +169,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-01.html">Python pour la stratégie</a></li><li class="breadcrumb-item"><a href="./seance-06.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistiques de base : décrire, comparer, relier</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-02.html">Python pour la stratégie</a></li><li class="breadcrumb-item"><a href="./seance-06.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Web scraping et analyse de textes par LLM</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
@@ -205,64 +205,58 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Python pour la stratégie</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Le cadre</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Basculer la section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./seance-01.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-02.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Le DataFrame, la table de l’analyste</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-03.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Importer des données</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-04.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Manipuler les données : nettoyer, joindre, remodeler, agréger</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-05.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Représenter les données</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./seance-06.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistiques de base : décrire, comparer, relier</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
- <span class="menu-text">Articles et études de cas</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Python pour la stratégie</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Basculer la section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./seances-07-13.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : les séances 7 à 13</span></span></a>
+  <a href="./seance-02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le DataFrame et l’importation des données</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Manipuler et représenter les données ; le modèle de marché</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistiques et régression : du test t aux données de panel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-06.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Web scraping et analyse de textes par LLM</span></span></a>
   </div>
 </li>
       </ul>
@@ -270,12 +264,29 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
- <span class="menu-text">Annexes</span></a>
+ <span class="menu-text">Cas, coaching et travail individuel</span></a>
           <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Basculer la section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autres-seances.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : cas, coaching et travail individuel</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./installation.html" class="sidebar-item-text sidebar-link">
@@ -306,37 +317,30 @@ window.Quarto = {
     <h2 id="toc-title">Table des matières</h2>
    
   <ul>
-  <li><a href="#ce-que-lon-voit-et-ce-que-lon-peut-affirmer" id="toc-ce-que-lon-voit-et-ce-que-lon-peut-affirmer" class="nav-link active" data-scroll-target="#ce-que-lon-voit-et-ce-que-lon-peut-affirmer"><span class="header-section-number">6.1</span> Ce que l’on voit, et ce que l’on peut affirmer</a>
+  <li><a href="#ce-que-les-entreprises-écrivent" id="toc-ce-que-les-entreprises-écrivent" class="nav-link active" data-scroll-target="#ce-que-les-entreprises-écrivent"><span class="header-section-number">6.1</span> Ce que les entreprises écrivent</a></li>
+  <li><a href="#collecter" id="toc-collecter" class="nav-link" data-scroll-target="#collecter"><span class="header-section-number">6.2</span> Collecter</a>
   <ul class="collapse">
-  <li><a href="#voir-la-statistique" id="toc-voir-la-statistique" class="nav-link" data-scroll-target="#voir-la-statistique"><span class="header-section-number">6.1.1</span> Voir la statistique</a></li>
+  <li><a href="#api-dabord-corpus-publié-ensuite-scraping-en-dernier" id="toc-api-dabord-corpus-publié-ensuite-scraping-en-dernier" class="nav-link" data-scroll-target="#api-dabord-corpus-publié-ensuite-scraping-en-dernier"><span class="header-section-number">6.2.1</span> API d’abord, corpus publié ensuite, scraping en dernier</a></li>
+  <li><a href="#une-page-web-est-un-arbre-de-balises" id="toc-une-page-web-est-un-arbre-de-balises" class="nav-link" data-scroll-target="#une-page-web-est-un-arbre-de-balises"><span class="header-section-number">6.2.2</span> Une page web est un arbre de balises</a></li>
+  <li><a href="#de-la-page-au-dataframe" id="toc-de-la-page-au-dataframe" class="nav-link" data-scroll-target="#de-la-page-au-dataframe"><span class="header-section-number">6.2.3</span> De la page au DataFrame</a></li>
+  <li><a href="#collecter-poliment" id="toc-collecter-poliment" class="nav-link" data-scroll-target="#collecter-poliment"><span class="header-section-number">6.2.4</span> Collecter poliment</a></li>
+  <li><a href="#du-rapport-annuel-aux-paragraphes" id="toc-du-rapport-annuel-aux-paragraphes" class="nav-link" data-scroll-target="#du-rapport-annuel-aux-paragraphes"><span class="header-section-number">6.2.5</span> Du rapport annuel aux paragraphes</a></li>
   </ul></li>
-  <li><a href="#décrire" id="toc-décrire" class="nav-link" data-scroll-target="#décrire"><span class="header-section-number">6.2</span> Décrire</a>
+  <li><a href="#dun-texte-à-une-variable" id="toc-dun-texte-à-une-variable" class="nav-link" data-scroll-target="#dun-texte-à-une-variable"><span class="header-section-number">6.3</span> D’un texte à une variable</a>
   <ul class="collapse">
-  <li><a href="#le-centre" id="toc-le-centre" class="nav-link" data-scroll-target="#le-centre"><span class="header-section-number">6.2.1</span> Le centre</a></li>
-  <li><a href="#la-dispersion" id="toc-la-dispersion" class="nav-link" data-scroll-target="#la-dispersion"><span class="header-section-number">6.2.2</span> La dispersion</a></li>
-  <li><a href="#la-forme" id="toc-la-forme" class="nav-link" data-scroll-target="#la-forme"><span class="header-section-number">6.2.3</span> La forme</a></li>
+  <li><a href="#ce-que-lon-demande-à-un-modèle-de-langage" id="toc-ce-que-lon-demande-à-un-modèle-de-langage" class="nav-link" data-scroll-target="#ce-que-lon-demande-à-un-modèle-de-langage"><span class="header-section-number">6.3.1</span> Ce que l’on demande à un modèle de langage</a></li>
+  <li><a href="#le-matériau" id="toc-le-matériau" class="nav-link" data-scroll-target="#le-matériau"><span class="header-section-number">6.3.2</span> Le matériau</a></li>
+  <li><a href="#la-consigne-le-schéma-la-fonction" id="toc-la-consigne-le-schéma-la-fonction" class="nav-link" data-scroll-target="#la-consigne-le-schéma-la-fonction"><span class="header-section-number">6.3.3</span> La consigne, le schéma, la fonction</a></li>
   </ul></li>
-  <li><a href="#de-léchantillon-à-la-population" id="toc-de-léchantillon-à-la-population" class="nav-link" data-scroll-target="#de-léchantillon-à-la-population"><span class="header-section-number">6.3</span> De l’échantillon à la population</a>
+  <li><a href="#valider" id="toc-valider" class="nav-link" data-scroll-target="#valider"><span class="header-section-number">6.4</span> Valider</a>
   <ul class="collapse">
-  <li><a href="#ce-que-95-veut-dire" id="toc-ce-que-95-veut-dire" class="nav-link" data-scroll-target="#ce-que-95-veut-dire"><span class="header-section-number">6.3.1</span> Ce que « 95 % » veut dire</a></li>
+  <li><a href="#un-taux-daccord-qui-ne-veut-rien-dire" id="toc-un-taux-daccord-qui-ne-veut-rien-dire" class="nav-link" data-scroll-target="#un-taux-daccord-qui-ne-veut-rien-dire"><span class="header-section-number">6.4.1</span> Un taux d’accord qui ne veut rien dire</a></li>
+  <li><a href="#le-kappa-de-cohen" id="toc-le-kappa-de-cohen" class="nav-link" data-scroll-target="#le-kappa-de-cohen"><span class="header-section-number">6.4.2</span> Le kappa de Cohen</a></li>
+  <li><a href="#le-format-la-consigne-le-modèle" id="toc-le-format-la-consigne-le-modèle" class="nav-link" data-scroll-target="#le-format-la-consigne-le-modèle"><span class="header-section-number">6.4.3</span> Le format, la consigne, le modèle</a></li>
+  <li><a href="#lire-les-désaccords-vérifier-les-extraits" id="toc-lire-les-désaccords-vérifier-les-extraits" class="nav-link" data-scroll-target="#lire-les-désaccords-vérifier-les-extraits"><span class="header-section-number">6.4.4</span> Lire les désaccords, vérifier les extraits</a></li>
   </ul></li>
-  <li><a href="#comparer" id="toc-comparer" class="nav-link" data-scroll-target="#comparer"><span class="header-section-number">6.4</span> Comparer</a>
-  <ul class="collapse">
-  <li><a href="#la-logique-dun-test" id="toc-la-logique-dun-test" class="nav-link" data-scroll-target="#la-logique-dun-test"><span class="header-section-number">6.4.1</span> La logique d’un test</a></li>
-  <li><a href="#deux-groupes-indépendants" id="toc-deux-groupes-indépendants" class="nav-link" data-scroll-target="#deux-groupes-indépendants"><span class="header-section-number">6.4.2</span> Deux groupes indépendants</a></li>
-  <li><a href="#deux-séries-appariées" id="toc-deux-séries-appariées" class="nav-link" data-scroll-target="#deux-séries-appariées"><span class="header-section-number">6.4.3</span> Deux séries appariées</a></li>
-  <li><a href="#ce-quune-valeur-p-nest-pas" id="toc-ce-quune-valeur-p-nest-pas" class="nav-link" data-scroll-target="#ce-quune-valeur-p-nest-pas"><span class="header-section-number">6.4.4</span> Ce qu’une valeur p n’est pas</a></li>
-  </ul></li>
-  <li><a href="#relier" id="toc-relier" class="nav-link" data-scroll-target="#relier"><span class="header-section-number">6.5</span> Relier</a>
-  <ul class="collapse">
-  <li><a href="#corrélations" id="toc-corrélations" class="nav-link" data-scroll-target="#corrélations"><span class="header-section-number">6.5.1</span> Corrélations</a></li>
-  <li><a href="#une-première-régression" id="toc-une-première-régression" class="nav-link" data-scroll-target="#une-première-régression"><span class="header-section-number">6.5.2</span> Une première régression</a></li>
-  </ul></li>
-  <li><a href="#corrélation-nest-pas-causalité" id="toc-corrélation-nest-pas-causalité" class="nav-link" data-scroll-target="#corrélation-nest-pas-causalité"><span class="header-section-number">6.6</span> Corrélation n’est pas causalité</a>
-  <ul class="collapse">
-  <li><a href="#un-panel-nest-pas-un-échantillon-plus-grand" id="toc-un-panel-nest-pas-un-échantillon-plus-grand" class="nav-link" data-scroll-target="#un-panel-nest-pas-un-échantillon-plus-grand"><span class="header-section-number">6.6.1</span> Un panel n’est pas un échantillon plus grand</a></li>
-  <li><a href="#contrôler-le-secteur" id="toc-contrôler-le-secteur" class="nav-link" data-scroll-target="#contrôler-le-secteur"><span class="header-section-number">6.6.2</span> Contrôler le secteur</a></li>
-  </ul></li>
+  <li><a href="#reproductibilité-coût-confidentialité" id="toc-reproductibilité-coût-confidentialité" class="nav-link" data-scroll-target="#reproductibilité-coût-confidentialité"><span class="header-section-number">6.5</span> Reproductibilité, coût, confidentialité</a></li>
+  <li><a href="#utiliser-une-variable-mesurée-avec-erreur" id="toc-utiliser-une-variable-mesurée-avec-erreur" class="nav-link" data-scroll-target="#utiliser-une-variable-mesurée-avec-erreur"><span class="header-section-number">6.6</span> Utiliser une variable mesurée avec erreur</a></li>
   <li><a href="#ce-que-lon-peut-écrire" id="toc-ce-que-lon-peut-écrire" class="nav-link" data-scroll-target="#ce-que-lon-peut-écrire"><span class="header-section-number">6.7</span> Ce que l’on peut écrire</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/warint/MNGT60439/blob/main/book/seance-06.qmd" class="toc-action"><i class="bi bi-github"></i>Voir la source</a></li><li><a href="https://github.com/warint/MNGT60439/issues/new" class="toc-action"><i class="bi empty"></i>Faire part d'un problème</a></li></ul></div></nav>
@@ -344,9 +348,9 @@ window.Quarto = {
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-01.html">Python pour la stratégie</a></li><li class="breadcrumb-item"><a href="./seance-06.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistiques de base : décrire, comparer, relier</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./seance-02.html">Python pour la stratégie</a></li><li class="breadcrumb-item"><a href="./seance-06.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Web scraping et analyse de textes par LLM</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistiques de base : décrire, comparer, relier</span></h1>
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Web scraping et analyse de textes par LLM</span></h1>
 </div>
 
 
@@ -363,117 +367,549 @@ window.Quarto = {
 </header>
 
 
-<section id="ce-que-lon-voit-et-ce-que-lon-peut-affirmer" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="ce-que-lon-voit-et-ce-que-lon-peut-affirmer"><span class="header-section-number">6.1</span> Ce que l’on voit, et ce que l’on peut affirmer</h2>
-<p>Les cinq premiers chapitres ont appris à obtenir des données et à les regarder. Celui-ci pose une question que le regard seul ne tranche pas : <strong>une différence observée est-elle assez solide pour être affirmée ?</strong> Tesla affiche en 2023 une marge nette supérieure à celle de Ford ; les entreprises technologiques semblent plus rentables que les autres ; les grandes dépenses de R-D paraissent aller avec de grands profits. Chacune de ces impressions peut être vraie, ou être un accident de l’échantillon que l’on a sous les yeux.</p>
-<p>La statistique ne supprime pas cette incertitude. Elle la <strong>mesure</strong>, et elle oblige à dire, avec chaque résultat, de combien il pourrait être faux. C’est une discipline plus qu’une technique : la plupart des erreurs de ce chapitre ne sont pas des erreurs de calcul, mais des phrases qui affirment plus que les chiffres ne le permettent.</p>
-<p>Le chapitre travaille sur trois indicateurs construits à partir de <code>data/entreprises.csv</code> : le <strong>rendement de l’actif</strong> (<code>roa</code>, résultat net divisé par les actifs totaux), la <strong>marge nette</strong> (<code>marge</code>, résultat net divisé par le chiffre d’affaires) et l’<strong>intensité de R-D</strong> (<code>intensite_rd</code>, dépenses de R-D divisées par le chiffre d’affaires).</p>
-<div id="dd481d0f" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">"data/entreprises.csv"</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>entreprises[<span class="st">"roa"</span>] <span class="op">=</span> entreprises[<span class="st">"resultat_net"</span>] <span class="op">/</span> entreprises[<span class="st">"actifs_totaux"</span>]</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>entreprises[<span class="st">"marge"</span>] <span class="op">=</span> entreprises[<span class="st">"resultat_net"</span>] <span class="op">/</span> entreprises[<span class="st">"chiffre_affaires"</span>]</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>entreprises[<span class="st">"intensite_rd"</span>] <span class="op">=</span> entreprises[<span class="st">"rd"</span>] <span class="op">/</span> entreprises[<span class="st">"chiffre_affaires"</span>]</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>e23 <span class="op">=</span> entreprises[entreprises[<span class="st">"annee"</span>] <span class="op">==</span> <span class="dv">2023</span>].copy()   <span class="co"># une ligne par entreprise</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<section id="voir-la-statistique" class="level3" data-number="6.1.1">
-<h3 data-number="6.1.1" class="anchored" data-anchor-id="voir-la-statistique"><span class="header-section-number">6.1.1</span> Voir la statistique</h3>
-<p>Chaque notion du chapitre a son graphique dans la galerie PyStatlas <span class="citation" data-cites="warin2026statlas">(<a href="#ref-warin2026statlas" role="doc-biblioref">Warin 2026</a>)</span>, présentée au chapitre précédent. La galerie montre déjà ces graphiques sur de vraies données de sciences sociales ; le chapitre les adapte à nos entreprises.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Notion</th>
-<th>Graphique de la galerie</th>
-<th>L’exemple de la galerie</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Forme d’une distribution</td>
-<td><a href="https://warint.github.io/pystatlas/fr/distributions/qq-plot/">Diagramme Q–Q</a></td>
-<td>revenus de 235 ménages belges (Engel), bruts puis en log</td>
-</tr>
-<tr class="even">
-<td>Intervalle de confiance</td>
-<td><a href="https://warint.github.io/pystatlas/fr/inference-uncertainty/confidence-intervals/">Ce que veut dire un IC à 95 %</a></td>
-<td>âge moyen des répondants de l’enquête électorale américaine de 1996</td>
-</tr>
-<tr class="odd">
-<td>Bootstrap</td>
-<td><a href="https://warint.github.io/pystatlas/fr/inference-uncertainty/bootstrap-distribution/">Distribution bootstrap</a></td>
-<td>criminalité et familles monoparentales dans les 51 États</td>
-</tr>
-<tr class="even">
-<td>Comparer deux groupes</td>
-<td><a href="https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/">Graphique d’estimation</a></td>
-<td>criminalité violente des États pauvres et moins pauvres</td>
-</tr>
-<tr class="odd">
-<td>Relier deux variables</td>
-<td><a href="https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/">Nuage avec statistiques</a></td>
-<td>303 districts scolaires californiens</td>
-</tr>
-<tr class="even">
-<td>Régresser</td>
-<td><a href="https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/">Graphique de coefficients</a></td>
-<td>ce qui prédit la criminalité violente des États</td>
-</tr>
-</tbody>
-</table>
-<p>Les références complètes de ces données — étude originale, distributeur, conditions d’usage — figurent sur la page <a href="https://warint.github.io/pystatlas/fr/about.html#data">Sources des données</a> de la galerie. Les exemples y illustrent des méthodes ; leurs conclusions de fond appartiennent aux études citées.</p>
+<section id="ce-que-les-entreprises-écrivent" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="ce-que-les-entreprises-écrivent"><span class="header-section-number">6.1</span> Ce que les entreprises écrivent</h2>
+<p>Les chapitres précédents ont travaillé sur des nombres : des ventes, des actifs, des cours boursiers, des rendements anormaux. Une grande part de ce qu’une entreprise révèle de sa stratégie n’est pourtant pas chiffrée. Elle est écrite : dans le rapport annuel, où la direction décrit ses risques et ses priorités ; dans les communiqués ; dans les rapports de durabilité ; sur le site web. La manchette qui a ouvert ce livre — « Tesla est bonne pour l’environnement » — est d’abord une phrase que Tesla écrit elle-même, comme presque toutes les grandes entreprises écrivent la leur.</p>
+<p>Ce chapitre traite ces textes comme des données <span class="citation" data-cites="gentzkow2019">(<a href="#ref-gentzkow2019" role="doc-biblioref">Gentzkow, Kelly, et Taddy 2019</a>)</span>. La question de stratégie qui le traverse prépare le cas sur l’écoblanchiment de la séance 9 : <strong>quand une entreprise parle d’environnement, affirme-t-elle quelque chose — et peut-on confier la lecture de milliers de phrases à une machine ?</strong></p>
+<p>Deux problèmes se posent, et le chapitre a deux moitiés. Le premier est de <strong>collecter</strong> : les textes sont sur le web, pas dans un fichier CSV. Le second est de <strong>mesurer</strong> : personne ne lira cent mille paragraphes, et compter des mots ne suffit pas à distinguer une entreprise qui <em>parle</em> du climat d’une entreprise qui <em>affirme</em> agir. On confiera cette lecture à un modèle de langage (LLM, pour <em>large language model</em>) — non pas en l’entraînant, mais en l’employant comme on emploierait un assistant de recherche : avec un livre de codes, et un contrôle de qualité. Tout ce que la méthode exige d’un codeur humain s’exigera de lui.</p>
 </section>
-</section>
-<section id="décrire" class="level2" data-number="6.2">
-<h2 data-number="6.2" class="anchored" data-anchor-id="décrire"><span class="header-section-number">6.2</span> Décrire</h2>
-<section id="le-centre" class="level3" data-number="6.2.1">
-<h3 data-number="6.2.1" class="anchored" data-anchor-id="le-centre"><span class="header-section-number">6.2.1</span> Le centre</h3>
-<p>La <strong>moyenne</strong> est le point d’équilibre d’une distribution ; la <strong>médiane</strong>, le milieu de son classement. Les deux coïncident quand la distribution est symétrique, et divergent quand elle ne l’est pas. Le chiffre d’affaires de nos 32 entreprises en 2023 en donne un exemple net.</p>
-<div id="f33a8dd5" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ca <span class="op">=</span> e23[<span class="st">"chiffre_affaires"</span>]</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Moyenne : </span><span class="sc">{</span>ca<span class="sc">.</span>mean()<span class="sc">:,.0f}</span><span class="ss"> M$   Médiane : </span><span class="sc">{</span>ca<span class="sc">.</span>median()<span class="sc">:,.0f}</span><span class="ss"> M$   Asymétrie : </span><span class="sc">{</span>ca<span class="sc">.</span>skew()<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Moyenne : 143,776 M$   Médiane : 79,900 M$   Asymétrie : 2.01</code></pre>
-</div>
-</div>
-<p>La moyenne (143,776 millions de dollars) est près de deux fois la médiane (79,900 millions), parce que quelques géants de la distribution — Walmart et Amazon en tête — tirent le point d’équilibre vers eux. Pour une variable de <strong>taille</strong> (ventes, actifs, effectifs, capitalisation), la médiane décrit mieux « l’entreprise typique » ; la moyenne reste utile quand c’est le <strong>total</strong> qui compte. Dans le doute, on rapporte les deux.</p>
-</section>
-<section id="la-dispersion" class="level3" data-number="6.2.2">
-<h3 data-number="6.2.2" class="anchored" data-anchor-id="la-dispersion"><span class="header-section-number">6.2.2</span> La dispersion</h3>
-<p>L’<strong>écart type</strong> mesure l’éloignement typique à la moyenne ; il est sensible aux valeurs extrêmes. L’<strong>écart interquartile</strong> (Q3 − Q1) délimite la moitié centrale des observations et y résiste.</p>
-<div id="9e53fe16" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(e23[<span class="st">"roa"</span>].describe().<span class="bu">round</span>(<span class="dv">3</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>count    32.000
-mean      0.103
-std       0.099
-min      -0.138
-25%       0.057
-50%       0.094
-75%       0.144
-max       0.453
-Name: roa, dtype: float64</code></pre>
-</div>
-</div>
-<div id="9c6e0427" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>(e23.groupby(<span class="st">"secteur"</span>)[<span class="st">"roa"</span>]</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    .agg(n<span class="op">=</span><span class="st">"count"</span>, moyenne<span class="op">=</span><span class="st">"mean"</span>, mediane<span class="op">=</span><span class="st">"median"</span>, ecart_type<span class="op">=</span><span class="st">"std"</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    .sort_values(<span class="st">"mediane"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">round</span>(<span class="dv">3</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="5">
+<section id="collecter" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="collecter"><span class="header-section-number">6.2</span> Collecter</h2>
+<section id="api-dabord-corpus-publié-ensuite-scraping-en-dernier" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="api-dabord-corpus-publié-ensuite-scraping-en-dernier"><span class="header-section-number">6.2.1</span> API d’abord, corpus publié ensuite, scraping en dernier</h3>
+<p>Il y a trois façons d’obtenir des textes, et elles se tentent dans cet ordre.</p>
+<p>Une <strong>API</strong>, quand le site en offre une, est un contrat : des champs nommés, une documentation, des limites affichées. Le chapitre 3 a interrogé ainsi la SEC et la Banque mondiale. Un <strong>corpus déjà publié</strong> par des chercheurs épargne des semaines et vient avec sa documentation ; c’est un tel corpus que la seconde moitié du chapitre utilise. Le <strong>web scraping</strong> — lire par programme une page faite pour un navigateur — vient en dernier, quand rien d’autre n’existe et que le site le permet. Une page web n’est pas un contrat mais une mise en page : elle change sans prévenir, et le programme casse.</p>
+<p>L’API de la SEC qui donnait des chiffres au chapitre 3 donne aussi la liste de tous les documents déposés par une entreprise. La réponse pour Apple est enregistrée dans le dépôt du cours ; le chapitre se construit ainsi sans réseau.</p>
+<div id="e59303bd" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># requests.get("https://data.sec.gov/submissions/CIK0000320193.json", headers=ENTETES).json()</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>depots <span class="op">=</span> json.loads((PAGES <span class="op">/</span> <span class="st">"sec_submissions_AAPL.json"</span>).read_text())</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>recents <span class="op">=</span> pd.DataFrame(depots[<span class="st">"filings"</span>][<span class="st">"recent"</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>rapports <span class="op">=</span> recents[recents[<span class="st">"form"</span>] <span class="op">==</span> <span class="st">"10-K"</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>rapports[[<span class="st">"filingDate"</span>, <span class="st">"reportDate"</span>, <span class="st">"form"</span>, <span class="st">"primaryDocument"</span>]].head(<span class="dv">4</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
 
 <table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">filingDate</th>
+<th data-quarto-table-cell-role="th">reportDate</th>
+<th data-quarto-table-cell-role="th">form</th>
+<th data-quarto-table-cell-role="th">primaryDocument</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">10</td>
+<td>2026-11-03</td>
+<td>2026-09-26</td>
+<td>10-K</td>
+<td>aapl-20260926.htm</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">98</td>
+<td>2025-10-31</td>
+<td>2025-09-27</td>
+<td>10-K</td>
+<td>aapl-20250927.htm</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">183</td>
+<td>2024-11-01</td>
+<td>2024-09-28</td>
+<td>10-K</td>
+<td>aapl-20240928.htm</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">277</td>
+<td>2023-11-03</td>
+<td>2023-09-30</td>
+<td>10-K</td>
+<td>aapl-20230930.htm</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>L’adresse du rapport annuel se construit à partir de trois champs.</p>
+<div id="635e0bb5" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> rapports.iloc[<span class="dv">0</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cik <span class="op">=</span> <span class="bu">int</span>(depots[<span class="st">"cik"</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>numero <span class="op">=</span> k[<span class="st">"accessionNumber"</span>].replace(<span class="st">"-"</span>, <span class="st">""</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="ss">f"https://www.sec.gov/Archives/edgar/data/</span><span class="sc">{</span>cik<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>numero<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>k[<span class="st">'primaryDocument'</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(url)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm</code></pre>
+</div>
+</div>
+<p>Ce document n’est plus du JSON. C’est une page HTML de plusieurs mégaoctets, le rapport tel qu’on le lirait à l’écran. L’API s’arrête ici ; le scraping commence.</p>
+</section>
+<section id="une-page-web-est-un-arbre-de-balises" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="une-page-web-est-un-arbre-de-balises"><span class="header-section-number">6.2.2</span> Une page web est un arbre de balises</h3>
+<p>Une page HTML est faite de <strong>balises</strong> imbriquées. Chacune a un type (<code>&lt;a&gt;</code> pour un lien, <code>&lt;h3&gt;</code> pour un titre, <code>&lt;p&gt;</code> pour un paragraphe), des <strong>attributs</strong> (<code>href</code> pour l’adresse d’un lien, <code>class</code> pour le nom que l’auteur du site donne à un type d’élément) et, souvent, du texte.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> class</span><span class="op">=</span><span class="st">"card"</span><span class="ot"> href</span><span class="op">=</span><span class="st">"../distributions/raincloud/"</span><span class="dt">&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"card-body"</span><span class="dt">&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"kicker"</span><span class="dt">&gt;</span>Distributions<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Graphique en nuage de pluie<span class="dt">&lt;/</span><span class="kw">h3</span><span class="dt">&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Demi-violon, boîte à moustaches et points bruts par groupe.<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Un <strong>sélecteur CSS</strong> désigne des éléments par leur balise, leur classe ou leur place : <code>h3</code> désigne tous les titres de ce niveau, <code>a.card</code> les liens de classe <code>card</code>, <code>a.card h3</code> les titres situés à l’intérieur d’un tel lien. L’outil de travail est l’inspecteur du navigateur : clic droit sur un élément, puis « Inspecter ».</p>
+<p>Le terrain d’exercice est la galerie PyStatlas <span class="citation" data-cites="warin2026statlas">(<a href="#ref-warin2026statlas" role="doc-biblioref">Warin 2026</a>)</span> des chapitres 4 et 5 : un site que l’on connaît, et dont l’auteur est d’accord. Deux paquets se partagent le travail. <code>requests</code> télécharge la page ; <code>BeautifulSoup</code> la lit.</p>
+<div id="07a054e0" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bs4 <span class="im">import</span> BeautifulSoup</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>ENTETES <span class="op">=</span> {<span class="st">"User-Agent"</span>: <span class="st">"MNGT60439-cours/1.0 (HEC Montréal ; votre.courriel@hec.ca)"</span>}</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">"https://warint.github.io/pystatlas/fr/distributions/index.html"</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>reponse <span class="op">=</span> requests.get(url, headers<span class="op">=</span>ENTETES, timeout<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>reponse.raise_for_status()          <span class="co"># s'arrête si le serveur répond 403, 404, 500…</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> reponse.text</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="767a1000" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> (PAGES <span class="op">/</span> <span class="st">"pystatlas_distributions.htm"</span>).read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>)   <span class="co"># la page enregistrée</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">"lxml"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>vignette <span class="op">=</span> soupe.select_one(<span class="st">"a.card"</span>)                    <span class="co"># la première vignette</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(soupe.select(<span class="st">"a.card"</span>)), <span class="st">"vignettes sur la page"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(vignette.select_one(<span class="st">"h3"</span>).get_text(strip<span class="op">=</span><span class="va">True</span>))    <span class="co"># le texte d'une balise</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(vignette[<span class="st">"href"</span>])                                  <span class="co"># la valeur d'un attribut</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>5 vignettes sur la page
+Histogramme avec densité
+../distributions/histogram-density/</code></pre>
+</div>
+</div>
+<p>Trois gestes suffisent à presque tout : <code>select</code> rend la liste des éléments qui correspondent à un sélecteur, <code>select_one</code> le premier (ou <code>None</code>), <code>get_text</code> et les crochets donnent le texte et un attribut. Quand la page n’a pas la forme attendue, <code>select_one</code> rend <code>None</code> et la ligne suivante plante. C’est une bonne nouvelle : mieux vaut un programme qui s’arrête qu’un tableau silencieusement faux.</p>
+</section>
+<section id="de-la-page-au-dataframe" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="de-la-page-au-dataframe"><span class="header-section-number">6.2.3</span> De la page au DataFrame</h3>
+<p>On écrit une fonction par type de page. Elle reçoit du HTML et rend des lignes ; le téléchargement est ailleurs, ce qui permet de la tester sur une page enregistrée.</p>
+<div id="515123b3" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lire_vignettes(html: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">dict</span>]:</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Une ligne par graphique de la page."""</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">"lxml"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    famille <span class="op">=</span> soupe.select_one(<span class="st">"h1"</span>).get_text(strip<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [{<span class="st">"famille"</span>: famille,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"titre"</span>: v.select_one(<span class="st">"h3"</span>).get_text(strip<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>             <span class="st">"resume"</span>: v.select_one(<span class="st">"p"</span>).get_text(strip<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>             <span class="st">"url"</span>: v[<span class="st">"href"</span>]}</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> v <span class="kw">in</span> soupe.select(<span class="st">"a.card"</span>)]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>La plupart des sites répartissent leur contenu sur plusieurs pages dont les adresses suivent un motif : <code>…/fr/{famille}/index.html</code>, <code>…?page=2</code>, <code>…&amp;start=40</code>. Trouver le motif, dans la barre d’adresse, est la moitié du travail ; le reste est une boucle.</p>
+<div id="89e88612" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>familles <span class="op">=</span> [<span class="st">"distributions"</span>, <span class="st">"group-comparisons"</span>, <span class="st">"correlation"</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>            <span class="st">"regression-models"</span>, <span class="st">"inference-uncertainty"</span>]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>lignes <span class="op">=</span> []</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> familles:</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># url = f"https://warint.github.io/pystatlas/fr/{f}/index.html"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    page <span class="op">=</span> (PAGES <span class="op">/</span> <span class="ss">f"pystatlas_</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss">.htm"</span>).read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    lignes <span class="op">+=</span> lire_vignettes(page)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>galerie <span class="op">=</span> pd.DataFrame(lignes)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>galerie.groupby(<span class="st">"famille"</span>).size()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<pre><code>famille
+Comparaisons de groupes       5
+Corrélation et association    4
+Distributions                 5
+Inférence et incertitude      6
+Modèles de régression         6
+dtype: int64</code></pre>
+</div>
+</div>
+<p>Le résultat — 26 graphiques, quatre colonnes — est un tableau de données ordinaire. Quand la page contient un vrai tableau HTML (<code>&lt;table&gt;</code>), une ligne suffit : <code>pd.read_html(StringIO(html))</code> rend la liste de tous les tableaux de la page, chacun en DataFrame. Deux limites sont à connaître. Beaucoup de « tableaux » à l’écran ne sont pas des <code>&lt;table&gt;</code>, comme les vignettes de la galerie. Et une page construite par JavaScript après son chargement n’a presque rien dans son HTML ; il faut alors chercher, dans l’onglet « Réseau » de l’inspecteur, l’API que la page interroge elle-même.</p>
+</section>
+<section id="collecter-poliment" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="collecter-poliment"><span class="header-section-number">6.2.4</span> Collecter poliment</h3>
+<p>Qu’une page soit publique ne veut pas dire que l’on peut en faire ce que l’on veut. Cinq questions se posent avant la première requête.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Où regarder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Le site accepte-t-il les robots ?</td>
+<td>Le fichier <code>robots.txt</code>, à la racine du site</td>
+</tr>
+<tr class="even">
+<td>Que disent les conditions d’utilisation ?</td>
+<td>En bas de page : « Conditions », « Terms »</td>
+</tr>
+<tr class="odd">
+<td>Le contenu est-il protégé ?</td>
+<td>Droit d’auteur, licence : un article de presse l’est ; un dépôt à la SEC est du domaine public</td>
+</tr>
+<tr class="even">
+<td>Y a-t-il des renseignements personnels ?</td>
+<td>Loi 25 au Québec, LPRPDE au Canada, RGPD en Europe : noms, courriels, avis signés, profils</td>
+</tr>
+<tr class="odd">
+<td>Un comité d’éthique doit-il le savoir ?</td>
+<td>La politique de votre université, dès que des personnes sont identifiables</td>
+</tr>
+</tbody>
+</table>
+<p>Le fichier <code>robots.txt</code> n’est pas une loi : c’est la volonté affichée du site. La contourner, comme contourner un mur de connexion ou un captcha, change la nature de ce que l’on fait, et de ce que l’on pourra publier. Python sait le lire.</p>
+<div id="76a52151" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> urllib.robotparser <span class="im">import</span> RobotFileParser</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>robots <span class="op">=</span> RobotFileParser()</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>robots.parse((PAGES <span class="op">/</span> <span class="st">"pystatlas_robots.txt"</span>).read_text().splitlines())    <span class="co"># le fichier enregistré</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>robots.can_fetch(<span class="st">"MNGT60439-cours"</span>, <span class="st">"https://warint.github.io/pystatlas/fr/distributions/"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p>Chaque requête porte un en-tête <code>User-Agent</code> qui dit qui la fait. Par défaut, <code>requests</code> envoie <code>python-requests/2.x</code>, anonyme et souvent refusé. La SEC en fait une règle écrite : un <code>User-Agent</code> qui nomme une personne joignable, et dix requêtes par seconde au plus. En préparant ce chapitre, le programme du cours a demandé un rapport 10-K avec un <code>User-Agent</code> sans adresse de contact. La réponse a été immédiate :</p>
+<pre class="text"><code>requests.exceptions.HTTPError: 403 Client Error: Forbidden for url:
+https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm</code></pre>
+<p>La réponse correcte à un <code>403</code> n’est pas de se déguiser en navigateur. C’est de lire les règles du site et de s’y conformer : ici, se nommer.</p>
+<p>Reste à aller lentement, et à ne jamais demander deux fois la même page.</p>
+<div id="5d672d4f" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> telecharger(url: <span class="bu">str</span>, fichier: Path) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Rend le contenu de `url` ; le lit sur le disque s'il y est déjà."""</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> fichier.exists():</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fichier.read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    reponse <span class="op">=</span> requests.get(url, headers<span class="op">=</span>ENTETES, timeout<span class="op">=</span><span class="dv">60</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    reponse.raise_for_status()</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    fichier.write_text(reponse.text, encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    time.sleep(<span class="fl">0.5</span>)                       <span class="co"># deux requêtes par seconde au plus</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> reponse.text</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Ce <strong>cache</strong> fait trois choses à la fois. Il ménage le site, puisque chaque page n’est demandée qu’une fois, même si le script tourne cent fois. Il protège le chercheur : quand la page change ou disparaît, ce qui a été analysé existe encore. Et il rend l’analyse reproductible, car le lecteur relit les mêmes pages.</p>
+</section>
+<section id="du-rapport-annuel-aux-paragraphes" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="du-rapport-annuel-aux-paragraphes"><span class="header-section-number">6.2.5</span> Du rapport annuel aux paragraphes</h3>
+<p>Le script <code>construire_corpus.py</code> de la séance applique ces gestes aux rapports 10-K des 32 entreprises du cours : l’API pour trouver le rapport, <code>telecharger</code> pour l’obtenir, puis une fonction qui découpe le HTML en paragraphes — les blocs de texte sans bloc imbriqué, hors tableaux, entre 300 et 1 500 caractères. Un <strong>dictionnaire</strong> garde ensuite les paragraphes qui parlent du sujet.</p>
+<div id="8393cb4b" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>MOTS_CLIMAT <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"climate change</span><span class="cf">|</span><span class="vs">greenhouse gas</span><span class="cf">|</span><span class="vs">carbon</span><span class="cf">|</span><span class="vs">net</span><span class="pp">[- ]</span><span class="vs">zero</span><span class="cf">|</span><span class="vs">renewable energy"</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                         flags<span class="op">=</span>re.IGNORECASE)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">bool</span>(MOTS_CLIMAT.search(<span class="st">"We aim to be carbon neutral across our operations by 2030."</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p>Chaque seuil et chaque mot du dictionnaire est un choix de mesure : il s’écrit dans le rapport, et il se fixe avant de regarder les résultats. Les dictionnaires ont une longue histoire en finance, et leurs pièges sont connus : dans un rapport annuel, <em>liability</em> n’est pas un mot négatif <span class="citation" data-cites="loughran2011">(<a href="#ref-loughran2011" role="doc-biblioref">Loughran et McDonald 2011</a>)</span>.</p>
+<p>Surtout, le dictionnaire ne répond qu’à une question : l’entreprise <em>parle</em>-t-elle du climat ? Trois phrases peuvent contenir le même mot-clé et dire trois choses différentes : une contrainte subie (« nos usines relèvent du marché européen du carbone »), un risque (« le changement climatique pourrait perturber notre chaîne d’approvisionnement »), ou une affirmation sur ce que l’entreprise fait (« nos activités sont alimentées à 100 % par de l’énergie renouvelable »). Pour la stratégie, et pour l’écoblanchiment, c’est la troisième catégorie qui compte. La distinguer demande de lire.</p>
+</section>
+</section>
+<section id="dun-texte-à-une-variable" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="dun-texte-à-une-variable"><span class="header-section-number">6.3</span> D’un texte à une variable</h2>
+<section id="ce-que-lon-demande-à-un-modèle-de-langage" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="ce-que-lon-demande-à-un-modèle-de-langage"><span class="header-section-number">6.3.1</span> Ce que l’on demande à un modèle de langage</h3>
+<p>Un modèle de langage fait bien trois choses utiles à la recherche en stratégie : <strong>classer</strong> un texte dans des catégories définies d’avance, en <strong>extraire</strong> un élément (une cible, une date, les mots qui portent une affirmation), et le <strong>résumer dans un format fixe</strong>. Dans les trois cas, on lui soumet un texte court à la fois, avec la même consigne pour tous, et on attend une réponse brève et structurée.</p>
+<p>On ne lui demande pas si une entreprise « fait de l’écoblanchiment » : c’est un jugement que la phrase ne contient pas. On ne lui demande pas un chiffre absent du texte fourni, ni de lire trois cents pages d’un coup pour en « dégager les tendances ». Plus la question est large, moins la réponse est vérifiable.</p>
+<p>Le modèle tient donc le rôle d’un assistant de recherche qui code des textes selon un livre de codes. Et l’on commence là où la bonne réponse est connue : avant de lâcher un modèle sur cent mille paragraphes de rapports annuels, on le regarde travailler sur quelques centaines de phrases que des humains ont lues.</p>
+</section>
+<section id="le-matériau" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="le-matériau"><span class="header-section-number">6.3.2</span> Le matériau</h3>
+<p>Stammbach et ses coauteurs <span class="citation" data-cites="stammbach2023">(<a href="#ref-stammbach2023" role="doc-biblioref">2023</a>)</span> ont publié un jeu de phrases tirées de rapports annuels, de rapports de durabilité et de conférences sur les résultats de grandes entreprises cotées. Chaque phrase a été codée par des annotateurs — les auteurs et des étudiant·es en finance durable de l’Université de Zurich : contient-elle, oui ou non, une <strong>allégation environnementale</strong> ? Le dépôt du cours contient la partition de test, sous sa licence d’origine (CC BY-NC-SA 4.0).</p>
+<div id="2ca15762" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>phrases <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">"allegations_env.csv"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(phrases.shape, <span class="st">"· part d'allégations selon les experts :"</span>, <span class="bu">round</span>(phrases[<span class="st">"expert"</span>].mean(), <span class="dv">3</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>phrases.sample(<span class="dv">4</span>, random_state<span class="op">=</span><span class="dv">3</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(265, 3) · part d'allégations selon les experts : 0.253</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">id</th>
+<th data-quarto-table-cell-role="th">texte</th>
+<th data-quarto-table-cell-role="th">expert</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">43</td>
+<td>P044</td>
+<td>So it's nice to see that people are recognizing the impa...</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">57</td>
+<td>P058</td>
+<td>In wireless, Bell was also first to launch Gigabit-speed...</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">102</td>
+<td>P103</td>
+<td>However, it asked for work on the five reactors after th...</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">78</td>
+<td>P079</td>
+<td>But the new deployments in the second half of this year ...</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="la-consigne-le-schéma-la-fonction" class="level3" data-number="6.3.3">
+<h3 data-number="6.3.3" class="anchored" data-anchor-id="la-consigne-le-schéma-la-fonction"><span class="header-section-number">6.3.3</span> La consigne, le schéma, la fonction</h3>
+<p>La <strong>consigne</strong> est le livre de codes : une définition, des règles pour les cas limites, une règle pour le doute. C’est exactement ce que l’on remettrait à un·e assistant·e.</p>
+<div id="7fa41620" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-stdout">
+<pre><code>Tu codes des phrases tirées de rapports d'entreprises pour une recherche sur l'écoblanchiment.
+
+Définition. Une allégation environnementale est une phrase par laquelle l'entreprise affirme ou laisse entendre que ses produits, ses services ou ses activités ont un effet positif sur l'environnement, ou lui nuisent moins que ceux des concurrents ou que par le passé.
+
+Règles.
+1. Mentionner un risque, une loi, une taxe ou un marché du carbone, sans dire ce que l'entreprise fait de bien, n'est PAS une allégation.
+2. Un résultat financier ou commercial, même dans un secteur « vert », n'est PAS une allégation.
+3. Dans le doute, réponds false.
+
+Rends `raison` (une phrase : pourquoi), `allegation` (true ou false) et `extrait` : les mots exacts de la phrase qui portent l'allégation, recopiés tels quels, sans les traduire ; chaîne vide si `allegation` est false.
+
+Phrase : {texte}</code></pre>
+</div>
+</div>
+<p>Le <strong>schéma de sortie</strong> dit au modèle quelle forme doit avoir sa réponse, pour que Python puisse la lire sans que personne la relise.</p>
+<div id="62aa6355" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>SCHEMA</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>{'type': 'object',
+ 'properties': {'raison': {'type': 'string'},
+  'allegation': {'type': 'boolean'},
+  'extrait': {'type': 'string'}},
+ 'required': ['raison', 'allegation', 'extrait'],
+ 'additionalProperties': False}</code></pre>
+</div>
+</div>
+<p>Trois champs, dans cet ordre. <code>raison</code> fait écrire au modèle pourquoi avant de trancher ; <code>extrait</code> l’oblige à montrer sur quels mots il s’appuie, et donne quelque chose à vérifier.</p>
+<p>Reste à poser la question. Tout le code du chapitre ne connaît qu’une fonction, <code>classer(texte, consigne, modele)</code>, qui rend un dictionnaire. Le cours n’impose aucun fournisseur : on peut la remplir de deux façons, et le reste de l’analyse ne change pas d’une ligne.</p>
+<p>La première interroge un modèle ouvert qui tourne sur l’ordinateur, servi par le logiciel Ollama.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classer_local(texte: <span class="bu">str</span>, consigne: <span class="bu">str</span>, modele: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    reponse <span class="op">=</span> requests.post(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"http://localhost:11434/api/chat"</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>        json<span class="op">=</span>{</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"model"</span>: modele,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"messages"</span>: [{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: CONSIGNES[consigne].<span class="bu">format</span>(texte<span class="op">=</span>texte)}],</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">"format"</span>: SCHEMA,                                   <span class="co"># la sortie doit respecter le schéma</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">"options"</span>: {<span class="st">"temperature"</span>: <span class="dv">0</span>, <span class="st">"seed"</span>: <span class="dv">60439</span>},</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"stream"</span>: <span class="va">False</span>,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>        timeout<span class="op">=</span><span class="dv">300</span>,</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    reponse.raise_for_status()</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> json.loads(reponse.json()[<span class="st">"message"</span>][<span class="st">"content"</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>La seconde interroge un modèle hébergé, par l’API de son fournisseur — ici celle d’Anthropic ; la clé est lue dans une variable d’environnement, jamais écrite dans le script.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classer_api(texte: <span class="bu">str</span>, consigne: <span class="bu">str</span>, modele: <span class="bu">str</span> <span class="op">=</span> <span class="st">"claude-opus-5-5"</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    client <span class="op">=</span> anthropic.Anthropic()                              <span class="co"># lit ANTHROPIC_API_KEY</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    reponse <span class="op">=</span> client.messages.create(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        model<span class="op">=</span>modele,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        max_tokens<span class="op">=</span><span class="dv">2000</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>        messages<span class="op">=</span>[{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: CONSIGNES[consigne].<span class="bu">format</span>(texte<span class="op">=</span>texte)}],</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        output_config<span class="op">=</span>{<span class="st">"effort"</span>: <span class="st">"low"</span>, <span class="st">"format"</span>: {<span class="st">"type"</span>: <span class="st">"json_schema"</span>, <span class="st">"schema"</span>: SCHEMA}},</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> reponse.stop_reason <span class="op">==</span> <span class="st">"refusal"</span>:                        <span class="co"># le modèle a décliné</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">"raison"</span>: <span class="st">""</span>, <span class="st">"allegation"</span>: <span class="va">None</span>, <span class="st">"extrait"</span>: <span class="st">""</span>}</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> json.loads(<span class="bu">next</span>(b.text <span class="cf">for</span> b <span class="kw">in</span> reponse.content <span class="cf">if</span> b.<span class="bu">type</span> <span class="op">==</span> <span class="st">"text"</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Modèle local</th>
+<th>Modèle hébergé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Coût</td>
+<td>gratuit, hors électricité</td>
+<td>à l’usage, au jeton lu et au jeton écrit</td>
+</tr>
+<tr class="even">
+<td>Qualité</td>
+<td>petits modèles : inégale</td>
+<td>grands modèles : nettement meilleure sur les cas limites</td>
+</tr>
+<tr class="odd">
+<td>Confidentialité</td>
+<td>le texte ne quitte pas l’ordinateur</td>
+<td>le texte part chez le fournisseur</td>
+</tr>
+<tr class="even">
+<td>Reproductibilité</td>
+<td>le fichier du modèle reste à vous</td>
+<td>le fournisseur retire ses anciens modèles</td>
+</tr>
+<tr class="odd">
+<td>Vitesse</td>
+<td>quelques secondes par phrase</td>
+<td>plus rapide, et en parallèle</td>
+</tr>
+</tbody>
+</table>
+<p>Une troisième fonction, <code>classer_colonne</code>, applique <code>classer</code> à chaque ligne d’un DataFrame et écrit chaque réponse dans un fichier <strong>dès qu’elle arrive</strong>. Une réponse déjà présente n’est jamais redemandée. Ce cache des réponses joue le même rôle que le cache des pages : on peut interrompre et reprendre, on ne paie qu’une fois, et chaque réponse reste consultable. Tout ce qui suit lit ce fichier : de vraies réponses de deux petits modèles ouverts, <code>qwen3:4b</code> et <code>apertus-8b</code>, produites sur un ordinateur portable et laissées telles quelles.</p>
+<div id="e4935396" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reponses <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">"classements_llm.csv"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>n_illisibles <span class="op">=</span> <span class="bu">int</span>(reponses[<span class="st">"allegation"</span>].isna().<span class="bu">sum</span>())</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>reponses[<span class="st">"allegation"</span>] <span class="op">=</span> reponses[<span class="st">"allegation"</span>].astype(<span class="bu">str</span>).eq(<span class="st">"True"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>tout <span class="op">=</span> reponses.merge(phrases, on<span class="op">=</span><span class="st">"id"</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>reponses.groupby([<span class="st">"modele"</span>, <span class="st">"consigne"</span>]).size()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>modele      consigne
+apertus-8b  v2          265
+qwen3:4b    v0          265
+            v1          265
+            v2          265
+dtype: int64</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="valider" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="valider"><span class="header-section-number">6.4</span> Valider</h2>
+<section id="un-taux-daccord-qui-ne-veut-rien-dire" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="un-taux-daccord-qui-ne-veut-rien-dire"><span class="header-section-number">6.4.1</span> Un taux d’accord qui ne veut rien dire</h3>
+<p>La première tentative est celle que l’on écrit en cinq minutes : la question nue (« cette phrase contient-elle une allégation environnementale ? ») et un schéma à deux champs, le verdict puis l’extrait. C’est la consigne <code>v0</code>.</p>
+<div id="6605043c" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>v0 <span class="op">=</span> tout[(tout[<span class="st">"modele"</span>] <span class="op">==</span> <span class="st">"qwen3:4b"</span>) <span class="op">&amp;</span> (tout[<span class="st">"consigne"</span>] <span class="op">==</span> <span class="st">"v0"</span>)]</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Accord avec les experts : </span><span class="sc">{</span>(v0[<span class="st">'allegation'</span>] <span class="op">==</span> v0[<span class="st">'expert'</span>])<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Accord avec les experts : 75.1%</code></pre>
+</div>
+</div>
+<p>Le modèle répond comme les experts trois fois sur quatre. Avant de s’en réjouir, on regarde le tableau croisé.</p>
+<div id="c1237d93" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(v0[<span class="st">"expert"</span>], v0[<span class="st">"allegation"</span>], margins<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">allegation</th>
+<th data-quarto-table-cell-role="th">0</th>
+<th data-quarto-table-cell-role="th">1</th>
+<th data-quarto-table-cell-role="th">All</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">expert</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>198</td>
+<td>0</td>
+<td>198</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>66</td>
+<td>1</td>
+<td>67</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">All</td>
+<td>264</td>
+<td>1</td>
+<td>265</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Le modèle a répondu « non » à presque toutes les phrases. Comme 75% des phrases ne sont pas des allégations, répondre toujours non donne 75% d’accord sans avoir lu une seule phrase. Un taux d’accord ne vaut rien sans la répartition des réponses.</p>
+</section>
+<section id="le-kappa-de-cohen" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="le-kappa-de-cohen"><span class="header-section-number">6.4.2</span> Le kappa de Cohen</h3>
+<p>Le <strong>kappa</strong> <span class="citation" data-cites="cohen1960">(<a href="#ref-cohen1960" role="doc-biblioref">Cohen 1960</a>)</span> corrige l’accord observé <span class="math inline">\(p_o\)</span> de celui que le hasard donnerait, <span class="math inline">\(p_e\)</span>, si chaque codeur répondait au hasard avec sa propre part de « oui » :</p>
+<p><span class="math display">\[
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = p_a\,p_b + (1 - p_a)(1 - p_b).
+\]</span></p>
+<div id="266d8281" class="cell" data-execution_count="17">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kappa(a, b):</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    po <span class="op">=</span> (a <span class="op">==</span> b).mean()</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    pe <span class="op">=</span> a.mean() <span class="op">*</span> b.mean() <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> a.mean()) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> b.mean())</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (po <span class="op">-</span> pe) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> pe)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"kappa = </span><span class="sc">{</span>kappa(v0[<span class="st">'allegation'</span>], v0[<span class="st">'expert'</span>])<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>kappa = 0.02</code></pre>
+</div>
+</div>
+<p>Un kappa de 0 est l’accord du hasard ; l’usage parle d’accord modéré entre 0,4 et 0,6, substantiel entre 0,6 et 0,8, presque parfait au-delà. Ces seuils sont des conventions : on rapporte toujours le chiffre. Celui de la consigne <code>v0</code> dit ce que le taux d’accord cachait.</p>
+</section>
+<section id="le-format-la-consigne-le-modèle" class="level3" data-number="6.4.3">
+<h3 data-number="6.4.3" class="anchored" data-anchor-id="le-format-la-consigne-le-modèle"><span class="header-section-number">6.4.3</span> Le format, la consigne, le modèle</h3>
+<p>Trois autres passages sont enregistrés. La consigne <code>v1</code> pose <strong>la même question, mot pour mot</strong>, mais avec le schéma à trois champs : le modèle écrit sa raison avant son verdict. La consigne <code>v2</code> ajoute la définition et les règles. Et <code>v2</code> est aussi soumise à un second modèle.</p>
+<div id="5908e3a3" class="cell" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bilan(g):</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series({</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"n"</span>: <span class="bu">len</span>(g),</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"accord"</span>: (g[<span class="st">"allegation"</span>] <span class="op">==</span> g[<span class="st">"expert"</span>]).mean(),</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"kappa"</span>: kappa(g[<span class="st">"allegation"</span>], g[<span class="st">"expert"</span>]),</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"part de oui"</span>: g[<span class="st">"allegation"</span>].mean(),</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"faux positifs"</span>: ((g[<span class="st">"allegation"</span>] <span class="op">==</span> <span class="dv">1</span>) <span class="op">&amp;</span> (g[<span class="st">"expert"</span>] <span class="op">==</span> <span class="dv">0</span>)).<span class="bu">sum</span>(),</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"faux négatifs"</span>: ((g[<span class="st">"allegation"</span>] <span class="op">==</span> <span class="dv">0</span>) <span class="op">&amp;</span> (g[<span class="st">"expert"</span>] <span class="op">==</span> <span class="dv">1</span>)).<span class="bu">sum</span>(),</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>resultats <span class="op">=</span> tout.groupby([<span class="st">"modele"</span>, <span class="st">"consigne"</span>])[[<span class="st">"allegation"</span>, <span class="st">"expert"</span>]].<span class="bu">apply</span>(bilan).<span class="bu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>resultats</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th">n</th>
-<th data-quarto-table-cell-role="th">moyenne</th>
-<th data-quarto-table-cell-role="th">mediane</th>
-<th data-quarto-table-cell-role="th">ecart_type</th>
+<th data-quarto-table-cell-role="th">accord</th>
+<th data-quarto-table-cell-role="th">kappa</th>
+<th data-quarto-table-cell-role="th">part de oui</th>
+<th data-quarto-table-cell-role="th">faux positifs</th>
+<th data-quarto-table-cell-role="th">faux négatifs</th>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">secteur</th>
+<th data-quarto-table-cell-role="th">modele</th>
+<th data-quarto-table-cell-role="th">consigne</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
@@ -482,67 +918,42 @@ Name: roa, dtype: float64</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td data-quarto-table-cell-role="th">Technologie</td>
-<td>7</td>
-<td>0.186</td>
-<td>0.170</td>
-<td>0.146</td>
+<td data-quarto-table-cell-role="th">apertus-8b</td>
+<td data-quarto-table-cell-role="th">v2</td>
+<td>265.0</td>
+<td>0.842</td>
+<td>0.641</td>
+<td>0.381</td>
+<td>38.0</td>
+<td>4.0</td>
 </tr>
 <tr class="even">
-<td data-quarto-table-cell-role="th">Restauration</td>
-<td>2</td>
-<td>0.146</td>
-<td>0.146</td>
-<td>0.007</td>
+<td rowspan="3" data-quarto-table-cell-role="th" data-valign="top">qwen3:4b</td>
+<td data-quarto-table-cell-role="th">v0</td>
+<td>265.0</td>
+<td>0.751</td>
+<td>0.022</td>
+<td>0.004</td>
+<td>0.0</td>
+<td>66.0</td>
 </tr>
 <tr class="odd">
-<td data-quarto-table-cell-role="th">Biens de consommation</td>
-<td>4</td>
-<td>0.119</td>
-<td>0.116</td>
-<td>0.026</td>
+<td data-quarto-table-cell-role="th">v1</td>
+<td>265.0</td>
+<td>0.826</td>
+<td>0.619</td>
+<td>0.411</td>
+<td>44.0</td>
+<td>2.0</td>
 </tr>
 <tr class="even">
-<td data-quarto-table-cell-role="th">Médias et divertissement</td>
-<td>1</td>
-<td>0.111</td>
-<td>0.111</td>
-<td>NaN</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">Énergie</td>
-<td>3</td>
-<td>0.097</td>
-<td>0.096</td>
-<td>0.016</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">Commerce de détail</td>
-<td>4</td>
-<td>0.070</td>
-<td>0.068</td>
-<td>0.013</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">Pharmaceutique</td>
-<td>4</td>
-<td>0.076</td>
-<td>0.046</td>
-<td>0.096</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">Industrie</td>
-<td>4</td>
-<td>0.014</td>
-<td>0.038</td>
-<td>0.117</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">Automobile</td>
-<td>3</td>
-<td>0.064</td>
-<td>0.036</td>
-<td>0.067</td>
+<td data-quarto-table-cell-role="th">v2</td>
+<td>265.0</td>
+<td>0.747</td>
+<td>-0.000</td>
+<td>0.000</td>
+<td>0.0</td>
+<td>67.0</td>
 </tr>
 </tbody>
 </table>
@@ -550,249 +961,95 @@ Name: roa, dtype: float64</code></pre>
 </div>
 </div>
 </div>
-<p>La colonne <code>n</code> est la première à lire. Un secteur représenté par deux entreprises n’a pas d’écart type digne de ce nom, et une moyenne sur deux observations n’est qu’une anecdote chiffrée.</p>
-</section>
-<section id="la-forme" class="level3" data-number="6.2.3">
-<h3 data-number="6.2.3" class="anchored" data-anchor-id="la-forme"><span class="header-section-number">6.2.3</span> La forme</h3>
-<div id="cell-fig-s06-hist" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig, (a1, a2) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.2</span>))</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>a1.hist(e23[<span class="st">"chiffre_affaires"</span>] <span class="op">/</span> <span class="dv">1000</span>, bins<span class="op">=</span><span class="dv">12</span>, color<span class="op">=</span>CL.ink)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>a1.set_title(<span class="st">"Ventes (G$)"</span>)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>a2.hist(np.log10(e23[<span class="st">"chiffre_affaires"</span>]), bins<span class="op">=</span><span class="dv">12</span>, color<span class="op">=</span>CL.accent)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>a2.set_title(<span class="st">"log10(ventes en M$)"</span>)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div id="fig-s06-hist" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-s06-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-06_files/figure-html/fig-s06-hist-output-1.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.1: Chiffre d’affaires 2023 des 32 entreprises, en milliards de dollars US (à gauche) et en logarithme décimal (à droite). Le logarithme rend la distribution plus symétrique.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>Le passage au logarithme est courant pour les variables de taille. Il a un prix : une différence de logarithmes est une différence <strong>relative</strong>. On ne peut plus dire « 10 milliards de plus », mais « tant de pour cent de plus ».</p>
-</section>
-</section>
-<section id="de-léchantillon-à-la-population" class="level2" data-number="6.3">
-<h2 data-number="6.3" class="anchored" data-anchor-id="de-léchantillon-à-la-population"><span class="header-section-number">6.3</span> De l’échantillon à la population</h2>
-<p>Nos 32 entreprises ne sont pas « les entreprises ». Ce sont de grandes sociétés cotées aux États-Unis, choisies parce qu’elles sont connues — c’est-à-dire, pour la plupart, parce qu’elles ont réussi. Toute conclusion porte d’abord sur elles. L’étendre à une population plus large exige un argument, et aucun test statistique ne remplace cet argument.</p>
-<p>Supposons tout de même que ces entreprises soient un tirage dans une population plus vaste. Un autre tirage aurait donné une autre moyenne. L’<strong>erreur type</strong> mesure de combien, typiquement :</p>
-<p><span class="math display">\[
-\text{ET}(\bar x) = \frac{s}{\sqrt{n}}
-\]</span></p>
-<div id="96b6e86b" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>roa <span class="op">=</span> e23[<span class="st">"roa"</span>].dropna()</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>n, moy, s <span class="op">=</span> <span class="bu">len</span>(roa), roa.mean(), roa.std()</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>et <span class="op">=</span> s <span class="op">/</span> np.sqrt(n)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>ic <span class="op">=</span> stats.t.interval(<span class="fl">0.95</span>, df<span class="op">=</span>n <span class="op">-</span> <span class="dv">1</span>, loc<span class="op">=</span>moy, scale<span class="op">=</span>et)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROA moyen = </span><span class="sc">{</span>moy<span class="sc">:.3f}</span><span class="ss">, erreur type = </span><span class="sc">{</span>et<span class="sc">:.3f}</span><span class="ss">, IC 95 % = [</span><span class="sc">{</span>ic[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss"> ; </span><span class="sc">{</span>ic[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">]"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Le passage de <code>v0</code> à <code>v1</code> ne change qu’un champ du schéma, et il change tout : forcé de trancher dès le premier mot, ce petit modèle disait « non » ; autorisé à raisonner d’abord, il lit. Le format de la réponse fait partie de la mesure au même titre que la question, et il se documente comme elle.</p>
+<p>Un <strong>faux positif</strong> est une phrase où le modèle voit une allégation et les experts non ; un <strong>faux négatif</strong>, l’inverse. Les deux mesures utilisables du tableau se trompent dans le même sens : beaucoup de faux positifs, presque aucun faux négatif.</p>
+<p>La consigne détaillée, elle, n’a pas aidé le petit modèle. Avec <code>v2</code>, <code>qwen3:4b</code> ne voit plus aucune allégation, alors que la même consigne donne le meilleur kappa du tableau sur <code>apertus-8b</code>. Le champ <code>raison</code> montre ce qui s’est passé.</p>
+<div id="a2501c50" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-stdout">
-<pre><code>ROA moyen = 0.103, erreur type = 0.018, IC 95 % = [0.067 ; 0.139]</code></pre>
+<pre><code>Phrase : WRAP — PPL Electric’s Winter Relief Assistance Program — helps customers with limited incomes reduce their home energy use and lower their electric bills.
+
+Raison du modèle : La phrase mentionne un programme d'aide à la réduction de l'utilisation d'énergie pour les clients à faible revenu, mais elle ne mentionne pas de risque, de loi, de taxe ou de marché du carbone. Elle décrit un service qui aide les clients à réduire leurs factures d'électricité, ce qui n'est pas une allégation environnementale selon les règles (car ce n'est pas un risque, loi, taxe ou marché du carbone).</code></pre>
 </div>
 </div>
-<p>L’intervalle de confiance à 95 % se lit ainsi : si l’on répétait l’échantillonnage un grand nombre de fois, 95 % des intervalles construits de cette façon contiendraient la vraie moyenne. Il ne dit pas qu’il y a 95 % de chances que la vraie moyenne soit dans <strong>cet</strong> intervalle-ci ; la vraie moyenne n’est pas aléatoire, c’est l’intervalle qui l’est. La nuance paraît scolastique ; elle devient importante dès que l’on compare deux intervalles.</p>
-<p>Le <strong>bootstrap</strong> reprend la même idée sans formule : on ré-échantillonne nos propres données, avec remise, des milliers de fois, et l’on regarde comment varie la statistique.</p>
-<div id="afa48c0b" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>boot_moy <span class="op">=</span> [rng.choice(roa.values, size<span class="op">=</span>n).mean() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5_000</span>)]</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>boot_med <span class="op">=</span> [np.median(rng.choice(roa.values, size<span class="op">=</span>n)) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5_000</span>)]</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"IC bootstrap de la moyenne : [</span><span class="sc">{</span>np<span class="sc">.</span>percentile(boot_moy, <span class="fl">2.5</span>)<span class="sc">:.3f}</span><span class="ss"> ; </span><span class="sc">{</span>np<span class="sc">.</span>percentile(boot_moy, <span class="fl">97.5</span>)<span class="sc">:.3f}</span><span class="ss">]"</span>)</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"IC bootstrap de la médiane : [</span><span class="sc">{</span>np<span class="sc">.</span>percentile(boot_med, <span class="fl">2.5</span>)<span class="sc">:.3f}</span><span class="ss"> ; </span><span class="sc">{</span>np<span class="sc">.</span>percentile(boot_med, <span class="fl">97.5</span>)<span class="sc">:.3f}</span><span class="ss">]"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>La règle 1 disait que <em>mentionner</em> un risque, une loi ou une taxe ne suffit pas. Le modèle en a fait une condition : pas de risque, de loi ni de taxe, donc pas d’allégation. Une règle écrite en négatif, ajoutée à « dans le doute, réponds false », a suffi à faire basculer toutes les réponses. Le champ <code>raison</code> ne prouve pas que le modèle « raisonne » ainsi, mais il montre comment la consigne a été comprise. Deux leçons : une consigne plus longue n’est pas une meilleure consigne, et une consigne se valide pour un modèle donné. Aucune ligne du tableau n’atteint un accord presque parfait. Ce sont de petits modèles, choisis parce qu’ils tournent gratuitement sur un portable ; un grand modèle hébergé fait mieux, et se valide de la même façon.</p>
+<div id="fff9a443" class="cell" data-execution_count="20">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>large <span class="op">=</span> reponses.pivot(index<span class="op">=</span><span class="st">"id"</span>, columns<span class="op">=</span>[<span class="st">"modele"</span>, <span class="st">"consigne"</span>], values<span class="op">=</span><span class="st">"allegation"</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>a, b, c <span class="op">=</span> large[(<span class="st">"qwen3:4b"</span>, <span class="st">"v1"</span>)], large[(<span class="st">"qwen3:4b"</span>, <span class="st">"v2"</span>)], large[(<span class="st">"apertus-8b"</span>, <span class="st">"v2"</span>)]</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Même modèle, consigne v1 → v2 : </span><span class="sc">{</span>(a <span class="op">!=</span> b)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> phrases sur </span><span class="sc">{</span><span class="bu">len</span>(large)<span class="sc">}</span><span class="ss"> changent (kappa </span><span class="sc">{</span>kappa(a, b)<span class="sc">:.2f}</span><span class="ss">)"</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Même consigne v2, autre modèle : </span><span class="sc">{</span>(b <span class="op">!=</span> c)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> phrases sur </span><span class="sc">{</span><span class="bu">len</span>(large)<span class="sc">}</span><span class="ss"> changent (kappa </span><span class="sc">{</span>kappa(b, c)<span class="sc">:.2f}</span><span class="ss">)"</span>)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Les deux mesures utilisables     : </span><span class="sc">{</span>(a <span class="op">!=</span> c)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> phrases sur </span><span class="sc">{</span><span class="bu">len</span>(large)<span class="sc">}</span><span class="ss"> diffèrent (kappa </span><span class="sc">{</span>kappa(a, c)<span class="sc">:.2f}</span><span class="ss">)"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>IC bootstrap de la moyenne : [0.071 ; 0.137]
-IC bootstrap de la médiane : [0.075 ; 0.121]</code></pre>
+<pre><code>Même modèle, consigne v1 → v2 : 109 phrases sur 265 changent (kappa 0.00)
+Même consigne v2, autre modèle : 101 phrases sur 265 changent (kappa 0.00)
+Les deux mesures utilisables     : 38 phrases sur 265 diffèrent (kappa 0.70)</code></pre>
 </div>
 </div>
-<p>Les deux méthodes donnent des intervalles voisins pour la moyenne. Le bootstrap a l’avantage de s’appliquer tel quel à la médiane, pour laquelle il n’existe pas de formule simple.</p>
-<section id="ce-que-95-veut-dire" class="level3" data-number="6.3.1">
-<h3 data-number="6.3.1" class="anchored" data-anchor-id="ce-que-95-veut-dire"><span class="header-section-number">6.3.1</span> Ce que « 95 % » veut dire</h3>
-<p>La lecture correcte d’un intervalle de confiance porte sur la <strong>méthode</strong>, pas sur un intervalle particulier. Pour la voir, il faut une population dont on connaît la vraie moyenne. La galerie utilise les 944 répondants de l’enquête électorale américaine de 1996 : leur âge moyen est connu, et l’on peut y tirer cent sondages de trente personnes (<a href="#fig-s06-couverture" class="quarto-xref">Figure&nbsp;<span>6.2</span></a>).</p>
-<div id="cell-fig-s06-couverture" class="cell" data-fig-height="4.6" data-fig-width="7" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>age <span class="op">=</span> sm.datasets.anes96.load_pandas().data[<span class="st">"age"</span>].to_numpy()</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">2024</span>)</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>mu, n_s, reps <span class="op">=</span> age.mean(), <span class="dv">30</span>, <span class="dv">100</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>ech <span class="op">=</span> np.array([rng.choice(age, n_s, replace<span class="op">=</span><span class="va">False</span>) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(reps)])</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>bas_s, haut_s <span class="op">=</span> stats.t.interval(<span class="fl">0.95</span>, df<span class="op">=</span>n_s <span class="op">-</span> <span class="dv">1</span>, loc<span class="op">=</span>ech.mean(axis<span class="op">=</span><span class="dv">1</span>),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>                                 scale<span class="op">=</span>ech.std(axis<span class="op">=</span><span class="dv">1</span>, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.sqrt(n_s))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>rate <span class="op">=</span> (bas_s <span class="op">&gt;</span> mu) <span class="op">|</span> (haut_s <span class="op">&lt;</span> mu)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">4.6</span>))</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.arange(<span class="dv">1</span>, reps <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>ax.hlines(y, bas_s, haut_s, color<span class="op">=</span>np.where(rate, ROUGE, <span class="st">"#7FB8FF"</span>), lw<span class="op">=</span>np.where(rate, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>ax.axvline(mu, color<span class="op">=</span><span class="st">"#1D1D1F"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Âge moyen, IC à 95 % (années)"</span>, ylabel<span class="op">=</span><span class="st">"Sondage"</span>)</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, visible<span class="op">=</span><span class="va">False</span>)<span class="op">;</span> ax.grid(axis<span class="op">=</span><span class="st">"x"</span>)</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f"</span><span class="sc">{</span>reps <span class="op">-</span> rate<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> intervalles sur </span><span class="sc">{</span>reps<span class="sc">}</span><span class="ss"> contiennent l'âge moyen (</span><span class="sc">{</span>mu<span class="sc">:.1f}</span><span class="ss"> ans)"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div id="fig-s06-couverture" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-s06-couverture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-06_files/figure-html/fig-s06-couverture-output-1.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-couverture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.2: Cent sondages de 30 personnes tirés des 944 répondants de l’enquête électorale américaine de 1996, avec leur intervalle de confiance à 95 % de l’âge moyen. En rouge, les intervalles qui ne contiennent pas la vraie moyenne. Données : ANES 1996 <span class="citation" data-cites="anes1996">(<a href="#ref-anes1996" role="doc-biblioref">Rosenstone et al. 2016</a>)</span>, sous-ensemble distribué avec statsmodels. Adapté de PyStatlas, « Ce que veut dire un IC à 95 % ».
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>Environ 95 intervalles sur 100 contiennent la vraie moyenne ; les autres la ratent sans que rien, de l’intérieur, ne les signale. Dans la pratique, on ne dispose que d’<strong>un</strong> sondage — une seule de ces lignes. Nos 32 entreprises en sont une, avec une réserve de taille : elles n’ont pas été tirées au hasard.</p>
+<p>Une mesure qui dépend à ce point de sa formulation se rapporte avec sa formulation. Elle impose aussi une règle : on met au point la consigne sur un échantillon, et l’on mesure l’accord sur un <strong>autre</strong>. Retoucher la consigne jusqu’à ce que l’accord monte, puis publier cet accord, est l’équivalent exact du choix d’une période après avoir vu les résultats.</p>
 </section>
-</section>
-<section id="comparer" class="level2" data-number="6.4">
-<h2 data-number="6.4" class="anchored" data-anchor-id="comparer"><span class="header-section-number">6.4</span> Comparer</h2>
-<section id="la-logique-dun-test" class="level3" data-number="6.4.1">
-<h3 data-number="6.4.1" class="anchored" data-anchor-id="la-logique-dun-test"><span class="header-section-number">6.4.1</span> La logique d’un test</h3>
-<p>Un test statistique part d’une <strong>hypothèse nulle</strong> — « le ROA moyen est nul », « les deux groupes ont la même moyenne » — et calcule la probabilité d’observer un écart au moins aussi grand que celui des données <strong>si cette hypothèse était vraie</strong>. Cette probabilité est la <strong>valeur p</strong>.</p>
-<div id="2a1ece98" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>t1 <span class="op">=</span> stats.ttest_1samp(roa, popmean<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"t = </span><span class="sc">{</span>t1<span class="sc">.</span>statistic<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>t1<span class="sc">.</span>pvalue<span class="sc">:.2g}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="lire-les-désaccords-vérifier-les-extraits" class="level3" data-number="6.4.4">
+<h3 data-number="6.4.4" class="anchored" data-anchor-id="lire-les-désaccords-vérifier-les-extraits"><span class="header-section-number">6.4.4</span> Lire les désaccords, vérifier les extraits</h3>
+<p>Un kappa ne remplace pas la lecture. Les experts ne sont pas la vérité ; ils sont la référence que l’on s’est donnée, et certains désaccords se discutent.</p>
+<div id="1e2031ad" class="cell" data-execution_count="21">
 <div class="cell-output cell-output-stdout">
-<pre><code>t = 5.88, p = 1.8e-06</code></pre>
+<pre><code>[P043] experts : oui · modèle : non
+  All pension fund clients have a target for carbon reduction of the equity investments.
+  Raison du modèle : Cette phrase mentionne un objectif de réduction du carbone pour les investissements en actions, mais elle ne dit pas ce que fait l'entreprise pour atteindre cet objectif. Elle ne fait que mentionner un objectif, sans affirmer ou laisser entendre que l'entreprise fait quelque chose de bien pour l'env
+
+[P111] experts : oui · modèle : non
+  Massachusetts proposed its Clean Energy and Climate Plan to 2030, which provides details on the actions the state will undertake through the next decade to ensure the 2030 emissions limit is met.
+  Raison du modèle : Cette phrase mentionne un plan d'action proposé par le Massachusetts, mais elle ne fait aucune affirmation directe sur l'impact environnemental positif de l'entreprise ou de ses produits/services.
+
+[P007] experts : non · modèle : oui
+  In Europe, all of our pulp and paper mills fall under the EU Emissions Trading Scheme (EU ETS) and in South Africa, the government has committed to introduce a carbon tax.
+  Raison du modèle : L'entreprise mentionne des régulations environnementales (EU ETS et taxe carbone) sans préciser ce qu'elle fait de bien pour l'environnement. C'est une allégation environnementale.
+
+[P009] experts : non · modèle : oui
+  During Capital Markets Day 2020, Hydro announced a new and extended improvement ambition, now aiming to achieve improvements of NOK 8.5 billion by 2025.
+  Raison du modèle : L'entreprise affirme que ses améliorations auront un effet positif sur l'environnement, en mentionnant un objectif financier précis.
+</code></pre>
 </div>
 </div>
-<p>Nos entreprises sont rentables en moyenne, et un ROA nul serait très incompatible avec ces données. Personne n’en doutait : l’échantillon a été construit à partir d’entreprises qui ont réussi. Le test répond rigoureusement à la question posée ; il ne dit rien de la pertinence de la question.</p>
-</section>
-<section id="deux-groupes-indépendants" class="level3" data-number="6.4.2">
-<h3 data-number="6.4.2" class="anchored" data-anchor-id="deux-groupes-indépendants"><span class="header-section-number">6.4.2</span> Deux groupes indépendants</h3>
-<p>Les entreprises technologiques sont-elles plus rentables que les autres ?</p>
-<div id="c1e6d53e" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>tech <span class="op">=</span> e23.loc[e23[<span class="st">"secteur"</span>] <span class="op">==</span> <span class="st">"Technologie"</span>, <span class="st">"roa"</span>]</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>autres <span class="op">=</span> e23.loc[e23[<span class="st">"secteur"</span>] <span class="op">!=</span> <span class="st">"Technologie"</span>, <span class="st">"roa"</span>]</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>welch <span class="op">=</span> stats.ttest_ind(tech, autres, equal_var<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tech : n = </span><span class="sc">{</span><span class="bu">len</span>(tech)<span class="sc">}</span><span class="ss">, moyenne = </span><span class="sc">{</span>tech<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> · Autres : n = </span><span class="sc">{</span><span class="bu">len</span>(autres)<span class="sc">}</span><span class="ss">, moyenne = </span><span class="sc">{</span>autres<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Écart = </span><span class="sc">{</span>tech<span class="sc">.</span>mean() <span class="op">-</span> autres<span class="sc">.</span>mean()<span class="sc">:+.3f}</span><span class="ss">, t = </span><span class="sc">{</span>welch<span class="sc">.</span>statistic<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>welch<span class="sc">.</span>pvalue<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Tech : n = 7, moyenne = 0.186 · Autres : n = 25, moyenne = 0.080
-Écart = +0.106, t = 1.85, p = 0.108</code></pre>
-</div>
-</div>
-<p>L’écart est de 11 points de ROA : considérable du point de vue d’un gestionnaire. La valeur p, 0.11, dépasse pourtant le seuil conventionnel de 5 %. Les deux constats ne se contredisent pas. Le groupe technologique compte 7 entreprises seulement, et leurs ROA sont très dispersés : Nvidia et Intel n’ont presque rien en commun en 2023. <strong>Ces données ne suffisent pas à établir l’écart</strong> — ce qui ne veut pas dire que l’écart n’existe pas.</p>
-<p>Le test utilisé est celui de <strong>Welch</strong> (<code>equal_var=False</code>), qui n’exige pas que les deux groupes aient la même variance. Le test de Student classique l’exige ; rien ne la garantit ici. Quand les variances sont égales, les deux tests donnent presque la même réponse ; quand elles ne le sont pas, Welch protège. C’est le choix par défaut de ce cours.</p>
-</section>
-<section id="deux-séries-appariées" class="level3" data-number="6.4.3">
-<h3 data-number="6.4.3" class="anchored" data-anchor-id="deux-séries-appariées"><span class="header-section-number">6.4.3</span> Deux séries appariées</h3>
-<p>Tesla et Ford sont observées les mêmes années : on peut les comparer <strong>année par année</strong>, ce qui élimine tout ce que les deux entreprises partagent une année donnée (la conjoncture, les taux, la pandémie).</p>
-<div id="1a81e5ad" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>tf <span class="op">=</span> (entreprises[entreprises[<span class="st">"ticker"</span>].isin([<span class="st">"TSLA"</span>, <span class="st">"F"</span>])]</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>      .pivot(index<span class="op">=</span><span class="st">"annee"</span>, columns<span class="op">=</span><span class="st">"ticker"</span>, values<span class="op">=</span><span class="st">"marge"</span>))</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>tf[<span class="st">"ecart"</span>] <span class="op">=</span> tf[<span class="st">"TSLA"</span>] <span class="op">-</span> tf[<span class="st">"F"</span>]</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>tf.<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="12">
+<p>La consigne demandait les mots exacts de la phrase. Une ligne suffit à le vérifier.</p>
+<div id="ca9e5ebc" class="cell" data-execution_count="22">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>oui <span class="op">=</span> tout[tout[<span class="st">"allegation"</span>] <span class="op">==</span> <span class="dv">1</span>].copy()</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>oui[<span class="st">"extrait_exact"</span>] <span class="op">=</span> [<span class="bu">str</span>(e) <span class="kw">in</span> t <span class="cf">for</span> e, t <span class="kw">in</span> <span class="bu">zip</span>(oui[<span class="st">"extrait"</span>], oui[<span class="st">"texte"</span>])]</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>oui.groupby([<span class="st">"modele"</span>, <span class="st">"consigne"</span>])[<span class="st">"extrait_exact"</span>].agg(n<span class="op">=</span><span class="st">"count"</span>, part_exacte<span class="op">=</span><span class="st">"mean"</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="20">
 <div>
 
 
 <table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
-<th data-quarto-table-cell-role="th">ticker</th>
-<th data-quarto-table-cell-role="th">F</th>
-<th data-quarto-table-cell-role="th">TSLA</th>
-<th data-quarto-table-cell-role="th">ecart</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">part_exacte</th>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">annee</th>
-<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">modele</th>
+<th data-quarto-table-cell-role="th">consigne</th>
 <th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td data-quarto-table-cell-role="th">2010</td>
-<td>0.051</td>
-<td>-1.322</td>
-<td>-1.373</td>
+<td data-quarto-table-cell-role="th">apertus-8b</td>
+<td data-quarto-table-cell-role="th">v2</td>
+<td>101</td>
+<td>0.970</td>
 </tr>
 <tr class="even">
-<td data-quarto-table-cell-role="th">2011</td>
-<td>0.149</td>
-<td>-1.246</td>
-<td>-1.395</td>
+<td rowspan="2" data-quarto-table-cell-role="th" data-valign="top">qwen3:4b</td>
+<td data-quarto-table-cell-role="th">v0</td>
+<td>1</td>
+<td>1.000</td>
 </tr>
 <tr class="odd">
-<td data-quarto-table-cell-role="th">2012</td>
-<td>0.042</td>
-<td>-0.959</td>
-<td>-1.001</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2013</td>
-<td>0.081</td>
-<td>-0.037</td>
-<td>-0.118</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2014</td>
-<td>0.009</td>
-<td>-0.092</td>
-<td>-0.100</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2015</td>
-<td>0.049</td>
-<td>-0.220</td>
-<td>-0.269</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2016</td>
-<td>0.030</td>
-<td>-0.096</td>
-<td>-0.127</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2017</td>
-<td>0.049</td>
-<td>-0.167</td>
-<td>-0.216</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2018</td>
-<td>0.023</td>
-<td>-0.045</td>
-<td>-0.069</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2019</td>
-<td>0.001</td>
-<td>-0.035</td>
-<td>-0.036</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020</td>
-<td>-0.010</td>
-<td>0.023</td>
-<td>0.033</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2021</td>
-<td>0.132</td>
-<td>0.105</td>
-<td>-0.027</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2022</td>
-<td>-0.013</td>
-<td>0.155</td>
-<td>0.167</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2023</td>
-<td>0.025</td>
-<td>0.155</td>
-<td>0.130</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2024</td>
-<td>0.032</td>
-<td>0.073</td>
-<td>0.041</td>
+<td data-quarto-table-cell-role="th">v1</td>
+<td>109</td>
+<td>0.706</td>
 </tr>
 </tbody>
 </table>
@@ -800,202 +1057,125 @@ Figure&nbsp;6.2: Cent sondages de 30 personnes tirés des 944 répondants de l�
 </div>
 </div>
 </div>
-<div id="1a8b069f" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>p_tout <span class="op">=</span> stats.ttest_rel(tf[<span class="st">"TSLA"</span>], tf[<span class="st">"F"</span>])</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>p_rec <span class="op">=</span> stats.ttest_rel(tf.loc[<span class="dv">2020</span>:, <span class="st">"TSLA"</span>], tf.loc[<span class="dv">2020</span>:, <span class="st">"F"</span>])</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"2010-2024 : écart moyen </span><span class="sc">{</span>tf[<span class="st">'ecart'</span>]<span class="sc">.</span>mean()<span class="sc">:+.3f}</span><span class="ss">, p = </span><span class="sc">{</span>p_tout<span class="sc">.</span>pvalue<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"2020-2024 : écart moyen </span><span class="sc">{</span>tf<span class="sc">.</span>loc[<span class="dv">2020</span>:, <span class="st">'ecart'</span>]<span class="sc">.</span>mean()<span class="sc">:+.3f}</span><span class="ss">, p = </span><span class="sc">{</span>p_rec<span class="sc">.</span>pvalue<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="7f586116" class="cell" data-execution_count="23">
 <div class="cell-output cell-output-stdout">
-<pre><code>2010-2024 : écart moyen -0.291, p = 0.048
-2020-2024 : écart moyen +0.069, p = 0.121</code></pre>
+<pre><code>Phrase  : Our cost-effective fibre-based solutions are made from a renewable resource, and are lightweight, recyclable and biodegradable.
+Extrait : renewable resource, lightweight, recyclable and biodegradable 
+
+Phrase  : We reduced our GHG intensity to 58 g CO2e/kWh in 2020.
+Extrait : We reduced our GHG intensity to 58 g CO2e/kWh in 2:00 
+</code></pre>
 </div>
 </div>
-<p>Sur quinze ans, l’écart moyen est <strong>négatif</strong> : les pertes massives des années de démarrage de Tesla dominent la moyenne. Depuis 2020, Tesla dépasse Ford 4 années sur cinq, mais cinq années ne suffisent pas à rejeter l’égalité au seuil de 5 % (p = 0.12). « Tesla est plus rentable que Ford » est donc une phrase incomplète : il lui manque une période, une mesure et une incertitude.</p>
-<p>Elle porte aussi un piège plus subtil. Si l’on choisit la période <strong>après</strong> avoir regardé les données — parce qu’elle donne le résultat espéré —, le test ne teste plus rien : il confirme un choix déjà fait. La période se fixe avant le calcul, et se justifie par un argument (un changement de modèle d’affaires, une première année rentable), pas par la valeur p qu’elle produit.</p>
-</section>
-<section id="ce-quune-valeur-p-nest-pas" class="level3" data-number="6.4.4">
-<h3 data-number="6.4.4" class="anchored" data-anchor-id="ce-quune-valeur-p-nest-pas"><span class="header-section-number">6.4.4</span> Ce qu’une valeur p n’est pas</h3>
-<p>L’American Statistical Association a jugé nécessaire, en 2016, de rappeler six principes sur la valeur p <span class="citation" data-cites="wasserstein2016">(<a href="#ref-wasserstein2016" role="doc-biblioref">Wasserstein et Lazar 2016</a>)</span>. Quatre d’entre eux concernent directement le gestionnaire. Une valeur p mesure l’incompatibilité des données avec un modèle précis ; elle n’est <strong>pas</strong> la probabilité que l’hypothèse étudiée soit vraie ; elle ne mesure <strong>pas</strong> l’ampleur ni l’importance d’un effet ; et elle ne devrait <strong>pas</strong>, à elle seule, fonder une décision.</p>
-<p>Le contresens le plus coûteux est de lire « non significatif » comme « aucun effet ». L’exemple du secteur technologique le montre : un écart de plusieurs points, mesuré sur sept entreprises, peut ne pas être significatif tout en étant important. Le contresens symétrique — « significatif » donc « important » — n’est pas moins répandu, et une littérature entière montre comment la recherche de résultats significatifs, multipliée par la liberté de choisir ses spécifications, remplit les revues de résultats fragiles <span class="citation" data-cites="ioannidis2005">(<a href="#ref-ioannidis2005" role="doc-biblioref">Ioannidis 2005</a>)</span>. En management, Miller et Bamberger plaident pour l’inverse : publier et lire les réplications et les <strong>résultats nuls</strong> comme des découvertes à part entière <span class="citation" data-cites="millerbamberger2016">(<a href="#ref-millerbamberger2016" role="doc-biblioref">Miller et Bamberger 2016</a>)</span>.</p>
-<p>La règle de ce cours en découle : on rapporte d’abord l’<strong>écart en unités</strong>, puis son <strong>intervalle de confiance</strong>, et seulement ensuite la valeur p.</p>
-<p>Le <a href="https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/">graphique d’estimation</a> de la galerie met cette règle en image : à gauche, chaque observation des deux groupes ; à droite, l’écart de moyennes, sur un axe dont le zéro est la moyenne du premier groupe, avec la distribution bootstrap de l’écart et son intervalle. L’exemple de la galerie compare la criminalité violente des États pauvres et moins pauvres. Appliqué à nos sept entreprises technologiques, il montre aussi une limite : avec si peu d’observations, l’intervalle bootstrap, qui ne connaît que les valeurs observées, est plus étroit que celui du test de Welch. Quand deux méthodes honnêtes divergent sur un petit échantillon, la conclusion prudente l’emporte.</p>
+<p>Un extrait qui ne figure pas dans le texte est une invention : une reformulation, un collage, une année « 2020 » devenue « 2:00 ». Tout ce qu’un modèle « cite » se vérifie par programme, et l’on vérifie de la même façon qu’un chiffre ou une date qu’il rapporte figure dans le texte.</p>
 </section>
 </section>
-<section id="relier" class="level2" data-number="6.5">
-<h2 data-number="6.5" class="anchored" data-anchor-id="relier"><span class="header-section-number">6.5</span> Relier</h2>
-<section id="corrélations" class="level3" data-number="6.5.1">
-<h3 data-number="6.5.1" class="anchored" data-anchor-id="corrélations"><span class="header-section-number">6.5.1</span> Corrélations</h3>
-<p>Les entreprises qui investissent en R-D ont-elles de meilleures marges ? Le premier geste est toujours le nuage de points.</p>
-<div id="cell-fig-s06-nuage" class="cell" data-execution_count="14">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> e23.dropna(subset<span class="op">=</span>[<span class="st">"intensite_rd"</span>, <span class="st">"marge"</span>])</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.5</span>, <span class="dv">4</span>))</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>ax.scatter(x[<span class="st">"intensite_rd"</span>], x[<span class="st">"marge"</span>], color<span class="op">=</span>CL.ink)</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, r <span class="kw">in</span> x.iterrows():</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    ax.annotate(r[<span class="st">"ticker"</span>], (r[<span class="st">"intensite_rd"</span>], r[<span class="st">"marge"</span>]), fontsize<span class="op">=</span><span class="dv">8</span>,</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span>CL.muted, xytext<span class="op">=</span>(<span class="dv">3</span>, <span class="dv">3</span>), textcoords<span class="op">=</span><span class="st">"offset points"</span>)</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Intensité de R-D (R-D / ventes)"</span>)</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Marge nette"</span>)</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="reproductibilité-coût-confidentialité" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="reproductibilité-coût-confidentialité"><span class="header-section-number">6.5</span> Reproductibilité, coût, confidentialité</h2>
+<p>Pour qu’un autre puisse refaire la mesure, sept choses s’écrivent : le <strong>modèle</strong> exact (ici <code>qwen3:4b</code> et <code>Apertus-8B-Instruct-2509</code>, quantification Q4_K_M), le <strong>logiciel</strong> (Ollama 0.33.2), la <strong>date</strong> (26 novembre 2026), la <strong>consigne</strong> mot pour mot, le <strong>schéma</strong> de sortie avec l’ordre de ses champs, les <strong>réglages</strong> (température 0, graine 60439, réponse limitée à 300 jetons), et les <strong>réponses</strong> elles-mêmes. Sur 1 060 réponses, 15 étaient illisibles, coupées ou mal formées ; elles sont comptées ici comme des « non », et le dire fait partie de la méthode.</p>
+<p>La température 0 réduit le hasard. Elle ne garantit pas la même réponse sur une autre machine, avec une autre version du logiciel, ou le mois suivant chez un fournisseur qui a mis son modèle à jour. Le cache des réponses est la seule garantie : c’est lui, et non le modèle, que l’on archive avec le travail.</p>
+<p>Une API se paie au <strong>jeton</strong> (environ quatre caractères), séparément pour ce que le modèle lit et pour ce qu’il écrit. Le coût se calcule avant de lancer.</p>
+<div id="c506c8a7" class="cell" data-execution_count="24">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>jetons_lus <span class="op">=</span> (<span class="bu">len</span>(CONSIGNES[<span class="st">"v2"</span>]) <span class="op">+</span> phrases[<span class="st">"texte"</span>].<span class="bu">str</span>.<span class="bu">len</span>().mean()) <span class="op">/</span> <span class="dv">4</span>      <span class="co"># par phrase</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>jetons_ecrits <span class="op">=</span> <span class="dv">150</span>                                                              <span class="co"># raison, verdict, extrait</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cout(n_textes, prix_lu, prix_ecrit):</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""En dollars ; prix par million de jetons."""</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n_textes <span class="op">*</span> (jetons_lus <span class="op">*</span> prix_lu <span class="op">+</span> jetons_ecrits <span class="op">*</span> prix_ecrit) <span class="op">/</span> <span class="fl">1e6</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"265 phrases"</span>: [cout(<span class="dv">265</span>, <span class="fl">0.10</span>, <span class="fl">0.50</span>), cout(<span class="dv">265</span>, <span class="dv">4</span>, <span class="dv">20</span>)],</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"100 000 paragraphes"</span>: [cout(<span class="dv">100_000</span>, <span class="fl">0.10</span>, <span class="fl">0.50</span>), cout(<span class="dv">100_000</span>, <span class="dv">4</span>, <span class="dv">20</span>)],</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>}, index<span class="op">=</span>[<span class="st">"petit modèle hébergé (0,10 $ / 0,50 $)"</span>, <span class="st">"grand modèle hébergé (4 $ / 20 $)"</span>]).<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">265 phrases</th>
+<th data-quarto-table-cell-role="th">100 000 paragraphes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">petit modèle hébergé (0,10 $ / 0,50 $)</td>
+<td>0.03</td>
+<td>10.07</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">grand modèle hébergé (4 $ / 20 $)</td>
+<td>1.07</td>
+<td>402.81</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Ce sont des ordres de grandeur, avec des tarifs publics de novembre 2026 ; un modèle qui « réfléchit » avant de répondre écrit davantage. On relit la page de tarifs le jour où l’on lance, et l’on essaie sur cinquante textes avant d’en envoyer cent mille.</p>
+<p>Enfin, envoyer un texte à une API, c’est le confier à un tiers. Un rapport 10-K est déjà public. Des avis de clients, des messages de forums ou des profils contiennent des renseignements personnels. Des entrevues, des sondages ou les documents d’une entreprise partenaire ne partent chez un fournisseur que si le consentement et l’entente le prévoient ; sinon, on reste sur un modèle local. Trois questions se posent au fournisseur : conserve-t-il les textes, combien de temps, et s’en sert-il pour entraîner ses modèles ?</p>
+</section>
+<section id="utiliser-une-variable-mesurée-avec-erreur" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="utiliser-une-variable-mesurée-avec-erreur"><span class="header-section-number">6.6</span> Utiliser une variable mesurée avec erreur</h2>
+<p>La question de stratégie était : quelle part de ce que les entreprises disent de l’environnement est une allégation ? La réponse dépend de l’instrument.</p>
+<div id="cell-fig-s06-parts" class="cell" data-execution_count="25">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> part_et_ic(x, tirages<span class="op">=</span><span class="dv">2_000</span>):</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.asarray(x)</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> rng.choice(x, (tirages, <span class="bu">len</span>(x))).mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x.mean(), <span class="op">*</span>np.percentile(b, [<span class="fl">2.5</span>, <span class="fl">97.5</span>])</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>mesures <span class="op">=</span> {<span class="st">"Experts"</span>: phrases[<span class="st">"expert"</span>]}</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (m, c), g <span class="kw">in</span> tout.groupby([<span class="st">"modele"</span>, <span class="st">"consigne"</span>]):</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    mesures[<span class="ss">f"</span><span class="sc">{</span>m<span class="sc">}</span><span class="ss"> · </span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> g[<span class="st">"allegation"</span>]</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.4</span>, <span class="fl">3.4</span>))</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, (nom, x) <span class="kw">in</span> <span class="bu">enumerate</span>(mesures.items()):</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    p, bas, haut <span class="op">=</span> part_et_ic(x)</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>    coul <span class="op">=</span> CL.ink <span class="cf">if</span> nom <span class="op">==</span> <span class="st">"Experts"</span> <span class="cf">else</span> CL.accent</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    ax.plot([<span class="dv">100</span> <span class="op">*</span> bas, <span class="dv">100</span> <span class="op">*</span> haut], [i, i], color<span class="op">=</span>coul, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>    ax.plot(<span class="dv">100</span> <span class="op">*</span> p, i, <span class="st">"o"</span>, color<span class="op">=</span>coul, ms<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">100</span> <span class="op">*</span> phrases[<span class="st">"expert"</span>].mean(), color<span class="op">=</span>CL.muted, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="bu">len</span>(mesures)), <span class="bu">list</span>(mesures))</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>ax.invert_yaxis()</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Part des phrases codées « allégation » (%)"</span>)</span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
-<div id="fig-s06-nuage" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-s06-parts" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-s06-nuage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-06_files/figure-html/fig-s06-nuage-output-1.png" class="img-fluid figure-img">
+<div aria-describedby="fig-s06-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="seance-06_files/figure-html/fig-s06-parts-output-1.png" class="img-fluid figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-nuage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.3: Intensité de R-D et marge nette en 2023, pour les entreprises qui publient leur R-D.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: Part des 265 phrases codées « allégation environnementale », selon les experts et selon quatre mesures automatiques. Intervalles bootstrap à 95 %. Source : phrases et codage des experts, Stammbach et al.&nbsp;(2023) ; réponses des modèles, calculs du cours.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<div id="a628cbd4" class="cell" data-execution_count="15">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>pear <span class="op">=</span> stats.pearsonr(x[<span class="st">"intensite_rd"</span>], x[<span class="st">"marge"</span>])</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>spear <span class="op">=</span> stats.spearmanr(x[<span class="st">"intensite_rd"</span>], x[<span class="st">"marge"</span>])</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"n = </span><span class="sc">{</span><span class="bu">len</span>(x)<span class="sc">}</span><span class="ss"> · Pearson r = </span><span class="sc">{</span>pear<span class="sc">.</span>statistic<span class="sc">:+.3f}</span><span class="ss"> (p = </span><span class="sc">{</span>pear<span class="sc">.</span>pvalue<span class="sc">:.2f}</span><span class="ss">) · Spearman rho = </span><span class="sc">{</span>spear<span class="sc">.</span>statistic<span class="sc">:+.3f}</span><span class="ss"> (p = </span><span class="sc">{</span>spear<span class="sc">.</span>pvalue<span class="sc">:.2f}</span><span class="ss">)"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Selon l’instrument, la part d’allégations va de zéro à bien plus que celle des experts ; les deux mesures utilisables la surestiment d’une dizaine de points. Les intervalles de la <a href="#fig-s06-parts" class="quarto-xref">Figure&nbsp;<span>6.1</span></a> disent l’incertitude d’échantillonnage. Ils ne disent rien de l’erreur de mesure : une mesure fausse a un intervalle étroit autour d’une valeur fausse.</p>
+<p>Dans un travail de recherche, la variable ne s’arrête pas là : on calcule une part d’allégations par entreprise, puis on la relie à autre chose. Le fichier ne dit pas de quelle entreprise vient chaque phrase ; on peut néanmoins voir l’arithmétique à l’œuvre en formant 33 « rapports » fictifs de huit phrases.</p>
+<div id="83b4e37f" class="cell" data-execution_count="26">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>modele, consigne <span class="op">=</span> resultats[<span class="st">"kappa"</span>].idxmax()</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> (tout[(tout[<span class="st">"modele"</span>] <span class="op">==</span> modele) <span class="op">&amp;</span> (tout[<span class="st">"consigne"</span>] <span class="op">==</span> consigne)]</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>     .sample(frac<span class="op">=</span><span class="dv">1</span>, random_state<span class="op">=</span><span class="dv">60</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"rapport"</span>] <span class="op">=</span> m.index <span class="op">//</span> <span class="dv">8</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>par_rapport <span class="op">=</span> m[m[<span class="st">"rapport"</span>] <span class="op">&lt;</span> <span class="dv">33</span>].groupby(<span class="st">"rapport"</span>)[[<span class="st">"expert"</span>, <span class="st">"allegation"</span>]].mean()</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> par_rapport[<span class="st">"expert"</span>].corr(par_rapport[<span class="st">"allegation"</span>])</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Corrélation entre la part selon les experts et la part selon le modèle : </span><span class="sc">{</span>r<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>n = 23 · Pearson r = +0.054 (p = 0.81) · Spearman rho = +0.123 (p = 0.58)</code></pre>
+<pre><code>Corrélation entre la part selon les experts et la part selon le modèle : 0.54</code></pre>
 </div>
 </div>
-<p>La corrélation de <strong>Pearson</strong> mesure une relation linéaire, et une seule observation extrême peut la fabriquer ou l’effacer. Celle de <strong>Spearman</strong> travaille sur les rangs : elle mesure une relation monotone, quelle qu’en soit la forme, et résiste aux extrêmes. Ici, sur 23 entreprises, les deux sont proches de zéro (r = +0.05, rho = +0.12) : en 2023, on ne détecte <strong>aucune relation</strong> entre intensité de R-D et marge nette. Neuf entreprises n’entrent pas dans ce calcul, parce qu’elles ne publient pas de ligne de R-D ; la réponse ne porte que sur celles qui le font.</p>
-<div id="cell-fig-s06-corr" class="cell" data-execution_count="16">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"roa"</span>, <span class="st">"marge"</span>, <span class="st">"intensite_rd"</span>, <span class="st">"chiffre_affaires"</span>, <span class="st">"actifs_totaux"</span>]</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">5.6</span>, <span class="fl">4.2</span>))</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>sns.heatmap(e23[cols].corr(method<span class="op">=</span><span class="st">"spearman"</span>), annot<span class="op">=</span><span class="va">True</span>, fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>, cbar<span class="op">=</span><span class="va">False</span>, ax<span class="op">=</span>ax)</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"x"</span>, rotation<span class="op">=</span><span class="dv">30</span>)</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">False</span>)</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div id="fig-s06-corr" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-s06-corr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-06_files/figure-html/fig-s06-corr-output-1.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-corr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.4: Corrélations de Spearman entre cinq variables, 2023.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</section>
-<section id="une-première-régression" class="level3" data-number="6.5.2">
-<h3 data-number="6.5.2" class="anchored" data-anchor-id="une-première-régression"><span class="header-section-number">6.5.2</span> Une première régression</h3>
-<p>La régression linéaire simple résume le nuage par une droite :</p>
-<p><span class="math display">\[
-\text{ROA}_i = \beta_0 + \beta_1 \times \text{intensité R-D}_i + \varepsilon_i
-\]</span></p>
-<div id="319566b4" class="cell" data-execution_count="17">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> smf.ols(<span class="st">"roa ~ intensite_rd"</span>, data<span class="op">=</span>e23.dropna(subset<span class="op">=</span>[<span class="st">"intensite_rd"</span>, <span class="st">"roa"</span>])).fit()</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.summary().tables[<span class="dv">1</span>])</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R² = </span><span class="sc">{</span>m<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">, n = </span><span class="sc">{</span><span class="bu">int</span>(m.nobs)<span class="sc">}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>================================================================================
-                   coef    std err          t      P&gt;|t|      [0.025      0.975]
---------------------------------------------------------------------------------
-Intercept        0.1090      0.034      3.226      0.004       0.039       0.179
-intensite_rd    -0.0288      0.198     -0.145      0.886      -0.441       0.383
-================================================================================
-R² = 0.001, n = 23</code></pre>
-</div>
-</div>
-<p>Le coefficient de <code>intensite_rd</code> est la variation du ROA associée à une hausse d’<strong>une unité</strong> d’intensité de R-D — soit cent points de pourcentage ; pour un point, on le divise par cent. Ici il vaut -0.029, son intervalle de confiance contient largement zéro et le R² est quasi nul. La régression dit, avec d’autres mots, ce que disait la corrélation.</p>
-</section>
-</section>
-<section id="corrélation-nest-pas-causalité" class="level2" data-number="6.6">
-<h2 data-number="6.6" class="anchored" data-anchor-id="corrélation-nest-pas-causalité"><span class="header-section-number">6.6</span> Corrélation n’est pas causalité</h2>
-<p>Même une corrélation solide n’autoriserait pas la recommandation « investissez en R-D pour être plus rentable ». Trois histoires produisent la même corrélation : la R-D crée des produits rentables (<strong>causalité</strong>) ; les entreprises rentables peuvent se permettre la R-D (<strong>causalité inverse</strong>) ; un troisième facteur, comme le <strong>secteur</strong>, détermine les deux (<strong>variable confondante</strong>). La régression ne choisit pas entre elles. C’est le dispositif de recherche qui le fait — et c’est l’objet des articles discutés aux séances 7 à 11.</p>
-<section id="un-panel-nest-pas-un-échantillon-plus-grand" class="level3" data-number="6.6.1">
-<h3 data-number="6.6.1" class="anchored" data-anchor-id="un-panel-nest-pas-un-échantillon-plus-grand"><span class="header-section-number">6.6.1</span> Un panel n’est pas un échantillon plus grand</h3>
-<p>Il est tentant d’empiler les quinze années pour gagner des observations.</p>
-<div id="3f0d9409" class="cell" data-execution_count="18">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>panel <span class="op">=</span> entreprises.dropna(subset<span class="op">=</span>[<span class="st">"intensite_rd"</span>, <span class="st">"roa"</span>])</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>naif <span class="op">=</span> smf.ols(<span class="st">"roa ~ intensite_rd"</span>, data<span class="op">=</span>panel).fit()</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>grappe <span class="op">=</span> smf.ols(<span class="st">"roa ~ intensite_rd"</span>, data<span class="op">=</span>panel).fit(</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: panel[<span class="st">"ticker"</span>]})</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(naif.nobs)<span class="sc">}</span><span class="ss"> lignes, </span><span class="sc">{</span>panel[<span class="st">'ticker'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> entreprises"</span>)</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Naïf     : coef = </span><span class="sc">{</span>naif<span class="sc">.</span>params[<span class="st">'intensite_rd'</span>]<span class="sc">:+.3f}</span><span class="ss">, ET = </span><span class="sc">{</span>naif<span class="sc">.</span>bse[<span class="st">'intensite_rd'</span>]<span class="sc">:.3f}</span><span class="ss">, p = </span><span class="sc">{</span>naif<span class="sc">.</span>pvalues[<span class="st">'intensite_rd'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Grappes  : coef = </span><span class="sc">{</span>grappe<span class="sc">.</span>params[<span class="st">'intensite_rd'</span>]<span class="sc">:+.3f}</span><span class="ss">, ET = </span><span class="sc">{</span>grappe<span class="sc">.</span>bse[<span class="st">'intensite_rd'</span>]<span class="sc">:.3f}</span><span class="ss">, p = </span><span class="sc">{</span>grappe<span class="sc">.</span>pvalues[<span class="st">'intensite_rd'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>343 lignes, 24 entreprises
-Naïf     : coef = -0.167, ET = 0.041, p = 0.000
-Grappes  : coef = -0.167, ET = 0.186, p = 0.369</code></pre>
-</div>
-</div>
-<p>Les 343 lignes ne sont pas 343 informations indépendantes : elles viennent de 24 entreprises, et Apple en 2022 ressemble beaucoup à Apple en 2023. L’erreur type naïve l’ignore et se montre trop optimiste (p = 5e-05). En <strong>regroupant les erreurs par entreprise</strong> (<code>cov_type="cluster"</code>), le coefficient ne change pas, mais l’erreur type est multipliée par 4.6 et la valeur p passe à 0.37. Le résultat « significatif » disparaît.</p>
-</section>
-<section id="contrôler-le-secteur" class="level3" data-number="6.6.2">
-<h3 data-number="6.6.2" class="anchored" data-anchor-id="contrôler-le-secteur"><span class="header-section-number">6.6.2</span> Contrôler le secteur</h3>
-<div id="0ef7148c" class="cell" data-execution_count="19">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>secteur <span class="op">=</span> smf.ols(<span class="st">"roa ~ intensite_rd + C(secteur)"</span>, data<span class="op">=</span>panel).fit(</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: panel[<span class="st">"ticker"</span>]})</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Avec secteur : coef = </span><span class="sc">{</span>secteur<span class="sc">.</span>params[<span class="st">'intensite_rd'</span>]<span class="sc">:+.3f}</span><span class="ss">, p = </span><span class="sc">{</span>secteur<span class="sc">.</span>pvalues[<span class="st">'intensite_rd'</span>]<span class="sc">:.2g}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Avec secteur : coef = -0.421, p = 2.4e-09</code></pre>
-</div>
-</div>
-<p><code>C(secteur)</code> ajoute une constante par secteur : on compare désormais les observations <strong>à l’intérieur</strong> de leur secteur. Le coefficient passe de -0.17 à -0.42, et devient nettement différent de zéro. À secteur égal, les observations (entreprise-année) à forte intensité de R-D vont avec un ROA <strong>plus faible</strong>. Le secteur masquait donc une relation négative.</p>
-<p>Le <a href="https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/">graphique de coefficients</a> de la galerie résume ces trois estimations d’un coup d’œil : un point par modèle, son intervalle, une ligne verticale à zéro (<a href="#fig-s06-coefs" class="quarto-xref">Figure&nbsp;<span>6.5</span></a>).</p>
-<div id="cell-fig-s06-coefs" class="cell" data-fig-height="2.8" data-fig-width="6.5" data-execution_count="20">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>modeles <span class="op">=</span> {<span class="st">"Panel naïf"</span>: naif, <span class="st">"Erreurs par entreprise"</span>: grappe, <span class="st">"+ secteur"</span>: secteur}</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.5</span>, <span class="fl">2.8</span>))</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, (nom, m) <span class="kw">in</span> <span class="bu">enumerate</span>(modeles.items()):</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> m.params[<span class="st">"intensite_rd"</span>]</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    bas_c, haut_c <span class="op">=</span> m.conf_int().loc[<span class="st">"intensite_rd"</span>]</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> BLEU <span class="cf">if</span> m.pvalues[<span class="st">"intensite_rd"</span>] <span class="op">&lt;</span> <span class="fl">0.05</span> <span class="cf">else</span> <span class="st">"#AEAEB2"</span></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    ax.hlines(i, bas_c, haut_c, color<span class="op">=</span>c, lw<span class="op">=</span><span class="fl">2.5</span>)</span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    ax.scatter(b, i, s<span class="op">=</span><span class="dv">70</span>, color<span class="op">=</span>c, edgecolor<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="fl">1.5</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span>GRIS, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="bu">len</span>(modeles)), <span class="bu">list</span>(modeles))</span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="bu">len</span>(modeles) <span class="op">-</span> <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>)</span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Effet de l'intensité de R-D sur le ROA, IC 95 %"</span>)</span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"x"</span>)<span class="op">;</span> ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, visible<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div id="fig-s06-coefs" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-s06-coefs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-06_files/figure-html/fig-s06-coefs-output-1.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-coefs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.5: Le coefficient de l’intensité de R-D sur le ROA dans trois modèles, avec son intervalle de confiance à 95 %. Adapté de PyStatlas, « Graphique de coefficients ».
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div id="cell-fig-s06-tesla" class="cell" data-execution_count="21">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.5</span>, <span class="dv">4</span>))</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>ax.scatter(panel[<span class="st">"intensite_rd"</span>], panel[<span class="st">"roa"</span>], color<span class="op">=</span>CL.muted, s<span class="op">=</span><span class="dv">12</span>, label<span class="op">=</span><span class="st">"autres entreprises-années"</span>)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> panel[panel[<span class="st">"ticker"</span>] <span class="op">==</span> <span class="st">"TSLA"</span>]</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>ax.scatter(t[<span class="st">"intensite_rd"</span>], t[<span class="st">"roa"</span>], color<span class="op">=</span>CL.warn, s<span class="op">=</span><span class="dv">30</span>, label<span class="op">=</span><span class="st">"Tesla"</span>)</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, r <span class="kw">in</span> t[t[<span class="st">"annee"</span>] <span class="op">&lt;=</span> <span class="dv">2012</span>].iterrows():</span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="bu">int</span>(r[<span class="st">"annee"</span>]), (r[<span class="st">"intensite_rd"</span>], r[<span class="st">"roa"</span>]), fontsize<span class="op">=</span><span class="dv">8</span>,</span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span>CL.warn, xytext<span class="op">=</span>(<span class="dv">4</span>, <span class="dv">0</span>), textcoords<span class="op">=</span><span class="st">"offset points"</span>)</span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Intensité de R-D"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"ROA"</span>)</span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div id="fig-s06-tesla" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-s06-tesla-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="seance-06_files/figure-html/fig-s06-tesla-output-1.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-s06-tesla-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.6: Intensité de R-D et ROA, toutes les années. Les premières années de Tesla, en rouge, se situent loin du reste du nuage.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>Faut-il en conclure que la R-D détruit de la rentabilité ? Non. Le graphique montre d’où vient une partie de la relation : des entreprises en phase de démarrage, comme Tesla avant 2013, dépensent beaucoup en R-D par rapport à des ventes encore faibles et perdent de l’argent. La causalité va peut-être de la <strong>phase de croissance</strong> à la fois vers la R-D et vers les pertes. Un coefficient n’est jamais plus solide que le nuage dont il vient.</p>
-</section>
+<p>Les erreurs phrase à phrase deviennent du bruit dans la variable de chaque rapport, et la corrélation avec la « vraie » part n’est que de 0,54. Une variable explicative bruitée tire en général le coefficient d’une régression vers zéro ; et si le modèle se trompe plus souvent pour un type d’entreprise — un secteur, un style de rédaction, une langue —, le biais peut aller dans n’importe quel sens. D’où la question à poser à toute mesure par LLM : <strong>l’erreur dépend-elle de ce que j’étudie ?</strong></p>
 </section>
 <section id="ce-que-lon-peut-écrire" class="level2" data-number="6.7">
 <h2 data-number="6.7" class="anchored" data-anchor-id="ce-que-lon-peut-écrire"><span class="header-section-number">6.7</span> Ce que l’on peut écrire</h2>
-<p>Le travail de ce chapitre se résume en phrases que l’on peut défendre, et en phrases que l’on ne peut pas écrire.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1009,40 +1189,40 @@ Figure&nbsp;6.6: Intensité de R-D et ROA, toutes les années. Les premières an
 </thead>
 <tbody>
 <tr class="odd">
-<td>Dans un échantillon de 32 grandes entreprises américaines, en 2023, on ne détecte pas de relation entre intensité de R-D et rentabilité.</td>
-<td>La R-D ne sert à rien.</td>
+<td>Sur 265 phrases codées par des experts, notre mesure atteint un kappa de 0,64 ; modèle, consigne, schéma et date sont en annexe.</td>
+<td>Le modèle détecte les allégations environnementales.</td>
 </tr>
 <tr class="even">
-<td>À secteur égal, les entreprises-années à forte intensité de R-D ont un ROA plus faible, sur 2010-2024.</td>
-<td>Réduire la R-D augmenterait la rentabilité.</td>
+<td>Selon cette mesure, 38% des phrases sont des allégations ; les experts en voient 25%.</td>
+<td>38% de ce que disent les entreprises est une allégation.</td>
 </tr>
 <tr class="odd">
-<td>Depuis 2020, la marge de Tesla dépasse celle de Ford quatre années sur cinq ; l’écart n’est pas statistiquement établi.</td>
-<td>Tesla est plus rentable que Ford.</td>
+<td>L’entreprise A formule plus d’allégations par page que l’entreprise B.</td>
+<td>L’entreprise A fait de l’écoblanchiment.</td>
 </tr>
 </tbody>
 </table>
-<p>La colonne de gauche est moins spectaculaire. C’est la seule qui survit à un lecteur attentif.</p>
+<p>La dernière ligne est la plus importante. Une allégation n’est pas un mensonge. Pour parler d’écoblanchiment, il faut la confronter à ce que l’entreprise fait — ses émissions, ses investissements —, et c’est l’objet du cas de la séance 9.</p>
 <div class="step">
-<p><strong>Pour aller plus loin.</strong> Le travail 2 des « premiers pas » demande exactement cet exercice sur une question que vous choisissez : une source importée avec Python, des statistiques descriptives interprétées, deux graphiques, un test lu honnêtement, et un fichier de code qui reproduit chaque chiffre. Consigne : <code>06-statistiques-de-base/PREMIERS-PAS-TRAVAIL-2.md</code>.</p>
+<p><strong>Pour votre travail.</strong> Si la proposition du travail individuel, à remettre avant la séance 7, passe par des textes, elle répond à quatre questions : d’où viennent les textes et avez-vous le droit de les collecter ; combien y en a-t-il ; comment validerez-vous la mesure (combien de textes codés à la main, par qui, avec quel accord visé) ; combien cela coûtera, en dollars et en heures — avec un plan B si l’accord est faible : un dictionnaire de mots-clés, moins fin mais transparent, ou un échantillon plus petit entièrement codé à la main.</p>
 </div>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
-<div id="ref-ioannidis2005" class="csl-entry" role="listitem">
-Ioannidis, John P. A. 2005. <span>«&nbsp;Why Most Published Research Findings Are False&nbsp;»</span>. <em>PLoS Medicine</em> 2 (8): e124. <a href="https://doi.org/10.1371/journal.pmed.0020124">https://doi.org/10.1371/journal.pmed.0020124</a>.
+<div id="ref-cohen1960" class="csl-entry" role="listitem">
+Cohen, Jacob. 1960. <span>«&nbsp;A Coefficient of Agreement for Nominal Scales&nbsp;»</span>. <em>Educational and Psychological Measurement</em> 20 (1): 37‑46. <a href="https://doi.org/10.1177/001316446002000104">https://doi.org/10.1177/001316446002000104</a>.
 </div>
-<div id="ref-millerbamberger2016" class="csl-entry" role="listitem">
-Miller, C. Chet, et Peter Bamberger. 2016. <span>«&nbsp;Exploring Emergent and Poorly Understood Phenomena in the Strangest of Places: The Footprint of Discovery in Replications, Meta-Analyses, and Null Findings&nbsp;»</span>. <em>Academy of Management Discoveries</em> 2 (4): 313‑19. <a href="https://doi.org/10.5465/amd.2016.0115">https://doi.org/10.5465/amd.2016.0115</a>.
+<div id="ref-gentzkow2019" class="csl-entry" role="listitem">
+Gentzkow, Matthew, Bryan Kelly, et Matt Taddy. 2019. <span>«&nbsp;Text as Data&nbsp;»</span>. <em>Journal of Economic Literature</em> 57 (3): 535‑74. <a href="https://doi.org/10.1257/jel.20181020">https://doi.org/10.1257/jel.20181020</a>.
 </div>
-<div id="ref-anes1996" class="csl-entry" role="listitem">
-Rosenstone, Steven J., Donald R. Kinder, Warren E. Miller, et National Election Studies. 2016. <span>«&nbsp;<span>ANES</span> 1996 Time Series Study (<span>ICPSR</span> 6896; Version 6) [Data set]&nbsp;»</span>. Inter-university Consortium for Political; Social Research. <a href="https://doi.org/10.3886/ICPSR06896.v6">https://doi.org/10.3886/ICPSR06896.v6</a>.
+<div id="ref-loughran2011" class="csl-entry" role="listitem">
+Loughran, Tim, et Bill McDonald. 2011. <span>«&nbsp;When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks&nbsp;»</span>. <em>The Journal of Finance</em> 66 (1): 35‑65. <a href="https://doi.org/10.1111/j.1540-6261.2010.01625.x">https://doi.org/10.1111/j.1540-6261.2010.01625.x</a>.
+</div>
+<div id="ref-stammbach2023" class="csl-entry" role="listitem">
+Stammbach, Dominik, Nicolas Webersinke, Julia Anna Bingler, Mathias Kraus, et Markus Leippold. 2023. <span>«&nbsp;Environmental Claims Detection&nbsp;»</span>. <a href="https://doi.org/10.48550/arXiv.2209.00507">https://doi.org/10.48550/arXiv.2209.00507</a>.
 </div>
 <div id="ref-warin2026statlas" class="csl-entry" role="listitem">
 Warin, Thierry. 2026. <span>«&nbsp;PyStatlas: A Python Gallery of Statistical Graphics for the Social Sciences&nbsp;»</span>. <a href="https://warint.github.io/pystatlas/" class="uri">https://warint.github.io/pystatlas/</a>.
-</div>
-<div id="ref-wasserstein2016" class="csl-entry" role="listitem">
-Wasserstein, Ronald L., et Nicole A. Lazar. 2016. <span>«&nbsp;The ASA Statement on p-Values: Context, Process, and Purpose&nbsp;»</span>. <em>The American Statistician</em> 70 (2): 129‑33. <a href="https://doi.org/10.1080/00031305.2016.1154108">https://doi.org/10.1080/00031305.2016.1154108</a>.
 </div>
 </div>
 </section>
@@ -1454,13 +1634,13 @@ Wasserstein, Ronald L., et Nicole A. Lazar. 2016. <span>«&nbsp;The ASA Statemen
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./seance-05.html" class="pagination-link" aria-label="Représenter les données">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Représenter les données</span></span>
+      <a href="./seance-05.html" class="pagination-link" aria-label="Statistiques et régression : du test t aux données de panel">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistiques et régression : du test t aux données de panel</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./seances-07-13.html" class="pagination-link" aria-label="Des outils aux questions : les séances 7 à 13">
-        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : les séances 7 à 13</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./autres-seances.html" class="pagination-link" aria-label="Des outils aux questions : cas, coaching et travail individuel">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : cas, coaching et travail individuel</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 3 : Avant la séance</h1>
-  <p class="subtitle">D’où viennent les données — et comment les faire venir jusqu’à vous ?</p>
+  <p class="subtitle">Le DataFrame et l’importation des données</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1071,12 +1071,12 @@ Thierry Warin, PhD
 <h2>Plan · Avant le cours</h2>
 <ol type="1">
 <li>Ce qu’il faut faire, et combien de temps cela prend</li>
-<li>Lire l’article</li>
-<li>Préparer votre identité pour la SEC</li>
-<li>(Facultatif) Obtenir une clé d’API FRED</li>
-<li>Régler les certificats (macOS)</li>
+<li>Lire : McKinney, sur le DataFrame et sur le chargement des données</li>
+<li>Revoir quatre notions de gestion, ouvrir les données</li>
+<li>Votre identité pour la SEC ; les certificats (macOS)</li>
+<li><strong>Demander votre compte WRDS</strong> — à faire dès aujourd’hui</li>
 <li>Tester l’accès aux sources</li>
-<li>Autovérification, et l’IA comme partenaire</li>
+<li>Autovérification, et l’IA pour se préparer</li>
 </ol>
 </section>
 <section id="à-quoi-sert-la-séance-3" class="slide level2 scrollable">
@@ -1085,23 +1085,23 @@ Thierry Warin, PhD
 <div class="column" style="width:33%;">
 <h3 id="la-stratégie">La stratégie</h3>
 <ul>
-<li>Traduire « Tesla est-elle bonne pour l’environnement ? » en <strong>liste de données</strong> à réunir</li>
+<li>Distinguer <strong>taille</strong> (résultat net) et <strong>performance</strong> (marge, ROA, ROE)</li>
+<li>Dire pourquoi un classement change quand on change de mesure</li>
 <li>Savoir d’où vient chaque chiffre : producteur, unité, date, licence</li>
-<li>Juger si une source est assez fiable pour une décision</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="le-python">Le Python</h3>
 <ul>
-<li><code>pd.read_csv</code> avec <code>sep</code>, <code>decimal</code>, <code>encoding</code>, <code>usecols</code>, <code>dtype</code>, <code>nrows</code></li>
-<li><code>requests.get</code> : code de statut, JSON, paramètres, en-têtes</li>
-<li><code>pd.read_sql</code> sur SQLite, et DuckDB sur un fichier CSV</li>
+<li>Sélectionner, filtrer, créer des colonnes, <code>groupby().agg()</code></li>
+<li><code>pd.read_csv</code> et ses options ; <code>requests.get</code> et le JSON</li>
+<li><code>pd.read_sql</code>, DuckDB, et le paquet <code>wrds</code></li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="la-méthode">La méthode</h3>
 <ul>
-<li>Télécharger <strong>une fois</strong>, relire en local ensuite (le cache)</li>
-<li>Ne jamais écrire une clé d’API ou un courriel dans le code</li>
-<li>Tenir une <strong>fiche de provenance</strong> pour chaque source</li>
+<li>Vérifier la <strong>forme</strong> d’un résultat après chaque opération</li>
+<li>Télécharger <strong>une fois</strong>, relire en local (le cache)</li>
+<li>Ne jamais écrire une clé, un mot de passe ou un courriel dans le code</li>
 </ul>
 </div></div>
 </section>
@@ -1110,106 +1110,176 @@ Thierry Warin, PhD
 <h1>Avant la séance</h1>
 
 </section>
-<section id="doù-viennent-les-données-et-comment-les-faire-venir-jusquà-vous" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>D’où viennent les données — et comment les faire venir jusqu’à vous ?</h3>
+<section id="quelles-entreprises-créent-le-plus-de-valeur-et-doù-viennent-les-chiffres" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Quelles entreprises créent le plus de valeur — et d’où viennent les chiffres ?</h3>
 </section>
 <section id="ce-quil-faut-faire-et-combien-de-temps-cela-prend" class="slide level2 scrollable">
 <h2>Ce qu’il faut faire, et combien de temps cela prend</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <tbody>
 <tr class="odd">
 <td><strong>1</strong></td>
-<td>Lire l’article</td>
-<td>45 min</td>
-</tr>
-<tr class="even">
-<td><strong>2</strong></td>
-<td>Définir votre <code>SEC_USER_AGENT</code></td>
-<td>5 min</td>
-</tr>
-<tr class="odd">
-<td><strong>3</strong></td>
-<td>(Facultatif) Clé d’API FRED</td>
-<td>5 min</td>
-</tr>
-<tr class="even">
-<td><strong>4</strong></td>
-<td>Régler les certificats (macOS seulement)</td>
-<td>2 min</td>
-</tr>
-<tr class="odd">
-<td><strong>5</strong></td>
-<td>Exécuter le test d’accès aux sources</td>
+<td><strong>Demander votre compte WRDS</strong> (l’approbation prend quelques jours)</td>
 <td>10 min</td>
 </tr>
 <tr class="even">
+<td><strong>2</strong></td>
+<td>Lire McKinney (2022), chapitres 5 et 6</td>
+<td>60 min</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td>Revoir quatre ratios ; ouvrir <code>data/entreprises.csv</code></td>
+<td>20 min</td>
+</tr>
+<tr class="even">
+<td><strong>4</strong></td>
+<td>Définir votre <code>SEC_USER_AGENT</code> ; régler les certificats (macOS)</td>
+<td>10 min</td>
+</tr>
+<tr class="odd">
+<td><strong>5</strong></td>
+<td>Installer le paquet <code>wrds</code> ; tester l’accès aux sources</td>
+<td>15 min</td>
+</tr>
+<tr class="even">
 <td><strong>6</strong></td>
-<td>Autovérification</td>
+<td>Autovérification, par écrit</td>
 <td>15 min</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>La pratique suppose que <strong>chaque source répond</strong> sur votre machine. Un certificat manquant ou une SEC qui refuse votre requête, cela se règle à la maison, pas pendant l’atelier.</p>
+<p>Le cours suppose que votre environnement de la séance 2 fonctionne. Si <code>verifier_environnement.py</code> affichait encore un <strong>ÉCHEC</strong>, réglez-le d’abord. Un certificat manquant ou une SEC qui refuse votre requête, cela se règle à la maison, pas pendant l’atelier.</p>
 </div>
 </section>
-<section id="lire-larticle" class="slide level2 scrollable">
-<h2>1 · Lire l’article</h2>
-<p><strong>Bosma et van Witteloostuijn (2024), <em>Machine learning in international business</em></strong>, <em>Journal of International Business Studies</em>, 55(6), 676–702.</p>
-<div class="muted">
-<p><a href="https://doi.org/10.1057/s41267-024-00687-6">Lire l’article</a> — accès par la bibliothèque de HEC Montréal</p>
+<section id="demander-votre-compte-wrds" class="slide level2 scrollable">
+<h2>1 · Demander votre compte WRDS</h2>
+<p><em>Wharton Research Data Services</em> donne accès à <strong>Compustat</strong> (états financiers) et à <strong>CRSP</strong> (cours et rendements), les bases de référence de la recherche en stratégie et en finance. HEC Montréal y est abonnée.</p>
+<ol type="1">
+<li>Ouvrez <a href="https://wrds-www.wharton.upenn.edu/register/" class="uri">https://wrds-www.wharton.upenn.edu/register/</a></li>
+<li>Choisissez <strong>HEC Montréal</strong> comme établissement, et inscrivez-vous avec votre courriel <strong><span class="citation" data-cites="hec.ca">@hec.ca</span></strong></li>
+<li>La demande est approuvée par le représentant WRDS de l’École : comptez <strong>quelques jours</strong></li>
+<li>À la première connexion, activez l’authentification à deux facteurs que WRDS demande</li>
+</ol>
+<div class="warn">
+<p>Faites-le <strong>aujourd’hui</strong>. Sans compte approuvé, vous suivrez la démonstration WRDS sans pouvoir la refaire — et votre projet en aura probablement besoin.</p>
 </div>
-<p>Lisez pour l’<strong>argument</strong>, pas pour la technique. Notez quatre choses :</p>
+<div class="muted">
+<p>En cas de difficulté : le service de la bibliothèque de HEC Montréal gère les accès aux bases de données.</p>
+</div>
+</section>
+<section id="lire" class="slide level2 scrollable">
+<h2>2 · Lire</h2>
+<p><strong>McKinney, W. (2022).</strong> <em>Python for Data Analysis</em>, 3ᵉ éd., O’Reilly — en accès libre :</p>
+<ul>
+<li>chapitre 5, « Getting Started with pandas » : <a href="https://wesmckinney.com/book/pandas-basics" class="uri">https://wesmckinney.com/book/pandas-basics</a></li>
+<li>chapitre 6, « Data Loading, Storage, and File Formats » : <a href="https://wesmckinney.com/book/accessing-data" class="uri">https://wesmckinney.com/book/accessing-data</a></li>
+</ul>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
 <col style="width: 50%">
 </colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Annotez</th>
+</tr>
+</thead>
 <tbody>
 <tr class="odd">
 <td><strong>1</strong></td>
-<td>La question de recherche, en une phrase</td>
+<td>La différence entre une Series et un DataFrame, en une phrase</td>
 </tr>
 <tr class="even">
 <td><strong>2</strong></td>
-<td>Les <strong>sources de données</strong> que les auteurs citent : lesquelles sont nouvelles ?</td>
+<td>À quoi sert l’index</td>
 </tr>
 <tr class="odd">
 <td><strong>3</strong></td>
-<td>L’élément de preuve le plus fort</td>
+<td>Trois options de <code>read_csv</code> que vous ne connaissiez pas</td>
 </tr>
 <tr class="even">
 <td><strong>4</strong></td>
-<td>Une limite que vous soulèveriez comme évaluateur·rice</td>
+<td>Ce que renvoie une API web, et dans quel format</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section id="votre-identité-pour-la-sec" class="slide level2 scrollable">
-<h2>2 · Votre identité pour la SEC</h2>
-<p>La SEC (le régulateur boursier américain) sert gratuitement tous les états financiers déposés. Elle exige que chaque programme qui l’interroge <strong>s’identifie</strong> : votre nom et <strong>votre</strong> courriel.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href></a><span class="co"># macOS / Linux : ajoutez cette ligne à ~/.zshrc, puis rouvrez le terminal</span></span>
-<span id="cb1-2"><a href></a><span class="bu">export</span> <span class="va">SEC_USER_AGENT</span><span class="op">=</span><span class="st">&quot;Prénom Nom prenom.nom@hec.ca&quot;</span></span>
-<span id="cb1-3"><a href></a></span>
-<span id="cb1-4"><a href></a><span class="co"># Windows (PowerShell), puis rouvrez le terminal</span></span>
-<span id="cb1-5"><a href></a><span class="ex">setx</span> SEC_USER_AGENT <span class="st">&quot;Prénom Nom prenom.nom@hec.ca&quot;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Vérifiez : <code>echo $SEC_USER_AGENT</code> (macOS) ou <code>echo $env:SEC_USER_AGENT</code> (Windows).</p>
-<div class="warn">
-<p>Votre courriel va dans une <strong>variable d’environnement</strong>, jamais dans un script que vous partagez ou que vous remettez. Le code le lira avec <code>os.environ[&quot;SEC_USER_AGENT&quot;]</code>.</p>
+<div class="muted">
+<p>Pour aller plus loin : McKinney (2010), l’article qui a présenté pandas (<a href="https://doi.org/10.25080/Majora-92bf1922-00a">doi:10.25080/Majora-92bf1922-00a</a>) ; Bosma et van Witteloostuijn (2024), sur les nouvelles sources de données en affaires internationales (<a href="https://doi.org/10.1057/s41267-024-00687-6">doi:10.1057/s41267-024-00687-6</a>).</p>
 </div>
 </section>
-<section id="facultatif-une-clé-dapi-fred" class="slide level2 scrollable">
-<h2>3 · (Facultatif) Une clé d’API FRED</h2>
-<p>FRED, la base de la Réserve fédérale de St. Louis, sert plus de 800 000 séries économiques : prix du pétrole, taux d’intérêt, production industrielle. L’accès demande une <strong>clé gratuite</strong>.</p>
-<ol type="1">
-<li>Créez un compte sur <a href="https://fred.stlouisfed.org/" class="uri">https://fred.stlouisfed.org/</a></li>
-<li>Demandez une clé : <a href="https://fred.stlouisfed.org/docs/api/api_key.html" class="uri">https://fred.stlouisfed.org/docs/api/api_key.html</a></li>
-<li>Rangez-la dans une variable d’environnement, comme pour la SEC :</li>
-</ol>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href></a><span class="bu">export</span> <span class="va">FRED_API_KEY</span><span class="op">=</span><span class="st">&quot;votre-cle&quot;</span>        <span class="co"># macOS / Linux, dans ~/.zshrc</span></span>
-<span id="cb2-2"><a href></a><span class="ex">setx</span> FRED_API_KEY <span class="st">&quot;votre-cle&quot;</span>          <span class="co"># Windows</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="quatre-notions-de-gestion" class="slide level2 scrollable">
+<h2>3 · Quatre notions de gestion</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ratio</th>
+<th>Formule</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Marge nette</strong></td>
+<td>résultat net / chiffre d’affaires</td>
+<td>Que reste-t-il de chaque dollar vendu ?</td>
+</tr>
+<tr class="even">
+<td><strong>ROA</strong></td>
+<td>résultat net / actifs totaux</td>
+<td>Que rapporte chaque dollar d’actifs ?</td>
+</tr>
+<tr class="odd">
+<td><strong>ROE</strong></td>
+<td>résultat net / capitaux propres</td>
+<td>Que rapporte chaque dollar des actionnaires ?</td>
+</tr>
+<tr class="even">
+<td><strong>Intensité R-D</strong></td>
+<td>dépenses de R-D / chiffre d’affaires</td>
+<td>Quelle part des ventes va à l’innovation ?</td>
+</tr>
+</tbody>
+</table>
 <div class="muted">
-<p>Le cours montrera l’appel ; la pratique ne l’exige pas. Si vous l’avez, vous pourrez ajouter le prix du pétrole à votre dossier.</p>
+<p>Si l’une vous est peu familière, demandez à votre assistant IA un exemple chiffré — puis refaites le calcul vous-même.</p>
+</div>
+</section>
+<section id="ouvrir-les-données" class="slide level2 scrollable">
+<h2>3 · Ouvrir les données</h2>
+<p>Dans VS Code, à la racine du dépôt, <code>.venv</code> activé :</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href></a></span>
+<span id="cb1-3"><a href></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises.csv&quot;</span>)</span>
+<span id="cb1-4"><a href></a><span class="bu">print</span>(entreprises.shape)</span>
+<span id="cb1-5"><a href></a><span class="bu">print</span>(entreprises.head())</span>
+<span id="cb1-6"><a href></a><span class="bu">print</span>(entreprises[<span class="st">&quot;secteur&quot;</span>].value_counts())</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Notez <strong>trois observations</strong> : quelles colonnes ont des valeurs manquantes ? dans quelle unité sont les montants ? une ligne représente-t-elle une entreprise, ou autre chose ?</p>
+<p>Puis ouvrez <code>data/entreprises_fr.csv</code> dans un <strong>éditeur de texte</strong> (pas Excel) et regardez la première ligne.</p>
+</section>
+<section id="votre-identité-pour-la-sec" class="slide level2 scrollable">
+<h2>4 · Votre identité pour la SEC</h2>
+<p>La SEC (le régulateur boursier américain) sert gratuitement tous les états financiers déposés. Elle exige que chaque programme qui l’interroge <strong>s’identifie</strong> : votre nom et <strong>votre</strong> courriel.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href></a><span class="co"># macOS / Linux : ajoutez cette ligne à ~/.zshrc, puis rouvrez le terminal</span></span>
+<span id="cb2-2"><a href></a><span class="bu">export</span> <span class="va">SEC_USER_AGENT</span><span class="op">=</span><span class="st">&quot;Prénom Nom prenom.nom@hec.ca&quot;</span></span>
+<span id="cb2-3"><a href></a></span>
+<span id="cb2-4"><a href></a><span class="co"># Windows (PowerShell), puis rouvrez le terminal</span></span>
+<span id="cb2-5"><a href></a><span class="ex">setx</span> SEC_USER_AGENT <span class="st">&quot;Prénom Nom prenom.nom@hec.ca&quot;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Vérifiez : <code>echo $SEC_USER_AGENT</code> (macOS) ou <code>echo $env:SEC_USER_AGENT</code> (Windows). Relancez VS Code : il lit les variables d’environnement à son démarrage.</p>
+<div class="warn">
+<p>Votre courriel va dans une <strong>variable d’environnement</strong>, jamais dans un script que vous partagez ou que vous remettez. Le code le lira avec <code>os.environ[&quot;SEC_USER_AGENT&quot;]</code>.</p>
 </div>
 </section>
 <section id="les-certificats-macos-seulement" class="slide level2 scrollable">
@@ -1220,54 +1290,66 @@ Thierry Warin, PhD
 <p>Finder → <strong>Applications</strong> → <strong>Python 3.x</strong> → double-cliquez <strong><code>Install Certificates.command</code></strong></p>
 <p><strong>Correctif d’un soir</strong>, dans le terminal où vous lancez Python :</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href></a><span class="bu">export</span> <span class="va">SSL_CERT_FILE</span><span class="op">=</span><span class="va">$(</span><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import certifi; print(certifi.where())&quot;</span><span class="va">)</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Si <code>verifier_environnement.py</code> (séance 1) affichait <strong>ÉCHEC</strong> sur la ligne « CSV en ligne », c’est ce problème.</p>
+<p>Si <code>verifier_environnement.py</code> (séance 2) affichait <strong>ÉCHEC</strong> sur la ligne « CSV en ligne », c’est ce problème.</p>
+</section>
+<section id="installer-le-paquet-wrds" class="slide level2 scrollable">
+<h2>5 · Installer le paquet <code>wrds</code></h2>
+<p>Dans le terminal, <code>.venv</code> activé :</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt       <span class="co"># apporte psycopg2-binary et sqlalchemy</span></span>
+<span id="cb5-2"><a href></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">--no-deps</span> wrds</span>
+<span id="cb5-3"><a href></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import wrds, pandas; print(pandas.__version__)&quot;</span>     <span class="co"># doit afficher 3.x</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="warn">
+<p>N’oubliez pas <code>--no-deps</code>. La version 3.5 du paquet <code>wrds</code> réclame pandas &lt; 2.3 : installée sans cette option, elle <strong>rétrograde</strong> le pandas 3 du cours, et une partie du code des séances cesse de fonctionner.</p>
+</div>
+<p>Si votre compte est déjà approuvé, la première connexion se fait ainsi (elle propose de créer le fichier <code>.pgpass</code>, qui range votre mot de passe <strong>hors</strong> du projet) :</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href></a><span class="im">import</span> wrds</span>
+<span id="cb6-2"><a href></a>db <span class="op">=</span> wrds.Connection(wrds_username<span class="op">=</span><span class="st">&quot;votre_identifiant&quot;</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="tester-laccès-aux-sources" class="slide level2 scrollable">
 <h2>5 · Tester l’accès aux sources</h2>
 <p>Depuis la racine du dépôt, <code>.venv</code> activé, exécutez ce bloc (un fichier <code>test_sources.py</code>) :</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a><span class="im">import</span> os, requests, pandas <span class="im">as</span> pd</span>
-<span id="cb5-2"><a href></a></span>
-<span id="cb5-3"><a href></a>ua <span class="op">=</span> os.environ.get(<span class="st">&quot;SEC_USER_AGENT&quot;</span>)</span>
-<span id="cb5-4"><a href></a><span class="bu">print</span>(<span class="st">&quot;SEC_USER_AGENT défini :&quot;</span>, ua <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>)</span>
-<span id="cb5-5"><a href></a></span>
-<span id="cb5-6"><a href></a>r <span class="op">=</span> requests.get(<span class="st">&quot;https://api.worldbank.org/v2/country/CAN?format=json&quot;</span>, timeout<span class="op">=</span><span class="dv">15</span>)</span>
-<span id="cb5-7"><a href></a><span class="bu">print</span>(<span class="st">&quot;Banque mondiale :&quot;</span>, r.status_code)</span>
-<span id="cb5-8"><a href></a></span>
-<span id="cb5-9"><a href></a>r <span class="op">=</span> requests.get(<span class="st">&quot;https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json&quot;</span>,</span>
-<span id="cb5-10"><a href></a>                 headers<span class="op">=</span>{<span class="st">&quot;User-Agent&quot;</span>: ua <span class="kw">or</span> <span class="st">&quot;test&quot;</span>}, timeout<span class="op">=</span><span class="dv">30</span>)</span>
-<span id="cb5-11"><a href></a><span class="bu">print</span>(<span class="st">&quot;SEC EDGAR :&quot;</span>, r.status_code)</span>
-<span id="cb5-12"><a href></a></span>
-<span id="cb5-13"><a href></a>co2 <span class="op">=</span> pd.read_csv(<span class="st">&quot;https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv&quot;</span>,</span>
-<span id="cb5-14"><a href></a>                  nrows<span class="op">=</span><span class="dv">5</span>)</span>
-<span id="cb5-15"><a href></a><span class="bu">print</span>(<span class="st">&quot;Our World in Data :&quot;</span>, co2.shape)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Attendu : <code>True</code>, <code>200</code>, <code>200</code>, <code>(5, 79)</code> ou un nombre de colonnes voisin.</p>
-</section>
-<section id="concepts-à-revoir" class="slide level2 scrollable">
-<h2>6 · Concepts à revoir</h2>
-<ul>
-<li><strong>Un fichier texte n’est qu’une suite d’octets.</strong> L’<em>encodage</em> (UTF-8, Windows-1252) dit quel octet représente quel caractère. Un <code>é</code> devenu <code>Ã©</code> est un problème d’encodage.</li>
-<li><strong>Liste et dictionnaire</strong> (séance 1) : le JSON d’une API n’est rien d’autre que des listes et des dictionnaires imbriqués.</li>
-<li><strong>Une clé</strong> est une colonne qui identifie une ligne : <code>ticker</code> + <code>annee</code> dans <code>entreprises.csv</code>, <code>iso3</code> + <code>annee</code> dans <code>pays.csv</code>.</li>
-</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href></a><span class="im">import</span> os, requests, pandas <span class="im">as</span> pd</span>
+<span id="cb7-2"><a href></a></span>
+<span id="cb7-3"><a href></a>ua <span class="op">=</span> os.environ.get(<span class="st">&quot;SEC_USER_AGENT&quot;</span>)</span>
+<span id="cb7-4"><a href></a><span class="bu">print</span>(<span class="st">&quot;SEC_USER_AGENT défini :&quot;</span>, ua <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>)</span>
+<span id="cb7-5"><a href></a></span>
+<span id="cb7-6"><a href></a>r <span class="op">=</span> requests.get(<span class="st">&quot;https://api.worldbank.org/v2/country/CAN?format=json&quot;</span>, timeout<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb7-7"><a href></a><span class="bu">print</span>(<span class="st">&quot;Banque mondiale :&quot;</span>, r.status_code)</span>
+<span id="cb7-8"><a href></a></span>
+<span id="cb7-9"><a href></a>r <span class="op">=</span> requests.get(<span class="st">&quot;https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json&quot;</span>,</span>
+<span id="cb7-10"><a href></a>                 headers<span class="op">=</span>{<span class="st">&quot;User-Agent&quot;</span>: ua <span class="kw">or</span> <span class="st">&quot;test&quot;</span>}, timeout<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb7-11"><a href></a><span class="bu">print</span>(<span class="st">&quot;SEC EDGAR :&quot;</span>, r.status_code)</span>
+<span id="cb7-12"><a href></a></span>
+<span id="cb7-13"><a href></a>co2 <span class="op">=</span> pd.read_csv(<span class="st">&quot;https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv&quot;</span>,</span>
+<span id="cb7-14"><a href></a>                  nrows<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb7-15"><a href></a><span class="bu">print</span>(<span class="st">&quot;Our World in Data :&quot;</span>, co2.shape)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Attendu : <code>True</code>, <code>200</code>, <code>200</code>, <code>(5, 79)</code> ou un nombre de colonnes voisin. Sinon, apportez la sortie en classe.</p>
 </section>
 <section id="autovérification" class="slide level2 scrollable">
-<h2>Autovérification</h2>
-<p>Répondez <strong>par écrit</strong> avant le cours. Vous ne les remettez pas, mais le cours suppose que vous les avez tentées.</p>
+<h2>6 · Autovérification</h2>
+<p>Répondez <strong>par écrit</strong>. Vous ne remettez rien, mais le cours suppose que vous avez essayé.</p>
 <ol type="1">
-<li>Ouvrez <code>data/entreprises_fr.csv</code> dans un éditeur de texte (pas Excel). Quel est le séparateur de colonnes ? Le séparateur décimal ?</li>
-<li>Que veut dire un code de statut <code>404</code> ? <code>429</code> ? <code>200</code> ?</li>
-<li>Pourquoi ne faut-il <strong>jamais</strong> écrire une clé d’API dans un script versionné sur GitHub ?</li>
-<li>Dans <code>data/strategie.db</code>, quelles colonnes permettent de relier la table <code>entreprises</code> à la table <code>pays</code> ?</li>
+<li><code>df[&quot;ventes&quot;]</code> et <code>df[[&quot;ventes&quot;]]</code> : quelle différence de type, et pourquoi ?</li>
+<li>Pourquoi écrit-on <code>(a &gt; 0) &amp; (b &lt; 5)</code> et non <code>a &gt; 0 and b &lt; 5</code> ?</li>
+<li>Une entreprise a des capitaux propres négatifs et un profit positif. Que vaut son ROE, et que vaut-il comme information ?</li>
+<li>Walmart n’a aucune valeur dans la colonne <code>rd</code>. Doit-on la remplacer par 0 ?</li>
+<li>Quel est le séparateur de colonnes de <code>data/entreprises_fr.csv</code> ? Le séparateur décimal ?</li>
+<li>Que veulent dire les codes de statut <code>200</code>, <code>404</code>, <code>429</code> ?</li>
+<li>Pourquoi ne faut-il <strong>jamais</strong> écrire une clé d’API ou un mot de passe dans un script versionné ?</li>
 </ol>
 </section>
-<section id="lia-comme-partenaire-de-préparation" class="slide level2 scrollable">
-<h2>L’IA comme partenaire de préparation</h2>
-<p>Demandez-lui d’<strong>expliquer</strong>, de vous <strong>interroger</strong>, de <strong>vous contredire</strong>. Vérifiez tout ce qu’elle dit contre la documentation.</p>
+<section id="lia-générative-pour-se-préparer" class="slide level2 scrollable">
+<h2>L’IA générative pour se préparer</h2>
+<p>Demandez-lui d’<strong>expliquer</strong>, de vous <strong>interroger</strong>, de <strong>vous contredire</strong> :</p>
 <ul>
+<li>« Explique la différence entre <code>.loc</code> et <code>.iloc</code> dans pandas avec un tableau de trois entreprises. Ne me donne pas plus de six lignes de code. »</li>
+<li>« Pose-moi cinq questions sur <code>groupby</code> dans pandas, une à la fois, et corrige mes réponses. »</li>
 <li>« Explique-moi ce qu’est une API REST avec une analogie de restaurant, puis donne-moi les limites de l’analogie. »</li>
 <li>« Voici le JSON renvoyé par une API (je colle les 20 premières lignes). Décris sa structure : où sont les données, où sont les métadonnées ? »</li>
-<li>« Quelle est la différence entre UTF-8 et Windows-1252, et pourquoi Excel produit-il encore des fichiers en Windows-1252 ? »</li>
 </ul>
+<div class="warn">
+<p>Le code d’une IA vise souvent une ancienne version de pandas (<code>df.append</code>, <code>SettingWithCopyWarning</code>) et <strong>invente</strong> volontiers des noms de tables ou de colonnes WRDS. Vérifiez contre la documentation : <code>db.describe_table(...)</code> fait foi, pas l’IA.</p>
+</div>
 <blockquote>
 <p><strong>Règle permanente du cours.</strong> Chaque fois que l’IA intervient dans un travail remis, vous indiquez ce que vous lui avez demandé et <strong>ce que vous avez vérifié, et comment</strong>.</p>
 </blockquote>

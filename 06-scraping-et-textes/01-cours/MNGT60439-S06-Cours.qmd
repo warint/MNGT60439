@@ -1,0 +1,1129 @@
+---
+title: "Séance 6 : Web scraping et analyse de textes par LLM"
+subtitle: "Collecter ce que les entreprises écrivent, et mesurer ce qu'elles disent"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+jupyter: mngt60439
+execute:
+  echo: true
+  warning: false
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 06 · Thierry Warin, PhD · HEC Montréal"
+---
+
+```{python}
+#| include: false
+# Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
+import os, sys
+os.chdir("../..")
+sys.path.insert(0, "slides")
+import json
+import re
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from bs4 import BeautifulSoup
+from plotstyle import setup, CL
+plt = setup()
+pd.set_option("display.max_colwidth", 70)
+pd.set_option("display.width", 140)
+
+DONNEES = Path("06-scraping-et-textes/02-pratique/donnees")
+PAGES = DONNEES / "pages"
+
+_phrases = pd.read_csv(DONNEES / "allegations_env.csv")
+_rep = pd.read_csv(DONNEES / "classements_llm.csv")
+_rep["allegation"] = _rep["allegation"].astype(str).eq("True").astype(int)
+_large = _rep.pivot(index="id", columns=["modele", "consigne"], values="allegation")
+_large.columns = [f"{m} · {c}" for m, c in _large.columns]
+_t = _phrases.merge(_large, on="id")
+
+
+def _kappa(a, b):
+    po = (a == b).mean()
+    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return (po - pe) / (1 - pe)
+
+
+_acc = {c: (_t[c] == _t["expert"]).mean() for c in _large.columns}
+_kap = {c: _kappa(_t[c], _t["expert"]) for c in _large.columns}
+_part = {c: _t[c].mean() for c in _large.columns}
+_Q0, _Q1, _Q2, _A2 = "qwen3:4b · v0", "qwen3:4b · v1", "qwen3:4b · v2", "apertus-8b · v2"
+_runs = [_Q0, _Q1, _Q2, _A2]
+_n = len(_t)
+_n_oui = int(_t["expert"].sum())
+```
+
+## Plan · La séance {.center .scrollable}
+
+1. Les textes sont des données — à condition de les collecter et de les mesurer
+2. Collecter : API d'abord, corpus publié ensuite, scraping en dernier
+3. HTML en cinq minutes ; `requests` et `BeautifulSoup`
+4. Collecter poliment : règles, débit, cache
+5. D'un texte à une variable : la consigne, le schéma, la fonction `classer`
+6. Valider : accord, kappa, sensibilité à la consigne, extraits vérifiés
+7. Reproductibilité, coût, confidentialité
+8. Utiliser une variable mesurée avec erreur
+9. Vers la proposition (avant la séance 7)
+
+## À quoi sert la séance 6 {.scrollable}
+::::: columns
+
+:::: {.column width="33%"}
+
+### La stratégie
+
+- Ce qu'une entreprise **écrit** — rapport annuel, communiqué, site web — est une trace de sa stratégie
+- Séparer l'entreprise qui **parle** d'environnement de celle qui **affirme** quelque chose : le point de départ du cas sur l'écoblanchiment (séance 9)
+
+::::
+
+:::: {.column width="33%"}
+
+### Le Python
+
+- `requests`, `BeautifulSoup`, sélecteurs CSS, `pd.read_html`
+- Une fonction `classer(texte) -> dict`, la même quel que soit le fournisseur du modèle
+- Un cache sur disque, pour les pages comme pour les réponses
+
+::::
+
+:::: {.column width="33%"}
+
+### La méthode
+
+- Collecter légalement, poliment, et une seule fois
+- Une mesure produite par un LLM se **valide** contre un codage humain
+- Documenter modèle, version, date et consigne ; chiffrer le coût
+- Lire un résultat en sachant que la variable est mesurée avec erreur
+
+::::
+
+:::::
+
+# Les textes sont des données {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Où nous en sommes {.scrollable}
+
+Aux séances 2 à 5, les données étaient des **nombres** : ventes, actifs, cours boursiers,
+rendements anormaux. Mais une grande part de ce qu'une entreprise révèle de sa stratégie est
+écrite en toutes lettres.
+
+> « Tesla est bonne pour l'environnement. » — la manchette de la séance 2.
+
+Tesla le dit elle-même, comme presque toutes les grandes entreprises. La question de stratégie
+devient :
+
+::: {.step}
+**Quand une entreprise parle d'environnement, affirme-t-elle quelque chose — et peut-on confier
+la lecture de milliers de phrases à une machine ?**
+:::
+
+::: {.muted}
+La séance 9 (ESG et écoblanchiment) demandera si celles qui affirment le plus sont celles qui
+polluent le moins. Aujourd'hui, on construit la mesure.
+:::
+
+## Deux problèmes, deux moitiés de séance {.scrollable}
+
+| | Le problème | L'outil | Le piège |
+|---|---|---|---|
+| **1 · Collecter** | Les textes sont sur le web, pas dans un CSV | API, puis `requests` + `BeautifulSoup` | Collecter ce que l'on n'a pas le droit de collecter, ou sans pouvoir le refaire |
+| **2 · Mesurer** | Personne ne lira 100 000 paragraphes | Un modèle de langage (LLM) et une consigne | Croire la machine sans l'avoir comparée à un lecteur humain |
+
+::: {.warn}
+Ni l'un ni l'autre n'est de l'apprentissage automatique au sens où l'on entraînerait un modèle.
+On **utilise** un modèle existant comme on emploierait un assistant de recherche : avec un livre
+de codes, et un contrôle de qualité.
+:::
+
+# Collecter {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Trois façons d'obtenir des textes, dans cet ordre {.scrollable}
+
+| Ordre | Voie | Quand | Exemple |
+|---|---|---|---|
+| **1** | **Une API** | Le site en offre une | SEC EDGAR (`data.sec.gov`), Banque mondiale — séance 3 |
+| **2** | **Un corpus déjà publié** | Des chercheurs ont fait le travail, et l'ont documenté | Les 265 phrases codées de Stammbach et al. (2023) |
+| **3** | **Le web scraping** | Rien d'autre n'existe, et le site le permet | La page d'un rapport, un site d'entreprise |
+
+Une API est un **contrat** : des champs nommés, une documentation, des limites affichées. Une page
+web est une **mise en page** : elle change sans prévenir, et votre programme casse.
+
+::: {.step}
+Avant d'écrire une ligne de scraping, cherchez dix minutes : « *nom du site* API », « *nom du
+site* dataset ». C'est le meilleur rendement horaire de la séance.
+:::
+
+## API d'abord : la liste des dépôts d'Apple à la SEC {.scrollable}
+
+À la séance 3, on a interrogé l'API de la SEC pour des **chiffres**. La même API donne la liste de
+tous les **documents** déposés par une entreprise.
+
+```{python}
+# requests.get("https://data.sec.gov/submissions/CIK0000320193.json", headers=ENTETES).json()
+depots = json.loads((PAGES / "sec_submissions_AAPL.json").read_text())
+
+recents = pd.DataFrame(depots["filings"]["recent"])
+rapports = recents[recents["form"] == "10-K"]
+rapports[["filingDate", "reportDate", "form", "primaryDocument"]].head(4)
+```
+
+::: {.muted}
+`{python} f"{len(recents):,}".replace(",", " ")` dépôts récents pour `{python} depots["name"]`, dont
+`{python} len(rapports)` rapports annuels (10-K). La réponse est enregistrée dans le dépôt : la
+diapositive se construit sans réseau.
+:::
+
+## De la liste au document {.scrollable}
+
+L'adresse d'un document se construit à partir de trois champs de l'API :
+
+```{python}
+k = rapports.iloc[0]
+cik = int(depots["cik"])
+numero = k["accessionNumber"].replace("-", "")
+url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{numero}/{k['primaryDocument']}"
+print(url)
+```
+
+Ce document n'est plus du JSON : c'est une **page HTML** de plusieurs mégaoctets — le rapport
+annuel tel que vous le liriez dans un navigateur. L'API s'arrête ici ; le scraping commence.
+
+::: {.warn}
+Un programme qui demande cette page **sans dire qui il est** reçoit `403 Forbidden` : la SEC exige
+un `User-Agent` qui vous identifie. On y revient dans dix minutes.
+:::
+
+# HTML en cinq minutes {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Une page web est un arbre de balises {.scrollable}
+
+::::: columns
+
+:::: {.column width="55%"}
+
+```html
+<a class="card" href="../distributions/raincloud/">
+  <div class="card-body">
+    <span class="kicker">Distributions</span>
+    <h3>Graphique en nuage de pluie</h3>
+    <p>Demi-violon, boîte à moustaches et
+       points bruts par groupe.</p>
+  </div>
+</a>
+```
+
+::::
+
+:::: {.column width="45%"}
+
+| | |
+|---|---|
+| **Balise** | `<a>`, `<h3>`, `<p>` |
+| **Attribut** | `href="…"`, `class="…"` |
+| **Texte** | ce qui est entre `<h3>` et `</h3>` |
+| **Imbrication** | le `<h3>` est **dans** le `<div>`, qui est **dans** le `<a>` |
+
+::::
+
+:::::
+
+Un **sélecteur CSS** désigne des éléments par leur balise, leur classe ou leur place :
+
+| Sélecteur | Désigne |
+|---|---|
+| `h3` | toutes les balises `<h3>` |
+| `a.card` | les balises `<a>` de classe `card` |
+| `a.card h3` | les `<h3>` situés **à l'intérieur** d'un `a.card` |
+
+::: {.muted}
+Dans le navigateur : clic droit → **Inspecter**. C'est l'outil de travail du scraping.
+:::
+
+## `requests` télécharge, `BeautifulSoup` lit {.scrollable}
+
+Terrain d'exercice : la galerie PyStatlas des séances 4 et 5 — un site que l'on connaît, et dont
+l'auteur est d'accord.
+
+```{python}
+#| eval: false
+import requests
+from bs4 import BeautifulSoup
+
+ENTETES = {"User-Agent": "MNGT60439-cours/1.0 (HEC Montréal ; votre.courriel@hec.ca)"}
+url = "https://warint.github.io/pystatlas/fr/distributions/index.html"
+
+reponse = requests.get(url, headers=ENTETES, timeout=30)
+reponse.raise_for_status()          # s'arrête si le serveur répond 403, 404, 500…
+html = reponse.text
+```
+
+```{python}
+html = (PAGES / "pystatlas_distributions.htm").read_text(encoding="utf-8")   # la page enregistrée
+soupe = BeautifulSoup(html, "lxml")
+
+print(soupe.select_one("h1").get_text(strip=True))
+print(len(soupe.select("a.card")), "vignettes")
+```
+
+::: {.check}
+Le nombre de vignettes est-il celui que vous aviez compté à la pré-séance ?
+:::
+
+## D'une vignette à une ligne {.scrollable}
+
+```{python}
+vignette = soupe.select_one("a.card")           # la première
+
+print(vignette.select_one("h3").get_text(strip=True))   # le texte d'une balise
+print(vignette.select_one("p").get_text(strip=True))
+print(vignette["href"])                                  # la valeur d'un attribut
+```
+
+Trois gestes suffisent pour presque tout :
+
+| Geste | Rend |
+|---|---|
+| `soupe.select("a.card")` | la **liste** de tous les éléments qui correspondent |
+| `element.select_one("h3")` | le **premier** — ou `None` s'il n'y en a pas |
+| `.get_text(strip=True)` · `["href"]` | le texte · un attribut |
+
+::: {.warn}
+`select_one` rend `None` quand la page n'a pas la forme attendue, et `None.get_text()` plante.
+C'est une bonne nouvelle : mieux vaut un programme qui s'arrête qu'un tableau silencieusement faux.
+:::
+
+## De la page au DataFrame {.scrollable}
+
+```{python}
+def lire_vignettes(html: str) -> list[dict]:
+    """Une ligne par graphique de la page."""
+    soupe = BeautifulSoup(html, "lxml")
+    famille = soupe.select_one("h1").get_text(strip=True)
+    return [{"famille": famille,
+             "titre": v.select_one("h3").get_text(strip=True),
+             "resume": v.select_one("p").get_text(strip=True),
+             "url": v["href"]}
+            for v in soupe.select("a.card")]
+
+pd.DataFrame(lire_vignettes(html))
+```
+
+::: {.step}
+Une fonction par **type de page** : elle reçoit du HTML, elle rend des lignes. Le téléchargement
+est ailleurs. On peut ainsi la tester sur une page enregistrée, sans réseau.
+:::
+
+## Plusieurs pages : la pagination est une boucle {.scrollable}
+
+```{python}
+familles = ["distributions", "group-comparisons", "correlation",
+            "regression-models", "inference-uncertainty"]
+
+lignes = []
+for f in familles:
+    # url = f"https://warint.github.io/pystatlas/fr/{f}/index.html"
+    page = (PAGES / f"pystatlas_{f}.htm").read_text(encoding="utf-8")
+    lignes += lire_vignettes(page)
+
+galerie = pd.DataFrame(lignes)
+galerie.groupby("famille").size()
+```
+
+Les adresses suivent un **motif** : `…/fr/{famille}/index.html`, `…?page=2`, `…&start=40`. Trouver
+le motif — dans la barre d'adresse, en cliquant sur « page suivante » — est la moitié du travail.
+
+::: {.muted}
+`{python} len(galerie)` graphiques, `{python} galerie["famille"].nunique()` familles, quatre colonnes : un
+tableau de données ordinaire, que l'on sait manipuler depuis la séance 3.
+:::
+
+## Quand la page contient un vrai tableau : `pd.read_html` {.scrollable}
+
+```{python}
+from io import StringIO
+
+html_tableau = """
+<table>
+  <tr><th>Entreprise</th><th>Exercice</th><th>Rapport</th></tr>
+  <tr><td>Apple</td><td>2024</td><td>10-K</td></tr>
+  <tr><td>Tesla</td><td>2024</td><td>10-K</td></tr>
+</table>"""
+
+pd.read_html(StringIO(html_tableau))[0]
+```
+
+`pd.read_html` rend la **liste** de tous les `<table>` d'une page, chacun en DataFrame. Pour un
+tableau de Wikipédia ou d'un organisme statistique, c'est souvent tout ce qu'il faut.
+
+::: {.warn}
+Deux limites. Beaucoup de « tableaux » à l'écran ne sont pas des `<table>` — comme les vignettes
+de la galerie. Et une page construite par JavaScript après son chargement n'a presque rien dans
+son HTML : cherchez alors l'API que la page interroge elle-même (onglet **Réseau** de l'inspecteur).
+:::
+
+# Collecter poliment {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Ce que l'on a le droit de faire {.scrollable}
+
+Qu'une page soit **publique** ne veut pas dire que l'on peut en faire ce que l'on veut.
+
+| Question | Où regarder | Exemple |
+|---|---|---|
+| Le site accepte-t-il les robots ? | `https://site/robots.txt` | `Disallow: /recherche/` |
+| Que disent les conditions d'utilisation ? | Bas de page : « Conditions », « Terms » | interdiction de la collecte automatisée |
+| Le contenu est-il protégé ? | Droit d'auteur, licence | un article de presse **oui** ; un dépôt à la SEC est du domaine public |
+| Y a-t-il des renseignements personnels ? | Loi 25 (Québec), LPRPDE, RGPD | noms, courriels, avis signés, profils |
+| Mon comité d'éthique doit-il le savoir ? | Politique de votre université | dès que des personnes sont identifiables |
+
+::: {.warn}
+`robots.txt` n'est pas une loi : c'est la volonté affichée du site. La contourner, comme
+contourner un mur de connexion ou un captcha, change la nature de ce que vous faites — et de ce
+que vous pourrez publier.
+:::
+
+## Lire `robots.txt` en Python {.scrollable}
+
+```{python}
+from urllib.robotparser import RobotFileParser
+
+robots = RobotFileParser()
+# robots.set_url("https://warint.github.io/pystatlas/robots.txt"); robots.read()
+robots.parse((PAGES / "pystatlas_robots.txt").read_text().splitlines())    # le fichier enregistré
+
+print((PAGES / "pystatlas_robots.txt").read_text())
+print("Autorisé :", robots.can_fetch("MNGT60439-cours", "https://warint.github.io/pystatlas/fr/distributions/"))
+```
+
+::: {.muted}
+`Allow: /` pour tous les robots : la galerie est ouverte. Beaucoup de sites sont plus
+restrictifs — et certains ne le disent que dans leurs conditions d'utilisation.
+:::
+
+## Dire qui l'on est : le `User-Agent` {.scrollable}
+
+Chaque requête porte un en-tête `User-Agent`. Par défaut, `requests` envoie
+`python-requests/2.x` : anonyme, et souvent refusé.
+
+```python
+ENTETES = {"User-Agent": "Prénom Nom votre.courriel@hec.ca"}     # remplacez par les vôtres
+requests.get(url, headers=ENTETES, timeout=30)
+```
+
+La SEC en fait une règle écrite : un `User-Agent` qui **nomme une personne joignable**, et **dix
+requêtes par seconde au plus**. En préparant cette séance, le programme du cours a demandé un
+rapport 10-K avec un `User-Agent` sans adresse de contact :
+
+```text
+requests.exceptions.HTTPError: 403 Client Error: Forbidden for url:
+https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm
+```
+
+::: {.step}
+La réponse correcte à un `403` n'est pas de se déguiser en navigateur. C'est de lire les règles du
+site, et de s'y conformer : ici, se nommer.
+:::
+
+::: {.muted}
+Règles de la SEC : [sec.gov/os/accessing-edgar-data](https://www.sec.gov/os/accessing-edgar-data).
+:::
+
+## Aller lentement, et ne jamais redemander {.scrollable}
+
+```{python}
+#| eval: false
+import time
+
+def telecharger(url: str, fichier: Path) -> str:
+    """Rend le contenu de `url` ; le lit sur le disque s'il y est déjà."""
+    if fichier.exists():
+        return fichier.read_text(encoding="utf-8")
+    reponse = requests.get(url, headers=ENTETES, timeout=60)
+    reponse.raise_for_status()
+    fichier.write_text(reponse.text, encoding="utf-8")
+    time.sleep(0.5)                       # deux requêtes par seconde au plus
+    return reponse.text
+```
+
+Le **cache** fait trois choses à la fois :
+
+::: {.tight}
+- il ménage le site : chaque page n'est demandée qu'**une** fois, même si votre script tourne cent fois ;
+- il vous protège : quand la page change ou disparaît, vous avez encore ce que vous avez analysé ;
+- il rend l'analyse **reproductible** : le correcteur relit les mêmes pages que vous.
+:::
+
+::: {.muted}
+C'est la fonction `telecharger` de `06-scraping-et-textes/02-pratique/construire_corpus.py`.
+:::
+
+## Du rapport annuel aux paragraphes {.scrollable}
+
+```{python}
+#| eval: false
+def paragraphes(html: str) -> list[str]:
+    """Les paragraphes de texte d'un 10-K : les blocs sans bloc imbriqué, hors tableaux."""
+    soupe = BeautifulSoup(html, "lxml")
+    for balise in soupe(["script", "style", "table", "ix:header"]):
+        balise.decompose()                           # on retire ce qui n'est pas du texte
+    textes = []
+    for bloc in soupe.find_all(["p", "div"]):
+        if bloc.find(["p", "div"]):                  # un conteneur : ses enfants seront vus à leur tour
+            continue
+        texte = re.sub(r"\s+", " ", bloc.get_text(" ", strip=True))
+        if 300 <= len(texte) <= 1500:                # ni un titre, ni une page entière
+            textes.append(texte)
+    return list(dict.fromkeys(textes))               # sans doublons, dans l'ordre du document
+```
+
+Puis un **dictionnaire** garde les paragraphes qui parlent du sujet :
+
+```{python}
+MOTS_CLIMAT = re.compile(r"climate change|greenhouse gas|carbon|net[- ]zero|renewable energy",
+                         flags=re.IGNORECASE)
+
+bool(MOTS_CLIMAT.search("We aim to be carbon neutral across our operations by 2030."))
+```
+
+::: {.warn}
+Chaque seuil (300, 1 500 caractères) et chaque mot du dictionnaire est un **choix de mesure**. Il
+s'écrit dans le rapport, et il se fixe avant de regarder les résultats.
+:::
+
+## Ce que compter des mots ne dit pas {.scrollable}
+
+Le dictionnaire répond à « l'entreprise **parle**-t-elle du climat ? ». Trois phrases qui
+contiennent toutes un mot-clé :
+
+> « Our mills fall under the EU Emissions Trading Scheme, and the government has committed to
+> introduce a **carbon** tax. » — *une contrainte subie*
+
+> « **Climate change** could disrupt our supply chain and increase our costs. » — *un risque*
+
+> « All operations at our technology center are now powered by electricity derived from 100%
+> **renewable energy**. » — *une affirmation sur ce que l'entreprise fait*
+
+::: {.step}
+Pour la stratégie — et pour l'écoblanchiment —, c'est la troisième catégorie qui compte. La
+distinguer demande de **lire**. C'est le travail que l'on va confier à un modèle de langage, puis
+vérifier.
+:::
+
+# D'un texte à une variable {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Ce qu'un LLM fait bien, et ce qu'on ne lui demande pas {.scrollable}
+
+::::: columns
+
+:::: {.column width="50%"}
+
+### On lui demande
+
+- **Classer** : cette phrase est-elle une allégation ? oui / non
+- **Extraire** : quels mots portent l'allégation ? quelle cible, quelle date ?
+- **Résumer dans un format fixe** : trois champs, toujours les mêmes
+
+Une phrase à la fois, la même consigne pour toutes, une réponse courte et **structurée**.
+
+::::
+
+:::: {.column width="50%"}
+
+### On ne lui demande pas
+
+- « Cette entreprise fait-elle de l'écoblanchiment ? » — un jugement que la phrase ne contient pas
+- Un chiffre qui n'est pas dans le texte fourni
+- De lire 300 pages d'un coup et d'en « dégager les tendances »
+
+Plus la question est large, moins la réponse est vérifiable.
+
+::::
+
+:::::
+
+::: {.step}
+Le modèle tient le rôle d'un **assistant de recherche qui code des textes** selon un livre de
+codes. Tout ce que la méthode exige d'un codeur humain — une définition écrite, un contrôle de
+l'accord — s'exige de lui.
+:::
+
+## Le matériau : 265 phrases déjà codées par des experts {.scrollable}
+
+```{python}
+phrases = pd.read_csv(DONNEES / "allegations_env.csv")
+print(phrases.shape, "· part d'allégations selon les experts :", round(phrases["expert"].mean(), 3))
+phrases.sample(4, random_state=3)
+```
+
+Des phrases de rapports annuels, de rapports de durabilité et de conférences sur les résultats de
+grandes entreprises cotées, codées par les auteurs et des étudiant·es en finance durable de
+l'Université de Zurich (Stammbach et al., 2023).
+
+::: {.muted}
+On commence par là où la **bonne réponse est connue**. On ne lâche un modèle sur 100 000
+paragraphes de 10-K qu'après l'avoir vu travailler sur 265 phrases que des humains ont lues.
+:::
+
+## La consigne est le livre de codes {.scrollable}
+
+```{python}
+#| echo: false
+sys.path.insert(0, "06-scraping-et-textes/02-pratique")
+from classer_textes import CONSIGNES, SCHEMA
+print(CONSIGNES["v2"])
+```
+
+::: {.muted}
+Une définition, des règles pour les cas limites, une règle pour le doute : exactement ce que l'on
+remettrait à un·e assistant·e de recherche. C'est la consigne `v2` de `classer_textes.py`.
+:::
+
+## Le schéma de sortie : une réponse que Python peut lire {.scrollable}
+
+```{python}
+SCHEMA
+```
+
+Sans schéma, le modèle répond « Oui, cette phrase semble contenir… » — un texte qu'il faudrait
+relire. Avec un schéma, il rend toujours :
+
+```json
+{"raison": "L'entreprise affirme que ses activités utilisent 100 % d'énergie renouvelable.",
+ "allegation": true,
+ "extrait": "powered by electricity derived from 100% renewable energy"}
+```
+
+::: {.step}
+Trois champs, dans cet ordre. `raison` fait écrire au modèle **pourquoi** avant de trancher ;
+`extrait` l'oblige à **montrer** sur quels mots il s'appuie — et nous donne quelque chose à vérifier.
+:::
+
+## Une fonction, deux façons de la remplir {.scrollable}
+
+Tout le reste du code ne connaît qu'une chose : `classer(texte, consigne, modele) -> dict`.
+
+::::: columns
+
+:::: {.column width="50%"}
+
+**Un modèle ouvert, sur votre ordinateur** (Ollama)
+
+```python
+def classer_local(texte, consigne, modele):
+    reponse = requests.post(
+        "http://localhost:11434/api/chat",
+        json={
+            "model": modele,
+            "messages": [{"role": "user",
+                "content": CONSIGNES[consigne]
+                           .format(texte=texte)}],
+            "format": SCHEMA,
+            "options": {"temperature": 0,
+                        "seed": 60439},
+            "stream": False,
+        }, timeout=300)
+    reponse.raise_for_status()
+    return json.loads(
+        reponse.json()["message"]["content"])
+```
+
+::::
+
+:::: {.column width="50%"}
+
+**Un modèle hébergé, par une API** (ici Anthropic)
+
+```python
+def classer_api(texte, consigne,
+                modele="claude-opus-5-5"):
+    client = anthropic.Anthropic()   # clé lue dans
+                                     # ANTHROPIC_API_KEY
+    reponse = client.messages.create(
+        model=modele,
+        max_tokens=2000,
+        messages=[{"role": "user",
+            "content": CONSIGNES[consigne]
+                       .format(texte=texte)}],
+        output_config={"effort": "low",
+            "format": {"type": "json_schema",
+                       "schema": SCHEMA}})
+    if reponse.stop_reason == "refusal":
+        return {"allegation": None, "extrait": ""}
+    return json.loads(next(b.text
+        for b in reponse.content if b.type == "text"))
+```
+
+::::
+
+:::::
+
+::: {.muted}
+Même entrée, même sortie. Pour un autre fournisseur, on écrit une troisième fonction de même
+signature : le reste de l'analyse ne change pas d'une ligne.
+:::
+
+## Local ou API : ce que l'on échange {.scrollable}
+
+| | Modèle local (Ollama) | Modèle hébergé (API) |
+|---|---|---|
+| **Coût** | gratuit, hors électricité | à l'usage : au jeton lu et au jeton écrit |
+| **Qualité** | petits modèles : inégale | grands modèles : nettement meilleure sur les cas limites |
+| **Confidentialité** | le texte ne quitte pas l'ordinateur | le texte part chez le fournisseur |
+| **Reproductibilité** | le fichier du modèle est à vous, pour toujours | le fournisseur retire ses anciens modèles |
+| **Vitesse** | quelques secondes par phrase sur un portable | plus rapide, et en parallèle |
+| **Clé** | aucune | une clé, dans une variable d'environnement |
+
+::: {.warn}
+Le cours n'impose aucun fournisseur. Il impose trois choses : une fonction `classer`, un cache, et
+une validation.
+:::
+
+## Appliquer à une colonne, sans jamais payer deux fois {.scrollable}
+
+```python
+def classer_colonne(textes, classer, consigne, modele):
+    """Classe chaque ligne de `textes` (colonnes id, texte) ; ajoute les réponses au cache."""
+    cache = pd.read_csv(CACHE) if CACHE.exists() else pd.DataFrame(
+        columns=["id", "modele", "consigne", "allegation", "extrait", "raison", "date"])
+    faits = set(cache.loc[(cache["modele"] == modele) & (cache["consigne"] == consigne), "id"])
+    for ligne in textes.itertuples():
+        if ligne.id in faits:
+            continue                                       # déjà demandé : on ne redemande pas
+        r = classer(ligne.texte, consigne, modele)
+        nouvelle = {"id": ligne.id, "modele": modele, "consigne": consigne,
+                    "allegation": r["allegation"], "extrait": r["extrait"],
+                    "raison": r["raison"], "date": date.today().isoformat()}
+        cache = pd.concat([cache, pd.DataFrame([nouvelle])], ignore_index=True)
+        cache.to_csv(CACHE, index=False)                   # on écrit après CHAQUE réponse
+```
+
+Le cache des réponses joue le même rôle que le cache des pages : on peut interrompre et
+reprendre, on ne paie qu'une fois, et **chaque réponse reste consultable**.
+
+::: {.muted}
+Les diapositives qui suivent lisent ce cache, `classements_llm.csv` : de vraies réponses de deux
+modèles ouverts, produites sur un portable, non corrigées.
+:::
+
+# Valider {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Une première tentative : 75 % d'accord {.scrollable}
+
+Première version, celle que l'on écrit en cinq minutes : la question nue, et un schéma à deux
+champs — le verdict, puis l'extrait. Modèle : `qwen3:4b`, un petit modèle ouvert qui tourne sur un
+portable.
+
+```{python}
+phrases = pd.read_csv(DONNEES / "allegations_env.csv")
+reponses = pd.read_csv(DONNEES / "classements_llm.csv")
+reponses["allegation"] = reponses["allegation"].astype(str).eq("True").astype(int)
+
+v0 = reponses.query("modele == 'qwen3:4b' and consigne == 'v0'").merge(phrases, on="id")
+print(f"Accord avec les experts : {(v0['allegation'] == v0['expert']).mean():.1%}")
+```
+
+Le modèle répond comme les experts trois fois sur quatre.
+
+::: {.check}
+Est-ce une bonne mesure ? Avant de répondre, que voudriez-vous voir ?
+:::
+
+## Le tableau croisé, avant tout autre chiffre {.scrollable}
+
+```{python}
+pd.crosstab(v0["expert"], v0["allegation"], margins=True)
+```
+
+Le modèle a répondu « non » à presque toutes les phrases. Comme
+`{python} f"{1 - phrases['expert'].mean():.0%}"` des phrases ne sont pas des allégations selon les
+experts, **répondre toujours non donne `{python} f"{1 - phrases['expert'].mean():.0%}"` d'accord** —
+sans avoir lu une seule phrase.
+
+::: {.warn}
+Un taux d'accord ne vaut rien sans la répartition des réponses. C'est le même piège que la
+moyenne sans la dispersion (séance 5).
+:::
+
+## Le kappa de Cohen : l'accord, corrigé du hasard {.scrollable}
+
+$$
+\kappa = \frac{p_o - p_e}{1 - p_e}
+\qquad\text{où}\qquad
+p_e = p_a\,p_b + (1 - p_a)(1 - p_b)
+$$
+
+$p_o$ est l'accord observé ; $p_e$, l'accord que l'on obtiendrait si chacun répondait au hasard
+avec sa propre part de « oui » ($p_a$, $p_b$).
+
+```{python}
+def kappa(a, b):
+    po = (a == b).mean()
+    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return (po - pe) / (1 - pe)
+
+print(f"kappa = {kappa(v0['allegation'], v0['expert']):.2f}")
+```
+
+| κ | Lecture usuelle |
+|---|---|
+| 0 | l'accord du hasard |
+| 0,4 à 0,6 | accord modéré |
+| 0,6 à 0,8 | accord substantiel |
+| au-dessus de 0,8 | accord presque parfait |
+
+::: {.muted}
+Cohen (1960). Les seuils sont des conventions, pas des lois ; rapportez toujours le chiffre.
+:::
+
+## Ce qui a changé entre v0 et v1 : un champ {.scrollable}
+
+Même modèle, **même question, mot pour mot**. Seul le schéma change : le modèle écrit maintenant
+une `raison` avant de rendre son verdict.
+
+```{python}
+tout = reponses.merge(phrases, on="id")
+
+def bilan(g):
+    return pd.Series({
+        "n": len(g),
+        "accord": (g["allegation"] == g["expert"]).mean(),
+        "kappa": kappa(g["allegation"], g["expert"]),
+        "part de oui": g["allegation"].mean(),
+        "faux positifs": ((g["allegation"] == 1) & (g["expert"] == 0)).sum(),
+        "faux négatifs": ((g["allegation"] == 0) & (g["expert"] == 1)).sum(),
+    })
+
+resultats = tout.groupby(["modele", "consigne"])[["allegation", "expert"]].apply(bilan).round(3)
+resultats.loc[[("qwen3:4b", "v0"), ("qwen3:4b", "v1")]]
+```
+
+::: {.step}
+Forcé de trancher dès le premier mot, ce petit modèle disait « non ». Autorisé à raisonner
+d'abord, il lit. **Le format de la réponse fait partie de la mesure**, au même titre que la
+question — et il se documente comme elle.
+:::
+
+## La consigne, et le modèle {.scrollable}
+
+Deux autres passages : la consigne `v2` (définition et règles), sur le même modèle puis sur un
+second, `apertus-8b`.
+
+```{python}
+resultats
+```
+
+::: {.tight}
+- **Faux positif** : le modèle voit une allégation là où les experts n'en voient pas. **Faux négatif** : l'inverse.
+- La consigne détaillée n'a **pas** aidé le petit modèle : avec `v2`, `qwen3:4b` ne voit plus aucune allégation. La même consigne donne le meilleur kappa du tableau sur `apertus-8b`.
+- Les deux mesures utilisables se trompent dans le même sens : beaucoup de faux positifs, presque aucun faux négatif.
+:::
+
+::: {.warn}
+Une consigne plus longue n'est pas une meilleure consigne, et une consigne se valide **pour un
+modèle donné**. Aucune ligne n'atteint un accord « presque parfait » : ce sont de petits modèles,
+choisis parce qu'ils tournent gratuitement sur un portable. Un grand modèle hébergé fait mieux —
+et se valide de la même façon.
+:::
+
+## Pourquoi `v2` échoue sur le petit modèle : lire la raison {.scrollable}
+
+```{python}
+#| echo: false
+_r = tout[(tout["modele"] == "qwen3:4b") & (tout["consigne"] == "v2") & (tout["id"] == "P002")].iloc[0]
+print("Phrase :", _r["texte"])
+print("\nRaison du modèle :", _r["raison"])
+print("\nVerdict :", "oui" if _r["allegation"] else "non", "· experts :", "oui" if _r["expert"] else "non")
+```
+
+La règle 1 disait : *mentionner* un risque, une loi ou une taxe ne suffit pas. Le modèle en a fait
+une condition : pas de risque, de loi ni de taxe, donc pas d'allégation.
+
+::: {.step}
+Le champ `raison` ne prouve pas que le modèle « raisonne » ainsi. Mais il montre **comment la
+consigne a été comprise** — et une règle écrite en négatif, ajoutée à « dans le doute, réponds
+false », a suffi à faire basculer toutes les réponses.
+:::
+
+## Sensibilité : combien de phrases changent de camp ? {.scrollable}
+
+```{python}
+large = reponses.pivot(index="id", columns=["modele", "consigne"], values="allegation")
+
+a, b, c = large[("qwen3:4b", "v1")], large[("qwen3:4b", "v2")], large[("apertus-8b", "v2")]
+print(f"Même modèle, consigne v1 → v2 : {(a != b).sum()} phrases sur {len(large)} changent, kappa = {kappa(a, b):.2f}")
+print(f"Même consigne v2, autre modèle : {(b != c).sum()} phrases sur {len(large)} changent, kappa = {kappa(b, c):.2f}")
+print(f"Les deux mesures utilisables     : {(a != c).sum()} phrases sur {len(large)} diffèrent, kappa = {kappa(a, c):.2f}")
+```
+
+Une mesure qui dépend à ce point de la formulation se rapporte **avec** sa formulation.
+
+::: {.step}
+**La règle d'or.** On met au point la consigne sur un échantillon ; on mesure l'accord sur un
+**autre**. Retoucher la consigne jusqu'à ce que l'accord monte, puis publier cet accord, c'est le
+*p-hacking* de la séance 5 avec d'autres outils.
+:::
+
+## Lire les désaccords {.scrollable}
+
+```{python}
+#| echo: false
+_best = resultats["kappa"].idxmax()
+_d = tout[(tout["modele"] == _best[0]) & (tout["consigne"] == _best[1])]
+_d = _d[_d["allegation"] != _d["expert"]]
+_ex = pd.concat([_d[_d["expert"] == 1].head(2), _d[_d["expert"] == 0].head(2)])
+for r in _ex.itertuples():
+    print(f"[{r.id}] experts : {'oui' if r.expert else 'non'} · modèle : {'oui' if r.allegation else 'non'}")
+    print(f"  {r.texte}")
+    print(f"  Raison du modèle : {str(r.raison)[:260]}\n")
+```
+
+::: {.muted}
+Quatre désaccords de la combinaison au meilleur kappa (`{python} _best[0]`, consigne `{python} _best[1]`).
+:::
+
+::: {.check}
+Pour chacun : le modèle se trompe-t-il, le codage des experts se discute-t-il, ou la phrase
+est-elle ambiguë ? Les experts ne sont pas la vérité : ils sont **la référence que l'on s'est
+donnée**. Deux humains ne sont pas d'accord non plus — c'est l'objet de la pratique.
+:::
+
+## Vérifier les extraits {.scrollable}
+
+On a demandé les mots **exacts** de la phrase. Une ligne suffit pour le vérifier :
+
+```{python}
+oui = tout[tout["allegation"] == 1].copy()
+oui["extrait_exact"] = [str(e) in t for e, t in zip(oui["extrait"], oui["texte"])]
+
+oui.groupby(["modele", "consigne"])["extrait_exact"].agg(n="count", part_exacte="mean").round(3)
+```
+
+```{python}
+#| echo: false
+_faux = oui[~oui["extrait_exact"] & (oui["extrait"].astype(str).str.len() > 0)].head(2)
+for r in _faux.itertuples():
+    print("Phrase  :", r.texte)
+    print("Extrait :", r.extrait, "\n")
+```
+
+::: {.warn}
+Un extrait qui n'est pas dans le texte est une **invention** : une reformulation, un collage,
+une année « 2020 » devenue « 2:00 ». Tout ce qu'un LLM « cite » se vérifie par programme — et
+quand on lui demande un chiffre ou une date, on vérifie de la même façon qu'ils figurent dans le
+texte.
+:::
+
+# Reproductibilité, coût, confidentialité {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Ce qu'il faut écrire pour qu'un autre refasse la mesure {.scrollable}
+
+| Élément | Dans notre cas |
+|---|---|
+| **Le modèle, exactement** | `qwen3:4b` ; `Apertus-8B-Instruct-2509`, quantification Q4_K_M |
+| **Le logiciel** | Ollama 0.33.2 |
+| **La date** | 26 novembre 2026 |
+| **Le matériel** | un ordinateur portable ; deux à quatre secondes par phrase |
+| **La consigne, mot pour mot** | `CONSIGNES` dans `classer_textes.py` |
+| **Le schéma de sortie** | `SCHEMAS`, ordre des champs compris |
+| **Les réglages** | température 0, graine 60439, réponse limitée à 300 jetons |
+| **Les réponses** | `classements_llm.csv`, versionné : `{python} f"{len(reponses):,}".replace(",", " ")` lignes |
+
+```{python}
+print("Réponses illisibles (coupées ou mal formées) :",
+      int(pd.read_csv(DONNEES / "classements_llm.csv")["allegation"].isna().sum()), "sur", len(reponses))
+```
+
+::: {.warn}
+La température 0 réduit le hasard ; elle ne garantit pas la même réponse sur une autre machine,
+une autre version, ou le mois suivant chez un fournisseur. **Le cache des réponses est la seule
+garantie** : c'est lui, et non le modèle, que l'on archive avec le travail.
+:::
+
+## Le coût se calcule avant de lancer {.scrollable}
+
+Une API se paie au **jeton** (*token*, environ quatre caractères), séparément pour ce que le modèle
+lit et pour ce qu'il écrit.
+
+```{python}
+jetons_lus = (len(CONSIGNES["v2"]) + phrases["texte"].str.len().mean()) / 4      # par phrase
+jetons_ecrits = 150                                                              # raison, verdict, extrait
+
+def cout(n_textes, prix_lu, prix_ecrit):
+    """En dollars ; prix par million de jetons."""
+    return n_textes * (jetons_lus * prix_lu + jetons_ecrits * prix_ecrit) / 1e6
+
+pd.DataFrame({
+    "265 phrases": [cout(265, 0.10, 0.50), cout(265, 4, 20)],
+    "100 000 paragraphes": [cout(100_000, 0.10, 0.50), cout(100_000, 4, 20)],
+}, index=["petit modèle hébergé (0,10 $ / 0,50 $)", "grand modèle hébergé (4 $ / 20 $)"]).round(2)
+```
+
+::: {.muted}
+Ordres de grandeur, avec des tarifs publics de novembre 2026 ; un modèle qui « réfléchit » avant
+de répondre écrit davantage. Relisez la page de tarifs du fournisseur le jour où vous lancez, et
+essayez sur 50 textes avant d'en envoyer 100 000. Un modèle local ne coûte que du temps : ici,
+deux à quatre secondes par phrase sur un portable.
+:::
+
+## Ce que l'on envoie, et à qui {.scrollable}
+
+| Texte | Peut-on l'envoyer à une API ? |
+|---|---|
+| Rapport 10-K, communiqué public | Oui : c'est déjà public |
+| Avis de clients, messages de forums, profils | Prudence : renseignements personnels ; retirez les noms, ou restez en local |
+| Entrevues, sondages, données d'un partenaire | Seulement si le consentement et l'entente le prévoient — sinon, **modèle local** |
+| Documents internes d'une entreprise | Non, sans autorisation écrite |
+
+::: {.step}
+Trois questions à poser au fournisseur : conserve-t-il les textes, combien de temps, et s'en
+sert-il pour entraîner ses modèles ? La réponse figure dans ses conditions — et dans votre
+analyse de faisabilité.
+:::
+
+::: {.muted}
+Déclaration d'usage de l'IA : quand le modèle est l'instrument de mesure, la déclaration **est** la
+section « méthode » — modèle, consigne, validation, limites.
+:::
+
+# Utiliser {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Quelle part de ce que disent les entreprises est une allégation ? {.scrollable}
+
+```{python}
+#| output-location: column
+#| fig-width: 6.4
+#| fig-height: 4.2
+rng = np.random.default_rng(60)
+
+def part_et_ic(x, tirages=2_000):
+    x = np.asarray(x)
+    b = rng.choice(x, (tirages, len(x))).mean(axis=1)
+    return x.mean(), *np.percentile(b, [2.5, 97.5])
+
+mesures = {"Experts": phrases["expert"]}
+for (m, c), g in tout.groupby(["modele", "consigne"]):
+    mesures[f"{m} · {c}"] = g["allegation"]
+
+fig, ax = plt.subplots(figsize=(6.4, 4.2))
+for i, (nom, x) in enumerate(mesures.items()):
+    p, bas, haut = part_et_ic(x)
+    coul = CL.ink if nom == "Experts" else CL.accent
+    ax.plot([100 * bas, 100 * haut], [i, i], color=coul, lw=2)
+    ax.plot(100 * p, i, "o", color=coul, ms=7)
+ax.axvline(100 * phrases["expert"].mean(), color=CL.muted, ls="--", lw=1)
+ax.set_yticks(range(len(mesures)), list(mesures))
+ax.invert_yaxis()
+ax.set_xlabel("Part des phrases codées « allégation » (%), IC bootstrap à 95 %")
+ax.set_title("La même question, cinq réponses")
+plt.show()
+```
+
+Selon l'instrument, la part d'allégations va de zéro à bien plus que celle des experts : les deux
+mesures utilisables la **surestiment** d'une dizaine de points.
+
+::: {.warn}
+Les intervalles disent l'incertitude d'**échantillonnage** (265 phrases). Ils ne disent rien de
+l'erreur de **mesure** : une mesure fausse a un intervalle étroit autour d'une valeur fausse.
+:::
+
+## Une variable mesurée avec erreur, dans une analyse {.scrollable}
+
+Imaginons 33 rapports de huit phrases chacun. Pour chaque rapport : la part d'allégations selon
+les experts, et selon la meilleure mesure automatique.
+
+```{python}
+#| output-location: column
+#| fig-width: 5.4
+#| fig-height: 4.2
+modele, consigne = resultats["kappa"].idxmax()
+m = (tout[(tout["modele"] == modele) & (tout["consigne"] == consigne)]
+     .sample(frac=1, random_state=60).reset_index(drop=True))
+m["rapport"] = m.index // 8                       # des « rapports » fictifs de 8 phrases
+par_rapport = m[m["rapport"] < 33].groupby("rapport")[["expert", "allegation"]].mean()
+
+r = par_rapport["expert"].corr(par_rapport["allegation"])
+fig, ax = plt.subplots(figsize=(5.4, 4.2))
+ax.plot([0, 1], [0, 1], color=CL.muted, ls="--", lw=1)
+ax.scatter(par_rapport["expert"], par_rapport["allegation"], color=CL.accent, s=28, alpha=0.8)
+ax.set(xlabel="Part d'allégations selon les experts", ylabel="Selon le modèle",
+       title=f"33 rapports fictifs de 8 phrases : r = {r:.2f}")
+plt.show()
+```
+
+Le regroupement est **fictif** — le fichier ne dit pas de quelle entreprise vient chaque phrase —,
+mais l'arithmétique est la vraie : les erreurs phrase à phrase deviennent du **bruit** dans la
+variable de chaque rapport.
+
+::: {.step}
+Une variable explicative bruitée tire en général le coefficient d'une régression **vers zéro** ;
+et si le modèle se trompe plus souvent pour un type d'entreprise, le biais peut aller dans
+n'importe quel sens. D'où la question à poser à toute mesure par LLM : **l'erreur dépend-elle de
+ce que j'étudie ?**
+:::
+
+## Ce que l'on peut écrire, et ce que l'on ne peut pas {.scrollable}
+
+| On peut écrire | On ne peut pas écrire |
+|---|---|
+| Sur 265 phrases codées par des experts, notre mesure atteint un kappa de `{python} f"{resultats['kappa'].max():.2f}".replace(".", ",")` (modèle, consigne et date en annexe). | Le modèle détecte les allégations environnementales. |
+| Selon cette mesure, `{python} f"{resultats.loc[resultats['kappa'].idxmax(), 'part de oui']:.0%}"` des phrases sont des allégations ; les experts en voient `{python} f"{phrases['expert'].mean():.0%}"`. | `{python} f"{resultats.loc[resultats['kappa'].idxmax(), 'part de oui']:.0%}"` des phrases sont des allégations. |
+| L'entreprise A formule plus d'allégations par page que l'entreprise B. | L'entreprise A fait de l'écoblanchiment. |
+
+::: {.muted}
+La troisième ligne est la plus importante. Une allégation n'est pas un mensonge : pour parler
+d'écoblanchiment, il faut la confronter à ce que l'entreprise **fait** — ses émissions, ses
+investissements. C'est le cas de la séance 9.
+:::
+
+# Vers la proposition {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Si votre travail passe par des textes {.scrollable}
+
+La proposition du travail individuel est à remettre **avant la séance 7** : plan d'action,
+implémentation technique, analyse de faisabilité (20 %). Pour une mesure par le texte, elle répond
+à quatre questions.
+
+| | Question | Où, dans la proposition |
+|---|---|---|
+| **1** | D'où viennent les textes — API, corpus publié ou scraping — et en avez-vous le droit ? | Implémentation technique |
+| **2** | Combien de textes, et de quelle longueur ? | Implémentation technique |
+| **3** | Comment validerez-vous la mesure : combien de textes codés à la main, par qui, avec quel accord visé ? | Implémentation technique |
+| **4** | Combien cela coûtera-t-il, en dollars et en heures — et quel est le plan B si l'accord est faible ? | Analyse de faisabilité |
+
+::: {.get}
+Un plan B honnête : un dictionnaire de mots-clés, moins fin mais transparent ; ou un échantillon
+plus petit, entièrement codé à la main.
+:::
+
+## Avant la pratique {.scrollable}
+
+::: {.tight}
+- **Équipes de trois**, celles des présentations de cas. Chaque équipe présente **deux minutes** en fin de séance ; la note (3, 4 ou 5) entre dans les six meilleures de la session.
+- Aucune clé d'API, aucune connexion : pages et réponses sont dans `02-pratique/donnees/`.
+- Vous allez d'abord **coder vous-mêmes** 30 phrases, chacun·e de son côté. Votre désaccord est la donnée la plus intéressante de la séance.
+:::
+
+> **Peut-on confier à une machine la lecture de ce que les entreprises disent de l'environnement ?**
+
+::: {.muted}
+Fichier de départ : `06-scraping-et-textes/02-pratique/starter/seance06_atelier.py`.
+:::

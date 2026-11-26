@@ -2,7 +2,7 @@
 
 ## Données et stratégie : enjeux locaux et mondiaux
 
-**HEC Montréal** · Marie-Ann, Russell et Thierry Warin, PhD · *Version de travail — pour discussion*
+**HEC Montréal** · Russell Fralich, Marie-Ann Betschinger et Thierry Warin, PhD · *Version de travail — pour discussion*
 
 ---
 
@@ -14,25 +14,37 @@ d'un pays pour l'investissement. Ce cours apprend à transformer une question de
 question mesurable, à réunir et analyser les données qui y répondent, et à dire honnêtement
 ce qu'une analyse fondée sur les données permet — et ne permet pas — de conclure.
 
-Le cours se déroule en trois blocs :
+Le cours se déroule en quatre temps :
 
-1. **Les outils (séances 1 à 6, Thierry Warin).** Python sur des données réelles : installer la
-   plateforme, manipuler un tableau de données, importer (CSV, URL, paquets, API, bases de
-   données), transformer, représenter et tester.
-2. **Les questions (séances 7 à 11, Marie-Ann et Russell).** Articles de recherche et études de
-   cas (Harvard Business Publishing, Ivey Publishing, dépôts de recherche) : fusions-acquisitions,
-   ESG, groupes stratégiques, rémunération des dirigeants ; coaching des projets.
-3. **Les projets (séances 12 et 13).** Présentations individuelles de vulgarisation.
+1. **Le cadre (séance 1, Russell Fralich).** Une introduction à la stratégie : cinq forces de
+   Porter, PESTEL et les cadres qui fournissent les questions.
+2. **Les outils (séances 2 à 6, Thierry Warin).** Python sur des données réelles : installer la
+   plateforme ; manipuler un tableau de données et importer (CSV, URL, paquets, API, WRDS, bases
+   de données) ; transformer et représenter, estimer un modèle de marché et des rendements
+   anormaux ; tester et régresser, jusqu'aux données de panel et aux effets fixes ; collecter
+   des textes par web scraping et les analyser avec un modèle de langage (LLM).
+3. **Les questions (séances 8 à 11, Marie-Ann Betschinger et Russell Fralich).** Articles de
+   recherche et études de cas (Harvard Business Publishing, Ivey Publishing, dépôts de
+   recherche) : fusions-acquisitions, ESG, groupes stratégiques, rémunération des dirigeants.
+4. **Le travail individuel (séances 7, 12 et 13, les trois enseignant·es).** Coaching sur la
+   proposition (séance 7), coaching sur le travail (séance 12), présentation orale de
+   200 secondes sans diapositives (séance 13).
 
 ## 2. Objectifs d'apprentissage
 
 À la fin du cours, l'étudiant·e sera capable de :
 
-- formuler une question de recherche en stratégie et la justifier ;
+- mobiliser les cadres d'analyse stratégique (cinq forces, PESTEL) pour formuler une question
+  de recherche et la justifier ;
 - identifier, importer et documenter les données pertinentes ;
 - nettoyer, joindre et transformer ces données avec Python ;
 - les représenter graphiquement de manière juste et lisible ;
-- appliquer et interpréter des statistiques descriptives et des tests simples ;
+- interroger une API et une base de données de recherche (WRDS), et collecter des textes sur le web
+  dans le respect des règles ;
+- estimer un modèle de marché et des rendements anormaux autour d'un événement ;
+- appliquer et interpréter des statistiques descriptives, des tests et des régressions, y compris
+  sur données de panel avec effets fixes ;
+- mesurer par le texte, à l'aide d'un modèle de langage, et valider cette mesure ;
 - s'appuyer sur un article modèle pour construire une démarche empirique ;
 - communiquer ses résultats à un public professionnel, limites comprises ;
 - utiliser l'IA générative de manière transparente et vérifiée.
@@ -41,33 +53,34 @@ Le cours se déroule en trois blocs :
 
 | # | Séance | Enseignant·e | Méthodes / format | Lecture principale |
 |---|---|---|---|---|
-| 01 | Installer la plateforme | TW | Python, VS Code, environnement virtuel ; premier DataFrame | Miller (2007) |
-| 02 | Le DataFrame | TW | Sélection, filtres, nouvelles variables, `groupby` | McKinney (2010) ; McKinney (2022), ch. 5 |
-| 03 | Importer des données | TW | CSV, Excel, URL, paquets, API, SQLite/DuckDB | Bosma et van Witteloostuijn (2024) |
-| 04 | Manipuler les données | TW | Nettoyage, jointures, remodelage, agrégation, séries temporelles | Wickham (2014) |
-| 05 | Représenter les données | TW | Galerie PyStatlas : adapter un graphique statistique ; matplotlib, plotly ; choix du graphique | Cleveland et McGill (1984) ; Anscombe (1973) |
-| 06 | Statistiques de base | TW | Descriptives, intervalles de confiance, tests t, corrélation, MCO simple | Wasserstein et Lazar (2016) ; Miller et Bamberger (2016) |
-| 07 | Fusions-acquisitions et création de valeur | MAB | Étude d'événement ; performance de marché et comptable | MacKinlay (1997) ; Kengelbach et al. (2023) |
-| 08 | ESG et écoblanchiment | MAB | Corrélation, MCO | *à compléter* |
-| 09 | Groupes stratégiques | RF | Analyse de grappes | *à compléter* |
-| 10 | Rémunération des dirigeants et R-D | RF | Panel : effets fixes et aléatoires ; endogénéité | *à compléter* |
-| 11 | Coaching individuel — premiers pas | MAB, RF | Rencontres | — |
-| 12 | Présentations individuelles (1) | Équipe | 5 min + 5 min de rétroaction | — |
-| 13 | Présentations individuelles (2) | Équipe | 5 min + 5 min de rétroaction | — |
+| 01 | Introduction à la stratégie | RF | Cinq forces de Porter, PESTEL ; formation des équipes | Porter (2008) |
+| 02 | Installer la plateforme | TW | Python, VS Code, environnement virtuel ; premier DataFrame | Miller (2007) |
+| 03 | Le DataFrame et l'importation des données | TW | Sélection, filtres, `groupby` ; CSV, Excel, URL, paquets, **API**, **WRDS**, SQL | McKinney (2022), ch. 5 et 6 |
+| 04 | Manipuler et représenter les données | TW | Nettoyage, jointures, remodelage ; galerie PyStatlas ; **modèle de marché et rendements anormaux** | Wickham (2014) ; Anscombe (1973) ; MacKinlay (1997) |
+| 05 | Statistiques et régression | TW | Intervalles de confiance, tests, corrélation, MCO ; **données de panel et effets fixes** | Wasserstein et Lazar (2016) ; Miller et Bamberger (2016) |
+| 06 | Web scraping et analyse de textes par LLM | TW | `requests`, BeautifulSoup, règles d'accès ; classer et extraire avec un modèle de langage ; valider | *voir le chapitre 6 du livre* |
+| 07 | Coaching : la proposition | RF, MAB, TW | Tables de dix étudiant·es, un·e enseignant·e par table | — |
+| 08 | Fusions-acquisitions et création de valeur | MAB | Étude d'événement ; performance de marché et comptable | MacKinlay (1997) ; Kengelbach et al. (2023) |
+| 09 | ESG et écoblanchiment | MAB | Corrélation, MCO | *à compléter* |
+| 10 | Groupes stratégiques | RF | Analyse de grappes | *à compléter* |
+| 11 | Rémunération des dirigeants et R-D | RF | Panel : effets fixes et aléatoires ; endogénéité | *à compléter* |
+| 12 | Coaching : le travail individuel | RF, MAB, TW | Résultats, méthode ; préparation de l'oral | — |
+| 13 | Présentations orales | RF, MAB, TW | 200 secondes par personne, sans diapositives | — |
 
-Dates, salles et ordre des séances 7 à 11 : **à confirmer**.
+RF : Russell Fralich · MAB : Marie-Ann Betschinger · TW : Thierry Warin. Dates, salles et ordre
+des séances 8 à 11 : **à confirmer**.
 
 ## 4. Évaluation
 
 | Niveau | Activité | Poids |
 |---|---|---|
-| Individuel | Présentation de vulgarisation (S12–S13, 5 min) : importance du sujet et limites d'une analyse fondée sur les données | 10 % |
-| Individuel | Participation | 10 % |
-| Individuel | **Projet de recherche** (fin de session) : question, brève revue de littérature, article modèle, démarche empirique, données, résultats, discussion, pertinence pratique — **rapport écrit + fichier de code Python** | 60 % |
-| Équipe de 2 | **Les premiers pas — travail 1** (MAB, RF) : question de recherche, base(s) de données, article modèle, méthode, premières statistiques descriptives avec code | 5 % |
-| Équipe de 2 | **Les premiers pas — travail 2** (TW) : voir [`06-statistiques-de-base/PREMIERS-PAS-TRAVAIL-2.md`](06-statistiques-de-base/PREMIERS-PAS-TRAVAIL-2.md) | 5 % |
-| Équipe de 2–3 | Présentation en début de séance (10 min) | 20 % |
+| Équipe de 3 | **Présentations de cas pratiques** : 2 minutes par équipe, à chaque séance de 2 à 6 et de 8 à 11 (pas aux séances 1, 7, 12 et 13) ; note de 3 (correct), 4 (très bon) ou 5 (excellent) ; **les 6 meilleures notes** sont retenues | 30 % |
+| Individuel | **Travail, partie 1 — la proposition** : plan d'action, implémentation technique et analyse de faisabilité ; à remettre **avant la séance 7** (coaching) | 20 % |
+| Individuel | **Travail, partie 2 — le document de travail**, avec son fichier de code Python ; à remettre **une semaine après la séance 13** | 40 % |
+| Individuel | **Présentation orale** du travail : 200 secondes, sans PowerPoint (séance 13) | 10 % |
 | | **Total** | **100 %** |
+
+Le détail est dans [`EVALUATION.md`](EVALUATION.md).
 
 ## 5. IA générative
 
@@ -76,13 +89,19 @@ erreur ou s'exercer. **Règle permanente :** chaque usage dans un travail remis 
 ce qui a été demandé, ce qui a été vérifié, et comment. Une affirmation non vérifiée d'un modèle
 de langage a la valeur d'une affirmation non vérifiée d'un inconnu.
 
-## 6. Logiciels
+## 6. Fiches aide-mémoire
+
+Chaque séance a sa fiche aide-mémoire Python en PDF (`AIDE-MEMOIRE-PYTHON.pdf` dans le dossier
+de la séance) : la mise en route, tout le code vu jusqu'à cette séance et, pour les séances
+sans code, un petit exemple qui va chercher des données pour la question de la séance.
+
+## 7. Logiciels
 
 Python 3.12 ou 3.13, VS Code (extensions Python et Jupyter), paquets listés dans
-[`requirements.txt`](requirements.txt). Les séances 7 à 13 ne requièrent pas Python ; le projet
-final, oui (fichier de code).
+[`requirements.txt`](requirements.txt). Les séances 1 et 8 à 11 ne requièrent pas Python ; le travail
+individuel, oui (fichier de code). L'accès à WRDS passe par l'abonnement de HEC Montréal.
 
-## 7. Références
+## 8. Références
 
 - Anscombe, F. J. (1973). Graphs in Statistical Analysis. *The American Statistician*, 27(1), 17–21. <https://doi.org/10.1080/00031305.1973.10478966>
 - Bosma, B. et van Witteloostuijn, A. (2024). Machine Learning in International Business. *Journal of International Business Studies*, 55(6), 676–702. <https://doi.org/10.1057/s41267-024-00687-6>
@@ -93,6 +112,7 @@ final, oui (fichier de code).
 - McKinney, W. (2022). *Python for Data Analysis* (3ᵉ éd.). O'Reilly. Accès libre : <https://wesmckinney.com/book/>
 - Miller, C. C. et Bamberger, P. (2016). Exploring Emergent and Poorly Understood Phenomena in the Strangest of Places. *Academy of Management Discoveries*, 2(4), 313–319. <https://doi.org/10.5465/amd.2016.0115>
 - Miller, D. (2007). Paradigm Prison, or In Praise of Atheoretic Research. *Strategic Organization*, 5(2), 177–184. <https://doi.org/10.1177/1476127007077558>
+- Porter, M. E. (2008). The Five Competitive Forces That Shape Strategy. *Harvard Business Review*, 86(1), 78–93.
 - Teodorescu, M. (2017). *Machine Learning Methods for Strategy Research*. Harvard Business School Research Paper No. 18-011.
 - Wasserstein, R. L. et Lazar, N. A. (2016). The ASA Statement on p-Values. *The American Statistician*, 70(2), 129–133. <https://doi.org/10.1080/00031305.2016.1154108>
 - Wickham, H. (2014). Tidy Data. *Journal of Statistical Software*, 59(10), 1–23. <https://doi.org/10.18637/jss.v059.i10>

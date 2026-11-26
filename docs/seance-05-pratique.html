@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Séance 5 : Pratique</h1>
-  <p class="subtitle">Le graphique qui défend, le graphique qui réfute — à partir de la galerie PyStatlas</p>
+  <p class="subtitle">Les entreprises qui investissent en R-D sont-elles plus rentables ?</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1072,11 +1072,13 @@ Thierry Warin, PhD
 <ol type="1">
 <li>Quatre-vingt-dix minutes</li>
 <li>Avant de commencer</li>
-<li>Défendre la manchette — 15 min</li>
-<li>La réfuter, avec deux graphiques de la galerie — 30 min</li>
-<li>Les entreprises : une comparaison entre groupes — 20 min</li>
-<li>Explorer, puis rédiger — 25 min</li>
-<li>Ce qui coûte des points</li>
+<li>Décrire — 10 min</li>
+<li>Comparer — 15 min</li>
+<li>Régresser sur une coupe — 15 min</li>
+<li>Le panel et les effets fixes — 25 min</li>
+<li>Casser une hypothèse — 10 min</li>
+<li>Présenter — deux minutes par équipe</li>
+<li>Après le cours : la proposition</li>
 </ol>
 </section>
 <section>
@@ -1084,65 +1086,165 @@ Thierry Warin, PhD
 <h1>Pratique</h1>
 
 </section>
-<section id="lamérique-crée-plus-de-valeur-que-tout-autre-pays.-vrai-ou-faux-selon-quel-graphique" style="margin-top: 1.0em; color:#F7F4ED">
-<h3>« L’Amérique crée plus de valeur que tout autre pays. » Vrai ou faux — selon quel graphique ?</h3>
+<section id="les-entreprises-qui-investissent-en-r-d-sont-elles-plus-rentables" style="margin-top: 1.0em; color:#F7F4ED">
+<h3>Les entreprises qui investissent en R-D sont-elles plus rentables ?</h3>
 </section>
-<section id="quatre-vingt-dix-minutes" class="slide level2">
+<section id="quatre-vingt-dix-minutes" class="slide level2 scrollable">
 <h2>Quatre-vingt-dix minutes</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <tbody>
 <tr class="odd">
-<td><strong>00–15</strong></td>
-<td>Défendre</td>
-<td>barres triées, en matplotlib</td>
-<td><code>fig1.png</code></td>
+<td><strong>00–10</strong></td>
+<td>Décrire</td>
+<td>le ROA, qui publie sa R-D, la structure du panel</td>
 </tr>
 <tr class="even">
-<td><strong>15–45</strong></td>
-<td>Réfuter</td>
-<td><em>Histogramme avec densité</em> et <em>Nuage de points avec statistiques</em></td>
-<td><code>fig2.png</code>, <code>fig3.png</code></td>
+<td><strong>10–25</strong></td>
+<td>Comparer</td>
+<td>forte R-D contre faible R-D : écart, intervalle, test</td>
 </tr>
 <tr class="odd">
-<td><strong>45–65</strong></td>
-<td>Entreprises</td>
-<td><em>Comparaison entre groupes</em></td>
-<td><code>fig4.png</code></td>
+<td><strong>25–40</strong></td>
+<td>Régresser</td>
+<td>une coupe : régression simple, puis multiple</td>
 </tr>
 <tr class="even">
-<td><strong>65–80</strong></td>
-<td>Explorer</td>
-<td>un nuage plotly interactif</td>
-<td><code>fig5.html</code></td>
+<td><strong>40–65</strong></td>
+<td>Le panel</td>
+<td>MCO empilé, erreurs regroupées, effets fixes d’entreprise et d’année</td>
 </tr>
 <tr class="odd">
-<td><strong>80–90</strong></td>
-<td>Rédiger</td>
-<td>200 mots, puis deux minutes devant la salle</td>
-<td><code>note_seance05.md</code></td>
+<td><strong>65–75</strong></td>
+<td>Casser</td>
+<td>une hypothèse, délibérément</td>
+</tr>
+<tr class="even">
+<td><strong>75–90</strong></td>
+<td>Présenter</td>
+<td><strong>deux minutes</strong> par équipe</td>
 </tr>
 </tbody>
 </table>
 <div class="warn">
-<p>Travail en équipe de deux. La personne qui présente est tirée <strong>au hasard</strong> : préparez-vous tous les deux.</p>
+<p>On travaille en <strong>équipes de trois</strong>. La présentation de deux minutes est notée : 3 (correct), 4 (très bon), 5 (excellent). Les six meilleures notes de la session comptent (30 %).</p>
 </div>
 </section>
-<section id="avant-de-commencer" class="slide level2">
+<section id="avant-de-commencer" class="slide level2 scrollable">
 <h2>Avant de commencer</h2>
-<p>Ouvrez la galerie dans un onglet : <strong><a href="https://warint.github.io/pystatlas/fr/">warint.github.io/pystatlas/fr</a></strong>.</p>
-<p>Dans VS Code, <code>.venv</code> activé, copiez le fichier de départ :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href></a><span class="fu">cp</span> 05-representer-les-donnees/02-pratique/starter/seance05_atelier.py sorties/</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Travaillez dans <strong>votre copie</strong>, cellule par cellule (<code># %%</code>, puis <code>Maj + Entrée</code>). Pour chaque figure, le fichier prépare déjà les <strong>données</strong> et la <strong>statistique</strong> ; vous collez et adaptez le bloc <strong>figure</strong> du script de la galerie.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a>plt.style.use(<span class="st">&quot;05-representer-les-donnees/pystatlas.mplstyle&quot;</span>)   <span class="co"># déjà dans le fichier</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ouvrez le dossier du dépôt dans VS Code, vérifiez que l’interpréteur <code>.venv</code> est sélectionné, puis ouvrez le fichier de départ :</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href></a>05-regression-et-panel/02-pratique/starter/seance05_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href></a><span class="ex">python</span> 05-regression-et-panel/02-pratique/starter/seance05_atelier.py</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="muted">
+<p>Le fichier ne s’exécute pas tant que les <code>...</code> ne sont pas remplacés : c’est voulu. Avancez cellule par cellule (<code># %%</code>, puis <code>Maj + Entrée</code>).</p>
+</div>
+<p>Gardez la galerie ouverte dans un onglet : <strong><a href="https://warint.github.io/pystatlas/fr/">warint.github.io/pystatlas/fr</a></strong>. Votre résultat principal se <strong>montre</strong> avec un graphique de la galerie, adapté comme à la séance 4.</p>
 </section>
-<section id="rappel-les-quatre-gestes" class="slide level2">
-<h2>Rappel : les quatre gestes</h2>
+<section id="décrire-10-min" class="slide level2 scrollable">
+<h2>1 · Décrire — 10 min</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>ANNEE <span class="op">=</span> <span class="dv">2023</span>      <span class="co"># fixée AVANT de regarder les résultats</span></span>
+<span id="cb3-2"><a href></a>coupe <span class="op">=</span> entreprises[entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> ANNEE].copy()</span>
+<span id="cb3-3"><a href></a>coupe[<span class="st">&quot;roa&quot;</span>].agg([<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;std&quot;</span>])</span>
+<span id="cb3-4"><a href></a></span>
+<span id="cb3-5"><a href></a>panel <span class="op">=</span> entreprises.dropna(subset<span class="op">=</span>[<span class="st">&quot;intensite_rd&quot;</span>, <span class="st">&quot;roa&quot;</span>]).copy()</span>
+<span id="cb3-6"><a href></a>panel.groupby(<span class="st">&quot;ticker&quot;</span>).size()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="step">
+<p>Fixez l’année <strong>avant</strong> de calculer quoi que ce soit, et écrivez pourquoi en commentaire. Changer d’année jusqu’à obtenir un résultat qui vous plaît s’appelle du <em>p-hacking</em>.</p>
+</div>
+<div class="check">
+<p>Neuf entreprises ne publient pas de R-D. Lesquelles ? Est-ce le hasard, ou une <strong>différence de modèle d’affaires</strong> ? Et le panel : combien de lignes, combien d’entreprises, toutes sur quinze ans ?</p>
+</div>
+</section>
+<section id="comparer-15-min" class="slide level2 scrollable">
+<h2>2 · Comparer — 15 min</h2>
+<p>Coupez les entreprises qui publient leur R-D en deux groupes autour de la <strong>médiane</strong> de l’intensité de R-D.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href></a>test <span class="op">=</span> stats.ttest_ind(groupe_fort, groupe_faible, equal_var<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Rapportez, dans cet ordre :</p>
+<div class="tight">
+<ol type="1">
+<li>L’écart de ROA, <strong>en points</strong></li>
+<li>Son intervalle de confiance à 95 % (bootstrap, 5 000 tirages)</li>
+<li>La valeur p du test de Welch</li>
+</ol>
+</div>
+<div class="warn">
+<p>Un groupe de onze entreprises, c’est peu. Si l’intervalle contient zéro, dites-le : c’est la réponse.</p>
+</div>
+<div class="muted">
+<p>S’il vous reste du temps en fin d’atelier : le <a href="https://warint.github.io/pystatlas/fr/group-comparisons/estimation-plot/">graphique d’estimation</a> de la galerie (<code>low</code> et <code>high</code> sont déjà dans le fichier) → <code>sorties/s05_comparer.png</code>.</p>
+</div>
+</section>
+<section id="régresser-sur-une-coupe-15-min" class="slide level2 scrollable">
+<h2>3 · Régresser sur une coupe — 15 min</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a>m1 <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd&quot;</span>, data<span class="op">=</span>donnees).fit()</span>
+<span id="cb5-2"><a href></a>m2 <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd + log_actifs&quot;</span>, data<span class="op">=</span>donnees).fit()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="step">
+<p>Faites le <strong>nuage de points</strong> avant de lire un seul coefficient. Nommez les deux entreprises les plus éloignées de la tendance.</p>
+</div>
+<div class="check">
+<p>Lisez l’<strong>intervalle</strong> du coefficient de <code>intensite_rd</code> avant sa valeur p. Que change la taille (<code>log_actifs</code>) ? Combien d’observations avez-vous par variable estimée ?</p>
+</div>
+</section>
+<section id="le-panel-et-les-effets-fixes-25-min" class="slide level2 scrollable">
+<h2>4 · Le panel et les effets fixes — 25 min</h2>
+<p>Quatre modèles, <strong>le même coefficient</strong> à suivre :</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href></a>g <span class="op">=</span> {<span class="st">&quot;groups&quot;</span>: panel[<span class="st">&quot;ticker&quot;</span>]}</span>
+<span id="cb6-2"><a href></a>naif    <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd&quot;</span>, data<span class="op">=</span>panel).fit()</span>
+<span id="cb6-3"><a href></a>grappes <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd&quot;</span>, data<span class="op">=</span>panel).fit(cov_type<span class="op">=</span><span class="st">&quot;cluster&quot;</span>, cov_kwds<span class="op">=</span>g)</span>
+<span id="cb6-4"><a href></a>ef      <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd + C(ticker)&quot;</span>, data<span class="op">=</span>panel).fit(cov_type<span class="op">=</span><span class="st">&quot;cluster&quot;</span>, cov_kwds<span class="op">=</span>g)</span>
+<span id="cb6-5"><a href></a>ef_deux <span class="op">=</span> smf.ols(<span class="st">&quot;roa ~ intensite_rd + C(ticker) + C(annee)&quot;</span>, data<span class="op">=</span>panel).fit(cov_type<span class="op">=</span><span class="st">&quot;cluster&quot;</span>, cov_kwds<span class="op">=</span>g)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Passage</th>
+<th>Ce qui change</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>naif</code> → <code>grappes</code></td>
+<td>l’<strong>erreur type</strong></td>
+<td>quinze années d’une entreprise ne sont pas quinze entreprises</td>
+</tr>
+<tr class="even">
+<td><code>grappes</code> → <code>ef</code></td>
+<td>le <strong>coefficient</strong></td>
+<td>on ne compare plus que chaque entreprise à elle-même</td>
+</tr>
+<tr class="odd">
+<td><code>ef</code> → <code>ef_deux</code></td>
+<td>le coefficient, un peu</td>
+<td>on retire les chocs communs à chaque année</td>
+</tr>
+</tbody>
+</table>
+<div class="check">
+<p>Vérifiez à la main : centrez <code>roa</code> et <code>intensite_rd</code> sur la moyenne de chaque entreprise (<code>groupby(&quot;ticker&quot;).transform(&quot;mean&quot;)</code>). La pente obtenue doit être <strong>exactement</strong> celle de <code>ef</code>.</p>
+</div>
+</section>
+<section id="le-graphique-que-vous-présenterez" class="slide level2 scrollable">
+<h2>Le graphique que vous présenterez</h2>
+<p>Adaptez le <a href="https://warint.github.io/pystatlas/fr/regression-models/coefficient-plot/">graphique de coefficients</a> de la galerie : une ligne par modèle, le coefficient de <code>intensite_rd</code>, son intervalle à 95 %, une ligne verticale à zéro.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href></a>modeles <span class="op">=</span> {<span class="st">&quot;MCO empilé, naïf&quot;</span>: naif, <span class="st">&quot;MCO empilé, grappes&quot;</span>: grappes,</span>
+<span id="cb7-2"><a href></a>           <span class="st">&quot;Effets fixes d&#39;entreprise&quot;</span>: ef, <span class="st">&quot;Entreprise + année&quot;</span>: ef_deux}</span>
+<span id="cb7-3"><a href></a><span class="cf">for</span> nom, m <span class="kw">in</span> modeles.items():</span>
+<span id="cb7-4"><a href></a>    b <span class="op">=</span> m.params[<span class="st">&quot;intensite_rd&quot;</span>]</span>
+<span id="cb7-5"><a href></a>    bas, haut <span class="op">=</span> m.conf_int().loc[<span class="st">&quot;intensite_rd&quot;</span>]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Enregistrez <code>sorties/s05_coefficients.png</code>. Le <strong>titre</strong> dit ce qu’il faut voir, pas ce que le graphique contient.</p>
+</section>
+<section id="casser-une-hypothèse-10-min" class="slide level2 scrollable">
+<h2>5 · Casser une hypothèse — 10 min</h2>
+<p>Choisissez <strong>une</strong> expérience, sur le modèle <code>ef_deux</code> :</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -1152,144 +1254,84 @@ Thierry Warin, PhD
 <thead>
 <tr class="header">
 <th></th>
-<th>Geste</th>
-<th>Dans l’atelier</th>
+<th>Expérience</th>
+<th>Ce qu’elle teste</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>1</strong></td>
-<td><strong>Trouver</strong></td>
-<td>La page de la galerie est indiquée en tête de chaque cellule</td>
+<td><strong>a</strong></td>
+<td>Retirez l’entreprise qui pèse le plus dans la variation intra (laquelle ?) et réestimez</td>
+<td>La robustesse aux valeurs extrêmes</td>
 </tr>
 <tr class="even">
-<td><strong>2</strong></td>
-<td><strong>Copier</strong></td>
-<td>« Copier le code », puis ne gardez que le bloc qui commence à <code>fig, ax = ...</code></td>
-</tr>
-<tr class="odd">
-<td><strong>3</strong></td>
-<td><strong>Remplacer</strong></td>
-<td>Les noms de variables du script (<code>x</code>, <code>data</code>, <code>groups</code>…) par ceux de la cellule</td>
-</tr>
-<tr class="even">
-<td><strong>4</strong></td>
-<td><strong>Réécrire</strong></td>
-<td>Titre-message, axes avec unités, sous-titre statistique en français, source</td>
+<td><strong>b</strong></td>
+<td>Remplacez <code>intensite_rd</code> par sa valeur de l’année précédente : <code>panel.groupby(&quot;ticker&quot;)[&quot;intensite_rd&quot;].shift(1)</code></td>
+<td>Le délai : la R-D d’hier et le ROA d’aujourd’hui</td>
 </tr>
 </tbody>
 </table>
-<div class="muted">
-<p>Supprimez les lignes qui chargent l’exemple de la galerie (<code>sm.datasets…</code>, <code>lifelines.datasets…</code>) : vos données le remplacent. Les noms de variables, eux, restent.</p>
+<div class="check">
+<p>C’est la partie qui compte le plus. Une équipe qui montre comment son résultat bouge le comprend ; une équipe qui ne montre que sa solidité ne le sait pas encore.</p>
 </div>
 </section>
-<section id="défendre-15-min" class="slide level2">
-<h2>1 · Défendre — 15 min</h2>
-<p><strong>Figure 1.</strong> Les quinze plus grandes économies en 2023, en <strong>barres horizontales triées</strong>, PIB total en milliers de milliards de dollars. Pas de galerie ici : c’est du matplotlib simple.</p>
-<ul>
-<li>Les États-Unis en rouge (<code>&quot;#FF3B30&quot;</code>), les autres en gris (<code>&quot;#8E8E93&quot;</code>)</li>
-<li>Une étiquette de valeur au bout de chaque barre</li>
-<li>Un titre qui énonce le message ; la source en bas</li>
-</ul>
-<div class="step">
-<p>En sous-titre (<code>ax.text(0, 1.02, ..., transform=ax.transAxes)</code>) : la <strong>part</strong> des États-Unis dans le PIB mondial en 2023, calculée, pas recopiée.</p>
-</div>
-</section>
-<section id="réfuter-la-distribution-15-min" class="slide level2">
-<h2>2 · Réfuter : la distribution — 15 min</h2>
-<p><strong>Figure 2.</strong> <a href="https://warint.github.io/pystatlas/fr/distributions/histogram-density/">Histogramme avec densité</a> du PIB par habitant en <strong>échelle logarithmique</strong> (<code>np.log10</code>).</p>
-<ul>
-<li>Gardez la densité, la loi normale, la moyenne et la médiane du script</li>
-<li>Ajoutez une ligne verticale rouge pour les <strong>États-Unis</strong>, annotée</li>
-<li>Le titre dit <strong>combien</strong> de pays sont devant les États-Unis — le nombre sort du code</li>
-</ul>
-<div class="muted">
-<p>Comparez l’asymétrie à celle du cours (3,3 en dollars). En log, que devient-elle ? Pourquoi la loi normale colle-t-elle mieux ?</p>
-</div>
-</section>
-<section id="réfuter-la-relation-15-min" class="slide level2">
-<h2>3 · Réfuter : la relation — 15 min</h2>
-<p><strong>Figure 3.</strong> <a href="https://warint.github.io/pystatlas/fr/correlation/scatter-with-stats/">Nuage de points avec statistiques</a> : PIB par habitant (log) contre <strong>croissance moyenne 2014-2023</strong>, un point par pays.</p>
-<ul>
-<li>Gardez la droite, sa bande de confiance et les histogrammes marginaux</li>
-<li>Annotez les États-Unis</li>
-<li>Sous-titre : r de Pearson, son IC à 95 %, p, n</li>
-</ul>
-<div class="step">
-<p>Si la droite est presque plate et l’intervalle de r contient zéro, <strong>c’est un résultat</strong>, pas un échec. Que veut-il dire pour la manchette ?</p>
-</div>
-</section>
-<section id="les-entreprises-20-min" class="slide level2">
-<h2>4 · Les entreprises — 20 min</h2>
-<p><strong>Figure 4.</strong> <a href="https://warint.github.io/pystatlas/fr/group-comparisons/between-groups-violin/">Comparaison entre groupes</a> : la marge nette de trois secteurs — <strong>Technologie, Pharmaceutique, Biens de consommation</strong>.</p>
-<ul>
-<li>Violon, boîte, chaque entreprise-année, moyenne de chaque groupe</li>
-<li>Sous-titre : ANOVA de Welch et ω², déjà calculés dans la cellule</li>
-<li>Crochets : tests de Welch deux à deux, corrigés de Holm (le script les dessine)</li>
-</ul>
-<div class="warn">
-<p>Écrivez en une phrase pourquoi la valeur p est <strong>trop optimiste</strong> ici (indice : Apple 2015 et Apple 2016). La séance 6 y revient.</p>
-</div>
-</section>
-<section id="explorer-15-min" class="slide level2">
-<h2>5 · Explorer — 15 min</h2>
-<p><strong>Figure 5.</strong> Avec <code>px.scatter</code>, PIB par habitant contre IDE entrants (% du PIB), taille = population, couleur = région, <code>hover_name=&quot;pays&quot;</code>. Enregistrez-la avec <code>fig.write_html(&quot;sorties/fig5.html&quot;)</code>.</p>
-<p>Survolez les points extrêmes. <strong>Lesquels sont des paradis fiscaux ou des places financières ?</strong> Que dit cela de l’IDE comme mesure d’« attractivité » ?</p>
-</section>
-<section id="rédiger-10-min" class="slide level2">
-<h2>6 · Rédiger — 10 min</h2>
-<p>Dans <code>sorties/note_seance05.md</code>, <strong>200 mots</strong> :</p>
-<ol type="1">
-<li>La manchette est-elle vraie ? Selon <strong>quelle</strong> mesure ?</li>
-<li>La figure que vous montreriez à un comité de direction, et pourquoi celle-là</li>
-<li>Une figure <strong>trompeuse</strong> que vous auriez pu faire avec les mêmes données</li>
-<li>Une ligne : quels scripts de la galerie avez-vous adaptés, et qu’avez-vous changé</li>
-</ol>
-</section>
-<section id="ce-qui-coûte-des-points" class="slide level2">
-<h2>Ce qui coûte des points</h2>
+<section id="présenter-deux-minutes-par-équipe" class="slide level2 scrollable">
+<h2>6 · Présenter — deux minutes par équipe</h2>
+<p><code>sorties/s05_coefficients.png</code> à l’écran, et cette trame :</p>
+<blockquote>
+<p><strong>Entre</strong> entreprises, en 2023, l’écart de ROA entre forte et faible R-D est de <strong>___ points</strong>, intervalle <strong>[___ ; ___]</strong>. <strong>Dans</strong> une même entreprise, une année où l’intensité de R-D monte de 1 point, le ROA **___** de <strong>___ point</strong>, intervalle <strong>[___ ; ___]</strong>. Quand on <strong><strong><em><strong>, la réponse </strong></em></strong></strong>. Nous ne pouvons pas conclure que **___**.</p>
+</blockquote>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
 <col style="width: 50%">
 </colgroup>
+<thead>
+<tr class="header">
+<th>Note</th>
+<th>Ce qui la distingue</th>
+</tr>
+</thead>
 <tbody>
 <tr class="odd">
-<td>Un titre qui décrit (« PIB par pays ») au lieu d’affirmer</td>
-<td></td>
+<td><strong>3</strong> · correct</td>
+<td>Les chiffres sont justes et lus dans le bon sens</td>
 </tr>
 <tr class="even">
-<td>Un sous-titre resté en anglais, ou une statistique sans n</td>
-<td></td>
+<td><strong>4</strong> · très bon</td>
+<td>… l’écart <strong>inter / intra</strong> est expliqué, l’incertitude est dite</td>
 </tr>
 <tr class="odd">
-<td>Un axe sans unité, une figure sans source</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Des barres non triées, ou qui ne partent pas de zéro</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Un chiffre dans le titre ou la note qui ne sort pas du code</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Une figure de la galerie copiée <strong>sans</strong> avoir remplacé ses données</td>
-<td></td>
+<td><strong>5</strong> · excellent</td>
+<td>… l’hypothèse cassée change (ou non) la réponse, et la limite énoncée est la bonne</td>
 </tr>
 </tbody>
 </table>
+<div class="muted">
+<p>Deux minutes, chronométrées. La règle permanente s’applique : si l’IA a écrit une partie du code, dites ce que vous avez vérifié.</p>
+</div>
 </section>
-<section id="remettre" class="slide level2">
-<h2>Remettre</h2>
+<section id="ce-qui-affaiblit-une-présentation" class="slide level2 scrollable">
+<h2>Ce qui affaiblit une présentation</h2>
+<div class="tight">
 <ul>
-<li><code>sorties/fig1.png</code> à <code>fig4.png</code>, <code>sorties/fig5.html</code></li>
-<li><code>sorties/note_seance05.md</code></li>
-<li>Votre copie de <code>seance05_atelier.py</code>, qui reproduit tout <strong>en une exécution</strong></li>
+<li>« Significatif » sans l’écart en unités ni l’intervalle</li>
+<li>« Pas significatif, donc aucun effet »</li>
+<li>Un panel de quinze années traité comme 343 entreprises indépendantes</li>
+<li>Un coefficient à effets fixes lu comme une comparaison <strong>entre</strong> entreprises</li>
+<li>« La R-D cause la rentabilité » — ou l’inverse — à partir d’un coefficient</li>
+<li>Une année ou une entreprise retirée <strong>après</strong> avoir vu les résultats, sans le dire</li>
 </ul>
-<div class="step">
-<p>Ces figures sont la matière première du travail « Les premiers pas — travail 2 ».</p>
+</div>
+</section>
+<section id="après-le-cours-la-proposition" class="slide level2 scrollable">
+<h2>Après le cours : la proposition</h2>
+<p>Le travail individuel (60 %) commence par une <strong>proposition</strong>, à remettre <strong>avant la séance 7</strong> (séance de coaching) : plan d’action, implémentation technique, analyse de faisabilité.</p>
+<div class="get">
+<p><strong>Ce que cette séance y apporte.</strong> L’unité d’observation (coupe ou panel), la variation qui répond à votre question (entre entreprises ou dans le temps), le modèle — et une phrase sur ce qu’il ne permettra pas de conclure. Modalités : <code>EVALUATION.md</code>, à la racine du dépôt.</p>
+</div>
+<div class="muted">
+<p>Séance 6 : web scraping et analyse de textes par LLM — une autre façon de fabriquer les variables que vous mettrez dans ces régressions.</p>
 </div>
 
 </section></section>
