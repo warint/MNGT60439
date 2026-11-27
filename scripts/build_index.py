@@ -20,12 +20,12 @@ SEANCES = [
     ("05", "Statistiques et régression", "Une entreprise est-elle plus rentable quand elle investit davantage en R-D ?", "TW"),
     ("06", "Web scraping et analyse de textes par LLM", "Quand une entreprise parle d’environnement, affirme-t-elle quelque chose ?", "TW"),
     ("07", "Coaching : la proposition", "Votre question tient-elle debout, et votre plan est-il réalisable ?", "RF, MAB, TW"),
-    ("08", "Fusions-acquisitions", "Les F&A créent-elles réellement de la valeur ?", "Marie-Ann Betschinger"),
-    ("09", "ESG et écoblanchiment", "Les mieux notés en ESG aident-ils vraiment la planète ?", "Marie-Ann Betschinger"),
+    ("08", "Fusions-acquisitions : au pays ou à l'étranger ?", "Acheter à l'étranger plutôt qu'aux États-Unis : les actionnaires y gagnent-ils autant ?", "Marie-Ann Betschinger"),
+    ("09", "Les alliances", "Avec qui s'allier, sous quelle forme — et qu'en pensent ceux qui regardent ?", "Marie-Ann Betschinger"),
     ("10", "Groupes stratégiques", "Qui sont mes véritables concurrents ?", "Russell Fralich"),
     ("11", "Rémunération des dirigeants", "Les incitatifs de long terme poussent-ils à la R-D ?", "Russell Fralich"),
     ("12", "Coaching : le travail individuel", "Vos résultats disent-ils ce que vous croyez ?", "RF, MAB, TW"),
-    ("13", "Présentations orales", "Votre travail en 200 secondes, sans diapositives", "RF, MAB, TW"),
+    ("13", "Présentez votre travail en 200 secondes", "Votre question, votre résultat et ses limites, sans diapositives", "RF, MAB, TW"),
 ]
 KINDS = [("pre-seance", "Pré-séance"), ("cours", "Cours"), ("pratique", "Pratique")]
 

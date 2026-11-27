@@ -523,42 +523,89 @@ Cinq règles : écrire chaque réponse dans un cache (on ne paie ni n'attend deu
 modèle, version, consigne, date et température ; ne rien envoyer de confidentiel à une API. La
 variable produite contient une erreur de mesure : dites-le quand vous l'utilisez.
 
-## Obtenir les données de la séance : une annonce, un rendement anormal
+## Obtenir les données de la séance : des opérations, et un rendement anormal pour chacune
 
-La question du cas — une acquisition crée-t-elle de la valeur ? — se mesure d'abord par la
-réaction du marché à l'annonce. L'exemple : Microsoft annonce l'achat d'Activision Blizzard le
-18 janvier 2022. C'est le modèle de marché de la séance 4, en quinze lignes.
+La question du cas — acheter à l'étranger rapporte-t-il autant aux actionnaires de l'acquéreur
+qu'acheter au pays ? — demande deux tables : les **opérations** (qui achète qui, quand, où est la
+cible) et les **rendements** boursiers des acquéreurs. En séance, elles viennent de SDC/LSEG et
+de CRSP, déjà téléchargées. L'exemple ci-dessous fait la même chose en petit, avec quatre
+opérations du secteur des semi-conducteurs et Yahoo Finance.
+
+### 1. La table des opérations
 
 ```python
 import numpy as np
 import pandas as pd
 import yfinance as yf
 
-prix = yf.download(["MSFT", "SPY"], start="2021-06-01", end="2022-03-01",
-                   auto_adjust=True, progress=False)["Close"]
-r = prix.pct_change().dropna()                       # rendements journaliers
-
-i = r.index.searchsorted(pd.Timestamp("2022-01-18")) # le jour de l'annonce (ou le suivant)
-est = r.iloc[i - 130:i - 10]                         # fenêtre d'estimation : jours -130 à -11
-beta, alpha = np.polyfit(est["SPY"], est["MSFT"], 1) # modèle de marché
-
-w = r.iloc[i - 5:i + 6]                              # fenêtre d'événement : [-5 ; +5]
-anormal = w["MSFT"] - (alpha + beta * w["SPY"])
-print(anormal.round(4))                              # rendement anormal, jour par jour
-print(f"bêta = {beta:.2f} ; RAC[-5;+5] = {anormal.sum():.2%}")
+# dates d'annonce tirées des communiqués : à vérifier dans SDC avant tout usage
+operations = pd.DataFrame({
+    "acquereur":   ["NVDA", "INTC", "AMD", "ADI"],
+    "cible":       ["Mellanox", "Tower Semiconductor", "Xilinx", "Maxim Integrated"],
+    "pays_cible":  ["Israël", "Israël", "États-Unis", "États-Unis"],
+    "annonce":     pd.to_datetime(["2019-03-11", "2022-02-15", "2020-10-27", "2020-07-13"]),
+})
+operations["transfrontaliere"] = (operations["pays_cible"] != "États-Unis").astype(int)
 ```
 
-Pour l'acquéreur **et** la cible, remplacez `"MSFT"` par le symbole voulu (`SPY` suit le S&P 500) ; une cible retirée
-de la cote après l'opération peut ne plus être disponible sur Yahoo Finance — CRSP, par WRDS
-(séance 3), les conserve. Fixez les fenêtres **avant** de regarder le résultat.
+### 2. Un rendement anormal cumulé par opération
 
-La performance comptable (ROA, ROS) avant et après l'opération se calcule sur
-`data/entreprises.csv` :
+C'est le modèle de marché de la séance 4, rangé dans une fonction pour le répéter. Les fenêtres
+se fixent **avant** de regarder les résultats.
 
 ```python
-ent = pd.read_csv("data/entreprises.csv")
-msft = ent[ent["ticker"] == "MSFT"].copy()
-msft["roa"] = msft["resultat_net"] / msft["actifs_totaux"]
-msft["ros"] = msft["resultat_net"] / msft["chiffre_affaires"]
-print(msft[msft["annee"] >= 2019][["annee", "roa", "ros"]].round(3))
+def rac(ticker, annonce, marche="SPY", estimation=(-130, -11), evenement=(-1, 1)):
+    # RAC de `ticker` autour de `annonce` : modèle de marché, fenêtres en jours de Bourse
+    prix = yf.download([ticker, marche], start=annonce - pd.Timedelta(days=300),
+                       end=annonce + pd.Timedelta(days=30),
+                       auto_adjust=True, progress=False)["Close"]
+    r = prix.pct_change().dropna()
+    i = r.index.searchsorted(annonce)                    # le jour de l'annonce (ou le suivant)
+    est = r.iloc[i + estimation[0]:i + estimation[1] + 1]
+    beta, alpha = np.polyfit(est[marche], est[ticker], 1)
+    w = r.iloc[i + evenement[0]:i + evenement[1] + 1]
+    return (w[ticker] - (alpha + beta * w[marche])).sum()
+
+operations["rac"] = [rac(t, d) for t, d in zip(operations["acquereur"], operations["annonce"])]
+print(operations[["acquereur", "cible", "transfrontaliere", "rac"]].round(4))
 ```
+
+### 3. Comparer, tester, régresser
+
+```python
+from scipy import stats
+import statsmodels.formula.api as smf
+
+print(operations.groupby("transfrontaliere")["rac"].agg(["mean", "count"]).round(4))
+print(stats.ttest_1samp(operations["rac"], 0))           # le RAC moyen diffère-t-il de zéro ?
+
+modele = smf.ols("rac ~ transfrontaliere", data=operations).fit()
+print(modele.params.round(4))                            # l'écart lié à la frontière
+```
+
+**Quatre opérations ne prouvent rien** : c'est l'anecdote que la séance demande de dépasser.
+Avec l'échantillon de la séance, la même régression reçoit des contrôles — taille relative, mode
+de paiement, secteur — puis on prend le **prix payé** (la prime) comme variable dépendante, pour
+voir si la pénalité liée à la frontière passe en partie par lui :
+
+```python
+# non exécuté ici : `echantillon` est la table de la séance (SDC/LSEG appariée à CRSP)
+m1 = smf.ols("rac ~ transfrontaliere", data=echantillon).fit(cov_type="HC1")
+m2 = smf.ols("rac ~ transfrontaliere + taille_relative + C(paiement) + C(secteur)",
+             data=echantillon).fit(cov_type="HC1")
+m3 = smf.ols("prime ~ transfrontaliere + taille_relative + C(paiement) + C(secteur)",
+             data=echantillon).fit(cov_type="HC1")
+m4 = smf.ols("rac ~ transfrontaliere + prime + taille_relative + C(paiement) + C(secteur)",
+             data=echantillon).fit(cov_type="HC1")
+```
+
+### 4. Les vraies sources
+
+SDC/LSEG et Orbis M&A sont des bases commerciales, consultées par la bibliothèque : on en
+exporte un fichier Excel ou CSV, lu avec `pd.read_excel` ou `pd.read_csv`. CRSP s'interroge par
+WRDS (séance 3) et conserve les titres retirés de la cote, que Yahoo Finance perd. L'appariement
+des deux tables se fait par un identifiant commun (CUSIP, puis PERMNO) — jamais par le nom de
+l'entreprise.
+
+Un rendement anormal mesure la **perception des actionnaires** le jour de l'annonce, pas la
+performance de l'opération.

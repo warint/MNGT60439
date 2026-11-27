@@ -111,7 +111,7 @@ tester, les **manipuler**, les **représenter** et les **tester statistiquement*
 
 ::: {.muted}
 Les séances 8 à 11, données par mes collègues, reprendront ces questions à partir d'articles
-de recherche et de cas (Harvard, Ivey) : fusions-acquisitions, ESG, groupes stratégiques,
+de recherche et de cas (Harvard, Ivey) : fusions-acquisitions, alliances, groupes stratégiques,
 rémunération des dirigeants.
 :::
 

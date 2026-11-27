@@ -15,12 +15,12 @@ déjà faire.
 | Séance | Question | Méthode | Déjà vu dans ce livre |
 |---|---|---|---|
 | 07 · Coaching : la proposition | Votre question tient-elle debout, et votre plan est-il réalisable ? | Tables de dix, un·e enseignant·e par table | Tout, et d'abord l'importation (chapitre 3) |
-| 08 · Fusions-acquisitions | Les F&A créent-elles réellement de la valeur ? | Étude d'événement [@mackinlay1997] ; performance de marché et comptable | Modèle de marché et rendements anormaux (chapitre 4) ; tests et régression (chapitre 5) |
-| 09 · ESG et écoblanchiment | Les mieux notés en ESG aident-ils vraiment la planète ? | Corrélation, MCO | Importer des émissions (chapitre 3) ; corrélation et MCO (chapitre 5) ; mesurer par le texte (chapitre 6) |
+| 08 · Fusions-acquisitions : au pays ou à l'étranger ? | Acheter à l'étranger plutôt qu'aux États-Unis : les actionnaires y gagnent-ils autant ? | Étude d'événement sur un échantillon [@mackinlay1997] ; test du RAC moyen ; régression ; prix payé | Modèle de marché et rendements anormaux (chapitre 4) ; tests et régression (chapitre 5) |
+| 09 · Les alliances | Avec qui s'allier, sous quelle forme — et qu'en pensent ceux qui regardent ? | Description d'une base d'annonces ; classement de textes par dictionnaire et par LLM | Importer, regrouper, représenter (chapitres 3 à 5) ; dictionnaire et `classer(texte)` (chapitre 6) |
 | 10 · Groupes stratégiques | Qui sont mes véritables concurrents ? | Analyse de grappes | Écart à la moyenne du secteur (chapitre 4) |
 | 11 · Rémunération des dirigeants | Les incitatifs de long terme poussent-ils à la R-D ? | Panel : effets fixes et aléatoires ; endogénéité | Panel et effets fixes (chapitre 5) |
 | 12 · Coaching : le travail individuel | Vos résultats disent-ils ce que vous croyez ? | Coaching | Tout |
-| 13 · Présentations orales | Votre travail en 200 secondes, sans diapositives | — | Tout |
+| 13 · Présentez votre travail en 200 secondes | Votre question, votre résultat et ses limites, sans diapositives | — | Tout |
 
 ## Lire un cas avec les yeux d'un analyste
 

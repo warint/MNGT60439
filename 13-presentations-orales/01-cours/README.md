@@ -1,4 +1,4 @@
-# Séance 13 — Présentations (première partie)
+# Séance 13 — Présentez votre travail en 200 secondes (première partie)
 
 > ✏️ **À compléter par l'équipe enseignante.**
 

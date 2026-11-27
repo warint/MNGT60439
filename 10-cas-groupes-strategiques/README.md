@@ -40,4 +40,4 @@ La séance 04 a calculé l'écart de chaque entreprise à la moyenne de son sect
 
 ---
 
-[← Séance précédente](../09-cas-esg-ecoblanchiment/README.md) · [Séance suivante →](../11-cas-remuneration-dirigeants/README.md)
+[← Séance précédente](../09-cas-alliances/README.md) · [Séance suivante →](../11-cas-remuneration-dirigeants/README.md)

@@ -1,4 +1,4 @@
-# Séance 13 — Présentations orales : 200 secondes, sans diapositives
+# Séance 13 — Présentez votre travail en 200 secondes
 
 > **Pouvez-vous dire votre question, votre résultat et ses limites en 200 secondes, sans rien projeter ?**
 

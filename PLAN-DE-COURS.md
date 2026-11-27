@@ -25,7 +25,7 @@ Le cours se déroule en quatre temps :
    des textes par web scraping et les analyser avec un modèle de langage (LLM).
 3. **Les questions (séances 8 à 11, Marie-Ann Betschinger et Russell Fralich).** Articles de
    recherche et études de cas (Harvard Business Publishing, Ivey Publishing, dépôts de
-   recherche) : fusions-acquisitions, ESG, groupes stratégiques, rémunération des dirigeants.
+   recherche) : fusions-acquisitions, alliances, groupes stratégiques, rémunération des dirigeants.
 4. **Le travail individuel (séances 7, 12 et 13, les trois enseignant·es).** Coaching sur la
    proposition (séance 7), coaching sur le travail (séance 12), présentation orale de
    200 secondes sans diapositives (séance 13).
@@ -60,12 +60,12 @@ Le cours se déroule en quatre temps :
 | 05 | Statistiques et régression | TW | Intervalles de confiance, tests, corrélation, MCO ; **données de panel et effets fixes** | Wasserstein et Lazar (2016) ; Miller et Bamberger (2016) |
 | 06 | Web scraping et analyse de textes par LLM | TW | `requests`, BeautifulSoup, règles d'accès ; classer et extraire avec un modèle de langage ; valider | *voir le chapitre 6 du livre* |
 | 07 | Coaching : la proposition | RF, MAB, TW | Tables de dix étudiant·es, un·e enseignant·e par table | — |
-| 08 | Fusions-acquisitions et création de valeur | MAB | Étude d'événement ; performance de marché et comptable | MacKinlay (1997) ; Kengelbach et al. (2023) |
-| 09 | ESG et écoblanchiment | MAB | Corrélation, MCO | *à compléter* |
+| 08 | Fusions-acquisitions : acheter au pays ou à l'étranger ? | MAB | Étude d'événement sur un échantillon (SDC/LSEG, CRSP) ; test du RAC moyen ; régression ; prix payé | MacKinlay (1997) ; *à compléter* |
+| 09 | Les alliances : ce que font les entreprises, comment on les perçoit | MAB | Description d'une base d'annonces (SDC/LSEG) ; classement de textes par dictionnaire et par LLM | Gouvernement du Québec (2025) ; *à compléter* |
 | 10 | Groupes stratégiques | RF | Analyse de grappes | *à compléter* |
 | 11 | Rémunération des dirigeants et R-D | RF | Panel : effets fixes et aléatoires ; endogénéité | *à compléter* |
 | 12 | Coaching : le travail individuel | RF, MAB, TW | Résultats, méthode ; préparation de l'oral | — |
-| 13 | Présentations orales | RF, MAB, TW | 200 secondes par personne, sans diapositives | — |
+| 13 | Présentez votre travail en 200 secondes | RF, MAB, TW | 200 secondes par personne, sans diapositives | — |
 
 RF : Russell Fralich · MAB : Marie-Ann Betschinger · TW : Thierry Warin. Dates, salles et ordre
 des séances 8 à 11 : **à confirmer**.

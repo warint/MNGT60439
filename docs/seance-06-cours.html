@@ -1093,7 +1093,7 @@ Thierry Warin, PhD
 <h3 id="la-stratégie">La stratégie</h3>
 <ul>
 <li>Ce qu’une entreprise <strong>écrit</strong> — rapport annuel, communiqué, site web — est une trace de sa stratégie</li>
-<li>Séparer l’entreprise qui <strong>parle</strong> d’environnement de celle qui <strong>affirme</strong> quelque chose : le point de départ du cas sur l’écoblanchiment (séance 9)</li>
+<li>Séparer l’entreprise qui <strong>parle</strong> d’environnement de celle qui <strong>affirme</strong> quelque chose : la même démarche — dictionnaire, puis modèle de langage — servira au cas sur les alliances (séance 9)</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <h3 id="le-python">Le Python</h3>
@@ -1128,7 +1128,7 @@ Thierry Warin, PhD
 <p><strong>Quand une entreprise parle d’environnement, affirme-t-elle quelque chose — et peut-on confier la lecture de milliers de phrases à une machine ?</strong></p>
 </div>
 <div class="muted">
-<p>La séance 9 (ESG et écoblanchiment) demandera si celles qui affirment le plus sont celles qui polluent le moins. Aujourd’hui, on construit la mesure.</p>
+<p>Savoir si celles qui affirment le plus sont celles qui polluent le moins est une autre question. Aujourd’hui, on construit la mesure ; la séance 9 la réutilisera sur d’autres textes.</p>
 </div>
 </section>
 <section id="deux-problèmes-deux-moitiés-de-séance" class="slide level2 scrollable">
@@ -1218,7 +1218,7 @@ Thierry Warin, PhD
 <section id="api-dabord-la-liste-des-dépôts-dapple-à-la-sec" class="slide level2 scrollable">
 <h2>API d’abord : la liste des dépôts d’Apple à la SEC</h2>
 <p>À la séance 3, on a interrogé l’API de la SEC pour des <strong>chiffres</strong>. La même API donne la liste de tous les <strong>documents</strong> déposés par une entreprise.</p>
-<div id="98ee2b55" class="cell" data-execution_count="2">
+<div id="caec9dfc" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href></a><span class="co"># requests.get(&quot;https://data.sec.gov/submissions/CIK0000320193.json&quot;, headers=ENTETES).json()</span></span>
 <span id="cb1-2"><a href></a>depots <span class="op">=</span> json.loads((PAGES <span class="op">/</span> <span class="st">&quot;sec_submissions_AAPL.json&quot;</span>).read_text())</span>
 <span id="cb1-3"><a href></a></span>
@@ -1291,7 +1291,7 @@ text-align: right;
 <section id="de-la-liste-au-document" class="slide level2 scrollable">
 <h2>De la liste au document</h2>
 <p>L’adresse d’un document se construit à partir de trois champs de l’API :</p>
-<div id="1872d520" class="cell" data-execution_count="3">
+<div id="3cfde695" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a>k <span class="op">=</span> rapports.iloc[<span class="dv">0</span>]</span>
 <span id="cb2-2"><a href></a>cik <span class="op">=</span> <span class="bu">int</span>(depots[<span class="st">&quot;cik&quot;</span>])</span>
 <span id="cb2-3"><a href></a>numero <span class="op">=</span> k[<span class="st">&quot;accessionNumber&quot;</span>].replace(<span class="st">&quot;-&quot;</span>, <span class="st">&quot;&quot;</span>)</span>
@@ -1379,7 +1379,7 @@ text-align: right;
 <section id="requests-télécharge-beautifulsoup-lit" class="slide level2 scrollable">
 <h2><code>requests</code> télécharge, <code>BeautifulSoup</code> lit</h2>
 <p>Terrain d’exercice : la galerie PyStatlas des séances 4 et 5 — un site que l’on connaît, et dont l’auteur est d’accord.</p>
-<div id="d00363e5" class="cell" data-execution_count="4">
+<div id="7d69f174" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a><span class="im">import</span> requests</span>
 <span id="cb5-2"><a href></a><span class="im">from</span> bs4 <span class="im">import</span> BeautifulSoup</span>
 <span id="cb5-3"><a href></a></span>
@@ -1390,7 +1390,7 @@ text-align: right;
 <span id="cb5-8"><a href></a>reponse.raise_for_status()          <span class="co"># s&#39;arrête si le serveur répond 403, 404, 500…</span></span>
 <span id="cb5-9"><a href></a>html <span class="op">=</span> reponse.text</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cdd3580f" class="cell" data-execution_count="5">
+<div id="5c13113e" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href></a>html <span class="op">=</span> (PAGES <span class="op">/</span> <span class="st">&quot;pystatlas_distributions.htm&quot;</span>).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)   <span class="co"># la page enregistrée</span></span>
 <span id="cb6-2"><a href></a>soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">&quot;lxml&quot;</span>)</span>
 <span id="cb6-3"><a href></a></span>
@@ -1407,7 +1407,7 @@ text-align: right;
 </section>
 <section id="dune-vignette-à-une-ligne" class="slide level2 scrollable">
 <h2>D’une vignette à une ligne</h2>
-<div id="16815252" class="cell" data-execution_count="6">
+<div id="12713a80" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href></a>vignette <span class="op">=</span> soupe.select_one(<span class="st">&quot;a.card&quot;</span>)           <span class="co"># la première</span></span>
 <span id="cb8-2"><a href></a></span>
 <span id="cb8-3"><a href></a><span class="bu">print</span>(vignette.select_one(<span class="st">&quot;h3&quot;</span>).get_text(strip<span class="op">=</span><span class="va">True</span>))   <span class="co"># le texte d&#39;une balise</span></span>
@@ -1452,7 +1452,7 @@ Histogramme, densité par noyau et courbe normale ajustée, avec statistiques de
 </section>
 <section id="de-la-page-au-dataframe" class="slide level2 scrollable">
 <h2>De la page au DataFrame</h2>
-<div id="e0c3bc0d" class="cell" data-execution_count="7">
+<div id="2cd3974d" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href></a><span class="kw">def</span> lire_vignettes(html: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">dict</span>]:</span>
 <span id="cb10-2"><a href></a>    <span class="co">&quot;&quot;&quot;Une ligne par graphique de la page.&quot;&quot;&quot;</span></span>
 <span id="cb10-3"><a href></a>    soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">&quot;lxml&quot;</span>)</span>
@@ -1536,7 +1536,7 @@ text-align: right;
 </section>
 <section id="plusieurs-pages-la-pagination-est-une-boucle" class="slide level2 scrollable">
 <h2>Plusieurs pages : la pagination est une boucle</h2>
-<div id="eaf8e44c" class="cell" data-execution_count="8">
+<div id="1fc3415b" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href></a>familles <span class="op">=</span> [<span class="st">&quot;distributions&quot;</span>, <span class="st">&quot;group-comparisons&quot;</span>, <span class="st">&quot;correlation&quot;</span>,</span>
 <span id="cb11-2"><a href></a>            <span class="st">&quot;regression-models&quot;</span>, <span class="st">&quot;inference-uncertainty&quot;</span>]</span>
 <span id="cb11-3"><a href></a></span>
@@ -1565,7 +1565,7 @@ dtype: int64</code></pre>
 </section>
 <section id="quand-la-page-contient-un-vrai-tableau-pd.read_html" class="slide level2 scrollable">
 <h2>Quand la page contient un vrai tableau : <code>pd.read_html</code></h2>
-<div id="62b39f1e" class="cell" data-execution_count="9">
+<div id="9f005b3b" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href></a><span class="im">from</span> io <span class="im">import</span> StringIO</span>
 <span id="cb13-2"><a href></a></span>
 <span id="cb13-3"><a href></a>html_tableau <span class="op">=</span> <span class="st">&quot;&quot;&quot;</span></span>
@@ -1678,7 +1678,7 @@ text-align: right;
 </section>
 <section id="lire-robots.txt-en-python" class="slide level2 scrollable">
 <h2>Lire <code>robots.txt</code> en Python</h2>
-<div id="45685d32" class="cell" data-execution_count="10">
+<div id="1d602598" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href></a><span class="im">from</span> urllib.robotparser <span class="im">import</span> RobotFileParser</span>
 <span id="cb14-2"><a href></a></span>
 <span id="cb14-3"><a href></a>robots <span class="op">=</span> RobotFileParser()</span>
@@ -1716,7 +1716,7 @@ Autorisé : True</code></pre>
 </section>
 <section id="aller-lentement-et-ne-jamais-redemander" class="slide level2 scrollable">
 <h2>Aller lentement, et ne jamais redemander</h2>
-<div id="1d68625a" class="cell" data-execution_count="11">
+<div id="eb721866" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href></a><span class="im">import</span> time</span>
 <span id="cb18-2"><a href></a></span>
 <span id="cb18-3"><a href></a><span class="kw">def</span> telecharger(url: <span class="bu">str</span>, fichier: Path) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
@@ -1743,7 +1743,7 @@ Autorisé : True</code></pre>
 </section>
 <section id="du-rapport-annuel-aux-paragraphes" class="slide level2 scrollable">
 <h2>Du rapport annuel aux paragraphes</h2>
-<div id="09853403" class="cell" data-execution_count="12">
+<div id="aaa1ad1b" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href></a><span class="kw">def</span> paragraphes(html: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
 <span id="cb19-2"><a href></a>    <span class="co">&quot;&quot;&quot;Les paragraphes de texte d&#39;un 10-K : les blocs sans bloc imbriqué, hors tableaux.&quot;&quot;&quot;</span></span>
 <span id="cb19-3"><a href></a>    soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">&quot;lxml&quot;</span>)</span>
@@ -1759,7 +1759,7 @@ Autorisé : True</code></pre>
 <span id="cb19-13"><a href></a>    <span class="cf">return</span> <span class="bu">list</span>(<span class="bu">dict</span>.fromkeys(textes))               <span class="co"># sans doublons, dans l&#39;ordre du document</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Puis un <strong>dictionnaire</strong> garde les paragraphes qui parlent du sujet :</p>
-<div id="cf0b4af1" class="cell" data-execution_count="13">
+<div id="04155f8f" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href></a>MOTS_CLIMAT <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r&quot;climate change</span><span class="cf">|</span><span class="vs">greenhouse gas</span><span class="cf">|</span><span class="vs">carbon</span><span class="cf">|</span><span class="vs">net</span><span class="pp">[- ]</span><span class="vs">zero</span><span class="cf">|</span><span class="vs">renewable energy&quot;</span>,</span>
 <span id="cb20-2"><a href></a>                         flags<span class="op">=</span>re.IGNORECASE)</span>
 <span id="cb20-3"><a href></a></span>
@@ -1819,7 +1819,7 @@ Autorisé : True</code></pre>
 </section>
 <section id="le-matériau-265-phrases-déjà-codées-par-des-experts" class="slide level2 scrollable">
 <h2>Le matériau : 265 phrases déjà codées par des experts</h2>
-<div id="936ac624" class="cell" data-execution_count="14">
+<div id="07a0bb8b" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href></a>phrases <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">&quot;allegations_env.csv&quot;</span>)</span>
 <span id="cb22-2"><a href></a><span class="bu">print</span>(phrases.shape, <span class="st">&quot;· part d&#39;allégations selon les experts :&quot;</span>, <span class="bu">round</span>(phrases[<span class="st">&quot;expert&quot;</span>].mean(), <span class="dv">3</span>))</span>
 <span id="cb22-3"><a href></a>phrases.sample(<span class="dv">4</span>, random_state<span class="op">=</span><span class="dv">3</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1887,7 +1887,7 @@ text-align: right;
 </section>
 <section id="la-consigne-est-le-livre-de-codes" class="slide level2 scrollable">
 <h2>La consigne est le livre de codes</h2>
-<div id="54de5988" class="cell" data-execution_count="15">
+<div id="ad68fd0d" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-stdout">
 <pre><code>Tu codes des phrases tirées de rapports d&#39;entreprises pour une recherche sur l&#39;écoblanchiment.
 
@@ -1909,7 +1909,7 @@ Phrase : {texte}</code></pre>
 </section>
 <section id="le-schéma-de-sortie-une-réponse-que-python-peut-lire" class="slide level2 scrollable">
 <h2>Le schéma de sortie : une réponse que Python peut lire</h2>
-<div id="f4ee4605" class="cell" data-execution_count="16">
+<div id="9f898e01" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href></a>SCHEMA</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
 <pre><code>{&#39;type&#39;: &#39;object&#39;,
@@ -2055,7 +2055,7 @@ Phrase : {texte}</code></pre>
 <section id="une-première-tentative-75-daccord" class="slide level2 scrollable">
 <h2>Une première tentative : 75 % d’accord</h2>
 <p>Première version, celle que l’on écrit en cinq minutes : la question nue, et un schéma à deux champs — le verdict, puis l’extrait. Modèle : <code>qwen3:4b</code>, un petit modèle ouvert qui tourne sur un portable.</p>
-<div id="bab711ba" class="cell" data-execution_count="17">
+<div id="223076f3" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href></a>phrases <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">&quot;allegations_env.csv&quot;</span>)</span>
 <span id="cb31-2"><a href></a>reponses <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">&quot;classements_llm.csv&quot;</span>)</span>
 <span id="cb31-3"><a href></a>reponses[<span class="st">&quot;allegation&quot;</span>] <span class="op">=</span> reponses[<span class="st">&quot;allegation&quot;</span>].astype(<span class="bu">str</span>).eq(<span class="st">&quot;True&quot;</span>).astype(<span class="bu">int</span>)</span>
@@ -2073,7 +2073,7 @@ Phrase : {texte}</code></pre>
 </section>
 <section id="le-tableau-croisé-avant-tout-autre-chiffre" class="slide level2 scrollable">
 <h2>Le tableau croisé, avant tout autre chiffre</h2>
-<div id="9a528634" class="cell" data-execution_count="18">
+<div id="b87244c2" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href></a>pd.crosstab(v0[<span class="st">&quot;expert&quot;</span>], v0[<span class="st">&quot;allegation&quot;</span>], margins<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
 <div>
@@ -2142,7 +2142,7 @@ text-align: right;
 p_e = p_a\,p_b + (1 - p_a)(1 - p_b)
 \]</span></p>
 <p><span class="math inline">\(p_o\)</span> est l’accord observé ; <span class="math inline">\(p_e\)</span>, l’accord que l’on obtiendrait si chacun répondait au hasard avec sa propre part de « oui » (<span class="math inline">\(p_a\)</span>, <span class="math inline">\(p_b\)</span>).</p>
-<div id="8131c3e8" class="cell" data-execution_count="19">
+<div id="1636b3b5" class="cell" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href></a><span class="kw">def</span> kappa(a, b):</span>
 <span id="cb34-2"><a href></a>    po <span class="op">=</span> (a <span class="op">==</span> b).mean()</span>
 <span id="cb34-3"><a href></a>    pe <span class="op">=</span> a.mean() <span class="op">*</span> b.mean() <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> a.mean()) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> b.mean())</span>
@@ -2186,7 +2186,7 @@ p_e = p_a\,p_b + (1 - p_a)(1 - p_b)
 <section id="ce-qui-a-changé-entre-v0-et-v1-un-champ" class="slide level2 scrollable">
 <h2>Ce qui a changé entre v0 et v1 : un champ</h2>
 <p>Même modèle, <strong>même question, mot pour mot</strong>. Seul le schéma change : le modèle écrit maintenant une <code>raison</code> avant de rendre son verdict.</p>
-<div id="890f3b57" class="cell" data-execution_count="20">
+<div id="9a7ed315" class="cell" data-execution_count="20">
 <div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href></a>tout <span class="op">=</span> reponses.merge(phrases, on<span class="op">=</span><span class="st">&quot;id&quot;</span>)</span>
 <span id="cb36-2"><a href></a></span>
 <span id="cb36-3"><a href></a><span class="kw">def</span> bilan(g):</span>
@@ -2271,7 +2271,7 @@ text-align: right;
 <section id="la-consigne-et-le-modèle" class="slide level2 scrollable">
 <h2>La consigne, et le modèle</h2>
 <p>Deux autres passages : la consigne <code>v2</code> (définition et règles), sur le même modèle puis sur un second, <code>apertus-8b</code>.</p>
-<div id="780c5493" class="cell" data-execution_count="21">
+<div id="c6c0679a" class="cell" data-execution_count="21">
 <div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href></a>resultats</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
 <div>
@@ -2368,7 +2368,7 @@ text-align: right;
 </section>
 <section id="pourquoi-v2-échoue-sur-le-petit-modèle-lire-la-raison" class="slide level2 scrollable">
 <h2>Pourquoi <code>v2</code> échoue sur le petit modèle : lire la raison</h2>
-<div id="2bac26db" class="cell" data-execution_count="22">
+<div id="4e510251" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-stdout">
 <pre><code>Phrase : WRAP — PPL Electric’s Winter Relief Assistance Program — helps customers with limited incomes reduce their home energy use and lower their electric bills.
 
@@ -2384,7 +2384,7 @@ Verdict : non · experts : oui</code></pre>
 </section>
 <section id="sensibilité-combien-de-phrases-changent-de-camp" class="slide level2 scrollable">
 <h2>Sensibilité : combien de phrases changent de camp ?</h2>
-<div id="c5315cb2" class="cell" data-execution_count="23">
+<div id="d34e6af8" class="cell" data-execution_count="23">
 <div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href></a>large <span class="op">=</span> reponses.pivot(index<span class="op">=</span><span class="st">&quot;id&quot;</span>, columns<span class="op">=</span>[<span class="st">&quot;modele&quot;</span>, <span class="st">&quot;consigne&quot;</span>], values<span class="op">=</span><span class="st">&quot;allegation&quot;</span>)</span>
 <span id="cb39-2"><a href></a></span>
 <span id="cb39-3"><a href></a>a, b, c <span class="op">=</span> large[(<span class="st">&quot;qwen3:4b&quot;</span>, <span class="st">&quot;v1&quot;</span>)], large[(<span class="st">&quot;qwen3:4b&quot;</span>, <span class="st">&quot;v2&quot;</span>)], large[(<span class="st">&quot;apertus-8b&quot;</span>, <span class="st">&quot;v2&quot;</span>)]</span>
@@ -2404,7 +2404,7 @@ Les deux mesures utilisables     : 38 phrases sur 265 diffèrent, kappa = 0.70</
 </section>
 <section id="lire-les-désaccords" class="slide level2 scrollable">
 <h2>Lire les désaccords</h2>
-<div id="70bd7d4a" class="cell" data-execution_count="24">
+<div id="afd8d83a" class="cell" data-execution_count="24">
 <div class="cell-output cell-output-stdout">
 <pre><code>[P043] experts : oui · modèle : non
   All pension fund clients have a target for carbon reduction of the equity investments.
@@ -2434,7 +2434,7 @@ Les deux mesures utilisables     : 38 phrases sur 265 diffèrent, kappa = 0.70</
 <section id="vérifier-les-extraits" class="slide level2 scrollable">
 <h2>Vérifier les extraits</h2>
 <p>On a demandé les mots <strong>exacts</strong> de la phrase. Une ligne suffit pour le vérifier :</p>
-<div id="b2e82f51" class="cell" data-execution_count="25">
+<div id="7d096d67" class="cell" data-execution_count="25">
 <div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href></a>oui <span class="op">=</span> tout[tout[<span class="st">&quot;allegation&quot;</span>] <span class="op">==</span> <span class="dv">1</span>].copy()</span>
 <span id="cb42-2"><a href></a>oui[<span class="st">&quot;extrait_exact&quot;</span>] <span class="op">=</span> [<span class="bu">str</span>(e) <span class="kw">in</span> t <span class="cf">for</span> e, t <span class="kw">in</span> <span class="bu">zip</span>(oui[<span class="st">&quot;extrait&quot;</span>], oui[<span class="st">&quot;texte&quot;</span>])]</span>
 <span id="cb42-3"><a href></a></span>
@@ -2492,7 +2492,7 @@ text-align: right;
 </div>
 </div>
 </div>
-<div id="da431b50" class="cell" data-execution_count="26">
+<div id="bed8a61d" class="cell" data-execution_count="26">
 <div class="cell-output cell-output-stdout">
 <pre><code>Phrase  : Our cost-effective fibre-based solutions are made from a renewable resource, and are lightweight, recyclable and biodegradable.
 Extrait : renewable resource, lightweight, recyclable and biodegradable 
@@ -2559,7 +2559,7 @@ Extrait : We reduced our GHG intensity to 58 g CO2e/kWh in 2:00
 </tr>
 </tbody>
 </table>
-<div id="05776bcd" class="cell" data-execution_count="27">
+<div id="62d76347" class="cell" data-execution_count="27">
 <div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href></a><span class="bu">print</span>(<span class="st">&quot;Réponses illisibles (coupées ou mal formées) :&quot;</span>,</span>
 <span id="cb44-2"><a href></a>      <span class="bu">int</span>(pd.read_csv(DONNEES <span class="op">/</span> <span class="st">&quot;classements_llm.csv&quot;</span>)[<span class="st">&quot;allegation&quot;</span>].isna().<span class="bu">sum</span>()), <span class="st">&quot;sur&quot;</span>, <span class="bu">len</span>(reponses))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -2573,7 +2573,7 @@ Extrait : We reduced our GHG intensity to 58 g CO2e/kWh in 2:00
 <section id="le-coût-se-calcule-avant-de-lancer" class="slide level2 scrollable">
 <h2>Le coût se calcule avant de lancer</h2>
 <p>Une API se paie au <strong>jeton</strong> (<em>token</em>, environ quatre caractères), séparément pour ce que le modèle lit et pour ce qu’il écrit.</p>
-<div id="f4d18257" class="cell" data-execution_count="28">
+<div id="69745b79" class="cell" data-execution_count="28">
 <div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href></a>jetons_lus <span class="op">=</span> (<span class="bu">len</span>(CONSIGNES[<span class="st">&quot;v2&quot;</span>]) <span class="op">+</span> phrases[<span class="st">&quot;texte&quot;</span>].<span class="bu">str</span>.<span class="bu">len</span>().mean()) <span class="op">/</span> <span class="dv">4</span>      <span class="co"># par phrase</span></span>
 <span id="cb46-2"><a href></a>jetons_ecrits <span class="op">=</span> <span class="dv">150</span>                                                              <span class="co"># raison, verdict, extrait</span></span>
 <span id="cb46-3"><a href></a></span>
@@ -2674,7 +2674,7 @@ text-align: right;
 </section>
 <section id="quelle-part-de-ce-que-disent-les-entreprises-est-une-allégation" class="slide level2 scrollable">
 <h2>Quelle part de ce que disent les entreprises est une allégation ?</h2>
-<div id="0f1273d2" class="cell columns column-output-location" data-fig-height="4.2" data-fig-width="6.4" data-execution_count="29">
+<div id="e96e97cd" class="cell columns column-output-location" data-fig-height="4.2" data-fig-width="6.4" data-execution_count="29">
 <div class="column">
 <div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60</span>)</span>
 <span id="cb47-2"><a href></a></span>
@@ -2716,7 +2716,7 @@ text-align: right;
 <section id="une-variable-mesurée-avec-erreur-dans-une-analyse" class="slide level2 scrollable">
 <h2>Une variable mesurée avec erreur, dans une analyse</h2>
 <p>Imaginons 33 rapports de huit phrases chacun. Pour chaque rapport : la part d’allégations selon les experts, et selon la meilleure mesure automatique.</p>
-<div id="2c334181" class="cell columns column-output-location" data-fig-height="4.2" data-fig-width="5.4" data-execution_count="30">
+<div id="2c109689" class="cell columns column-output-location" data-fig-height="4.2" data-fig-width="5.4" data-execution_count="30">
 <div class="column">
 <div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href></a>modele, consigne <span class="op">=</span> resultats[<span class="st">&quot;kappa&quot;</span>].idxmax()</span>
 <span id="cb48-2"><a href></a>m <span class="op">=</span> (tout[(tout[<span class="st">&quot;modele&quot;</span>] <span class="op">==</span> modele) <span class="op">&amp;</span> (tout[<span class="st">&quot;consigne&quot;</span>] <span class="op">==</span> consigne)]</span>
@@ -2774,7 +2774,7 @@ text-align: right;
 </tbody>
 </table>
 <div class="muted">
-<p>La troisième ligne est la plus importante. Une allégation n’est pas un mensonge : pour parler d’écoblanchiment, il faut la confronter à ce que l’entreprise <strong>fait</strong> — ses émissions, ses investissements. C’est le cas de la séance 9.</p>
+<p>La troisième ligne est la plus importante. Une allégation n’est pas un mensonge : pour parler d’écoblanchiment, il faut la confronter à ce que l’entreprise <strong>fait</strong> — ses émissions, ses investissements. La mesure par le texte n’est qu’une moitié de la preuve.</p>
 </div>
 </section></section>
 <section>

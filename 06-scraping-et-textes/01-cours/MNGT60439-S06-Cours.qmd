@@ -92,7 +92,7 @@ _n_oui = int(_t["expert"].sum())
 ### La stratégie
 
 - Ce qu'une entreprise **écrit** — rapport annuel, communiqué, site web — est une trace de sa stratégie
-- Séparer l'entreprise qui **parle** d'environnement de celle qui **affirme** quelque chose : le point de départ du cas sur l'écoblanchiment (séance 9)
+- Séparer l'entreprise qui **parle** d'environnement de celle qui **affirme** quelque chose : la même démarche — dictionnaire, puis modèle de langage — servira au cas sur les alliances (séance 9)
 
 ::::
 
@@ -138,8 +138,8 @@ la lecture de milliers de phrases à une machine ?**
 :::
 
 ::: {.muted}
-La séance 9 (ESG et écoblanchiment) demandera si celles qui affirment le plus sont celles qui
-polluent le moins. Aujourd'hui, on construit la mesure.
+Savoir si celles qui affirment le plus sont celles qui polluent le moins est une autre question.
+Aujourd'hui, on construit la mesure ; la séance 9 la réutilisera sur d'autres textes.
 :::
 
 ## Deux problèmes, deux moitiés de séance {.scrollable}
@@ -1091,7 +1091,7 @@ ce que j'étudie ?**
 ::: {.muted}
 La troisième ligne est la plus importante. Une allégation n'est pas un mensonge : pour parler
 d'écoblanchiment, il faut la confronter à ce que l'entreprise **fait** — ses émissions, ses
-investissements. C'est le cas de la séance 9.
+investissements. La mesure par le texte n'est qu'une moitié de la preuve.
 :::
 
 # Vers la proposition {background-color="#E3120B" style="color:#F7F4ED"}

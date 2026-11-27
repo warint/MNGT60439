@@ -1,4 +1,4 @@
-# Séance 13 — Présentations (suite) et bilan
+# Séance 13 — Présentez votre travail en 200 secondes (suite) et bilan
 
 > ✏️ **À compléter par l'équipe enseignante.**
 

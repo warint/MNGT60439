@@ -36,7 +36,7 @@ une phrase que Tesla écrit elle-même, comme presque toutes les grandes entrepr
 leur.
 
 Ce chapitre traite ces textes comme des données [@gentzkow2019]. La question de stratégie qui le
-traverse prépare le cas sur l'écoblanchiment de la séance 9 : **quand une entreprise parle
+traverse est celle de l'écoblanchiment : **quand une entreprise parle
 d'environnement, affirme-t-elle quelque chose — et peut-on confier la lecture de milliers de
 phrases à une machine ?**
 
@@ -650,7 +650,8 @@ LLM : **l'erreur dépend-elle de ce que j'étudie ?**
 
 La dernière ligne est la plus importante. Une allégation n'est pas un mensonge. Pour parler
 d'écoblanchiment, il faut la confronter à ce que l'entreprise fait — ses émissions, ses
-investissements —, et c'est l'objet du cas de la séance 9.
+investissements. La même démarche, un dictionnaire puis un modèle de langage, resservira à la
+séance 9, sur la perception d'une alliance.
 
 ::: {.step}
 **Pour votre travail.** Si la proposition du travail individuel, à remettre avant la séance 7,

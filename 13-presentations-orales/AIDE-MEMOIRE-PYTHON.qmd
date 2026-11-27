@@ -1,6 +1,6 @@
 ---
 title: "Aide-mémoire Python"
-subtitle: "MNGT 60439 · Séance 13 · Présentations orales"
+subtitle: "MNGT 60439 · Séance 13 · Présentez votre travail en 200 secondes"
 author: "Thierry Warin, PhD · HEC Montréal"
 lang: fr
 format:

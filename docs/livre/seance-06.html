@@ -370,7 +370,7 @@ window.Quarto = {
 <section id="ce-que-les-entreprises-écrivent" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="ce-que-les-entreprises-écrivent"><span class="header-section-number">6.1</span> Ce que les entreprises écrivent</h2>
 <p>Les chapitres précédents ont travaillé sur des nombres : des ventes, des actifs, des cours boursiers, des rendements anormaux. Une grande part de ce qu’une entreprise révèle de sa stratégie n’est pourtant pas chiffrée. Elle est écrite : dans le rapport annuel, où la direction décrit ses risques et ses priorités ; dans les communiqués ; dans les rapports de durabilité ; sur le site web. La manchette qui a ouvert ce livre — « Tesla est bonne pour l’environnement » — est d’abord une phrase que Tesla écrit elle-même, comme presque toutes les grandes entreprises écrivent la leur.</p>
-<p>Ce chapitre traite ces textes comme des données <span class="citation" data-cites="gentzkow2019">(<a href="#ref-gentzkow2019" role="doc-biblioref">Gentzkow, Kelly, et Taddy 2019</a>)</span>. La question de stratégie qui le traverse prépare le cas sur l’écoblanchiment de la séance 9 : <strong>quand une entreprise parle d’environnement, affirme-t-elle quelque chose — et peut-on confier la lecture de milliers de phrases à une machine ?</strong></p>
+<p>Ce chapitre traite ces textes comme des données <span class="citation" data-cites="gentzkow2019">(<a href="#ref-gentzkow2019" role="doc-biblioref">Gentzkow, Kelly, et Taddy 2019</a>)</span>. La question de stratégie qui le traverse est celle de l’écoblanchiment : <strong>quand une entreprise parle d’environnement, affirme-t-elle quelque chose — et peut-on confier la lecture de milliers de phrases à une machine ?</strong></p>
 <p>Deux problèmes se posent, et le chapitre a deux moitiés. Le premier est de <strong>collecter</strong> : les textes sont sur le web, pas dans un fichier CSV. Le second est de <strong>mesurer</strong> : personne ne lira cent mille paragraphes, et compter des mots ne suffit pas à distinguer une entreprise qui <em>parle</em> du climat d’une entreprise qui <em>affirme</em> agir. On confiera cette lecture à un modèle de langage (LLM, pour <em>large language model</em>) — non pas en l’entraînant, mais en l’employant comme on emploierait un assistant de recherche : avec un livre de codes, et un contrôle de qualité. Tout ce que la méthode exige d’un codeur humain s’exigera de lui.</p>
 </section>
 <section id="collecter" class="level2" data-number="6.2">
@@ -380,7 +380,7 @@ window.Quarto = {
 <p>Il y a trois façons d’obtenir des textes, et elles se tentent dans cet ordre.</p>
 <p>Une <strong>API</strong>, quand le site en offre une, est un contrat : des champs nommés, une documentation, des limites affichées. Le chapitre 3 a interrogé ainsi la SEC et la Banque mondiale. Un <strong>corpus déjà publié</strong> par des chercheurs épargne des semaines et vient avec sa documentation ; c’est un tel corpus que la seconde moitié du chapitre utilise. Le <strong>web scraping</strong> — lire par programme une page faite pour un navigateur — vient en dernier, quand rien d’autre n’existe et que le site le permet. Une page web n’est pas un contrat mais une mise en page : elle change sans prévenir, et le programme casse.</p>
 <p>L’API de la SEC qui donnait des chiffres au chapitre 3 donne aussi la liste de tous les documents déposés par une entreprise. La réponse pour Apple est enregistrée dans le dépôt du cours ; le chapitre se construit ainsi sans réseau.</p>
-<div id="e59303bd" class="cell" data-execution_count="2">
+<div id="b31150f8" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># requests.get("https://data.sec.gov/submissions/CIK0000320193.json", headers=ENTETES).json()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>depots <span class="op">=</span> json.loads((PAGES <span class="op">/</span> <span class="st">"sec_submissions_AAPL.json"</span>).read_text())</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -437,7 +437,7 @@ window.Quarto = {
 </div>
 </div>
 <p>L’adresse du rapport annuel se construit à partir de trois champs.</p>
-<div id="635e0bb5" class="cell" data-execution_count="3">
+<div id="c9d454cb" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> rapports.iloc[<span class="dv">0</span>]</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cik <span class="op">=</span> <span class="bu">int</span>(depots[<span class="st">"cik"</span>])</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>numero <span class="op">=</span> k[<span class="st">"accessionNumber"</span>].replace(<span class="st">"-"</span>, <span class="st">""</span>)</span>
@@ -461,7 +461,7 @@ window.Quarto = {
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Un <strong>sélecteur CSS</strong> désigne des éléments par leur balise, leur classe ou leur place : <code>h3</code> désigne tous les titres de ce niveau, <code>a.card</code> les liens de classe <code>card</code>, <code>a.card h3</code> les titres situés à l’intérieur d’un tel lien. L’outil de travail est l’inspecteur du navigateur : clic droit sur un élément, puis « Inspecter ».</p>
 <p>Le terrain d’exercice est la galerie PyStatlas <span class="citation" data-cites="warin2026statlas">(<a href="#ref-warin2026statlas" role="doc-biblioref">Warin 2026</a>)</span> des chapitres 4 et 5 : un site que l’on connaît, et dont l’auteur est d’accord. Deux paquets se partagent le travail. <code>requests</code> télécharge la page ; <code>BeautifulSoup</code> la lit.</p>
-<div id="07a054e0" class="cell" data-execution_count="4">
+<div id="3add7d09" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bs4 <span class="im">import</span> BeautifulSoup</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -472,7 +472,7 @@ window.Quarto = {
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>reponse.raise_for_status()          <span class="co"># s'arrête si le serveur répond 403, 404, 500…</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> reponse.text</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="767a1000" class="cell" data-execution_count="5">
+<div id="45c51f64" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> (PAGES <span class="op">/</span> <span class="st">"pystatlas_distributions.htm"</span>).read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>)   <span class="co"># la page enregistrée</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">"lxml"</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -491,7 +491,7 @@ Histogramme avec densité
 <section id="de-la-page-au-dataframe" class="level3" data-number="6.2.3">
 <h3 data-number="6.2.3" class="anchored" data-anchor-id="de-la-page-au-dataframe"><span class="header-section-number">6.2.3</span> De la page au DataFrame</h3>
 <p>On écrit une fonction par type de page. Elle reçoit du HTML et rend des lignes ; le téléchargement est ailleurs, ce qui permet de la tester sur une page enregistrée.</p>
-<div id="515123b3" class="cell" data-execution_count="6">
+<div id="6bf97eed" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lire_vignettes(html: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">dict</span>]:</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Une ligne par graphique de la page."""</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">"lxml"</span>)</span>
@@ -503,7 +503,7 @@ Histogramme avec densité
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> v <span class="kw">in</span> soupe.select(<span class="st">"a.card"</span>)]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>La plupart des sites répartissent leur contenu sur plusieurs pages dont les adresses suivent un motif : <code>…/fr/{famille}/index.html</code>, <code>…?page=2</code>, <code>…&amp;start=40</code>. Trouver le motif, dans la barre d’adresse, est la moitié du travail ; le reste est une boucle.</p>
-<div id="89e88612" class="cell" data-execution_count="7">
+<div id="f8953512" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>familles <span class="op">=</span> [<span class="st">"distributions"</span>, <span class="st">"group-comparisons"</span>, <span class="st">"correlation"</span>,</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>            <span class="st">"regression-models"</span>, <span class="st">"inference-uncertainty"</span>]</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -565,7 +565,7 @@ dtype: int64</code></pre>
 </tbody>
 </table>
 <p>Le fichier <code>robots.txt</code> n’est pas une loi : c’est la volonté affichée du site. La contourner, comme contourner un mur de connexion ou un captcha, change la nature de ce que l’on fait, et de ce que l’on pourra publier. Python sait le lire.</p>
-<div id="76a52151" class="cell" data-execution_count="8">
+<div id="c5f16624" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> urllib.robotparser <span class="im">import</span> RobotFileParser</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>robots <span class="op">=</span> RobotFileParser()</span>
@@ -580,7 +580,7 @@ dtype: int64</code></pre>
 https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm</code></pre>
 <p>La réponse correcte à un <code>403</code> n’est pas de se déguiser en navigateur. C’est de lire les règles du site et de s’y conformer : ici, se nommer.</p>
 <p>Reste à aller lentement, et à ne jamais demander deux fois la même page.</p>
-<div id="5d672d4f" class="cell" data-execution_count="9">
+<div id="fc42a57f" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> telecharger(url: <span class="bu">str</span>, fichier: Path) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
@@ -598,7 +598,7 @@ https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.
 <section id="du-rapport-annuel-aux-paragraphes" class="level3" data-number="6.2.5">
 <h3 data-number="6.2.5" class="anchored" data-anchor-id="du-rapport-annuel-aux-paragraphes"><span class="header-section-number">6.2.5</span> Du rapport annuel aux paragraphes</h3>
 <p>Le script <code>construire_corpus.py</code> de la séance applique ces gestes aux rapports 10-K des 32 entreprises du cours : l’API pour trouver le rapport, <code>telecharger</code> pour l’obtenir, puis une fonction qui découpe le HTML en paragraphes — les blocs de texte sans bloc imbriqué, hors tableaux, entre 300 et 1 500 caractères. Un <strong>dictionnaire</strong> garde ensuite les paragraphes qui parlent du sujet.</p>
-<div id="8393cb4b" class="cell" data-execution_count="10">
+<div id="9fc2fda2" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>MOTS_CLIMAT <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"climate change</span><span class="cf">|</span><span class="vs">greenhouse gas</span><span class="cf">|</span><span class="vs">carbon</span><span class="cf">|</span><span class="vs">net</span><span class="pp">[- ]</span><span class="vs">zero</span><span class="cf">|</span><span class="vs">renewable energy"</span>,</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                         flags<span class="op">=</span>re.IGNORECASE)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -622,7 +622,7 @@ https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.
 <section id="le-matériau" class="level3" data-number="6.3.2">
 <h3 data-number="6.3.2" class="anchored" data-anchor-id="le-matériau"><span class="header-section-number">6.3.2</span> Le matériau</h3>
 <p>Stammbach et ses coauteurs <span class="citation" data-cites="stammbach2023">(<a href="#ref-stammbach2023" role="doc-biblioref">2023</a>)</span> ont publié un jeu de phrases tirées de rapports annuels, de rapports de durabilité et de conférences sur les résultats de grandes entreprises cotées. Chaque phrase a été codée par des annotateurs — les auteurs et des étudiant·es en finance durable de l’Université de Zurich : contient-elle, oui ou non, une <strong>allégation environnementale</strong> ? Le dépôt du cours contient la partition de test, sous sa licence d’origine (CC BY-NC-SA 4.0).</p>
-<div id="2ca15762" class="cell" data-execution_count="11">
+<div id="d700fab8" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>phrases <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">"allegations_env.csv"</span>)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(phrases.shape, <span class="st">"· part d'allégations selon les experts :"</span>, <span class="bu">round</span>(phrases[<span class="st">"expert"</span>].mean(), <span class="dv">3</span>))</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>phrases.sample(<span class="dv">4</span>, random_state<span class="op">=</span><span class="dv">3</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -677,7 +677,7 @@ https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.
 <section id="la-consigne-le-schéma-la-fonction" class="level3" data-number="6.3.3">
 <h3 data-number="6.3.3" class="anchored" data-anchor-id="la-consigne-le-schéma-la-fonction"><span class="header-section-number">6.3.3</span> La consigne, le schéma, la fonction</h3>
 <p>La <strong>consigne</strong> est le livre de codes : une définition, des règles pour les cas limites, une règle pour le doute. C’est exactement ce que l’on remettrait à un·e assistant·e.</p>
-<div id="7fa41620" class="cell" data-execution_count="12">
+<div id="29860be7" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-stdout">
 <pre><code>Tu codes des phrases tirées de rapports d'entreprises pour une recherche sur l'écoblanchiment.
 
@@ -694,7 +694,7 @@ Phrase : {texte}</code></pre>
 </div>
 </div>
 <p>Le <strong>schéma de sortie</strong> dit au modèle quelle forme doit avoir sa réponse, pour que Python puisse la lire sans que personne la relise.</p>
-<div id="62aa6355" class="cell" data-execution_count="13">
+<div id="c895a379" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>SCHEMA</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="11">
 <pre><code>{'type': 'object',
@@ -776,7 +776,7 @@ Phrase : {texte}</code></pre>
 </tbody>
 </table>
 <p>Une troisième fonction, <code>classer_colonne</code>, applique <code>classer</code> à chaque ligne d’un DataFrame et écrit chaque réponse dans un fichier <strong>dès qu’elle arrive</strong>. Une réponse déjà présente n’est jamais redemandée. Ce cache des réponses joue le même rôle que le cache des pages : on peut interrompre et reprendre, on ne paie qu’une fois, et chaque réponse reste consultable. Tout ce qui suit lit ce fichier : de vraies réponses de deux petits modèles ouverts, <code>qwen3:4b</code> et <code>apertus-8b</code>, produites sur un ordinateur portable et laissées telles quelles.</p>
-<div id="e4935396" class="cell" data-execution_count="14">
+<div id="7f5f1fd1" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reponses <span class="op">=</span> pd.read_csv(DONNEES <span class="op">/</span> <span class="st">"classements_llm.csv"</span>)</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>n_illisibles <span class="op">=</span> <span class="bu">int</span>(reponses[<span class="st">"allegation"</span>].isna().<span class="bu">sum</span>())</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>reponses[<span class="st">"allegation"</span>] <span class="op">=</span> reponses[<span class="st">"allegation"</span>].astype(<span class="bu">str</span>).eq(<span class="st">"True"</span>).astype(<span class="bu">int</span>)</span>
@@ -798,7 +798,7 @@ dtype: int64</code></pre>
 <section id="un-taux-daccord-qui-ne-veut-rien-dire" class="level3" data-number="6.4.1">
 <h3 data-number="6.4.1" class="anchored" data-anchor-id="un-taux-daccord-qui-ne-veut-rien-dire"><span class="header-section-number">6.4.1</span> Un taux d’accord qui ne veut rien dire</h3>
 <p>La première tentative est celle que l’on écrit en cinq minutes : la question nue (« cette phrase contient-elle une allégation environnementale ? ») et un schéma à deux champs, le verdict puis l’extrait. C’est la consigne <code>v0</code>.</p>
-<div id="6605043c" class="cell" data-execution_count="15">
+<div id="12cbfc78" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>v0 <span class="op">=</span> tout[(tout[<span class="st">"modele"</span>] <span class="op">==</span> <span class="st">"qwen3:4b"</span>) <span class="op">&amp;</span> (tout[<span class="st">"consigne"</span>] <span class="op">==</span> <span class="st">"v0"</span>)]</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Accord avec les experts : </span><span class="sc">{</span>(v0[<span class="st">'allegation'</span>] <span class="op">==</span> v0[<span class="st">'expert'</span>])<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -806,7 +806,7 @@ dtype: int64</code></pre>
 </div>
 </div>
 <p>Le modèle répond comme les experts trois fois sur quatre. Avant de s’en réjouir, on regarde le tableau croisé.</p>
-<div id="c1237d93" class="cell" data-execution_count="16">
+<div id="7e8dde18" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(v0[<span class="st">"expert"</span>], v0[<span class="st">"allegation"</span>], margins<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="14">
 <div>
@@ -860,7 +860,7 @@ dtype: int64</code></pre>
 <p><span class="math display">\[
 \kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = p_a\,p_b + (1 - p_a)(1 - p_b).
 \]</span></p>
-<div id="266d8281" class="cell" data-execution_count="17">
+<div id="740d5032" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kappa(a, b):</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    po <span class="op">=</span> (a <span class="op">==</span> b).mean()</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    pe <span class="op">=</span> a.mean() <span class="op">*</span> b.mean() <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> a.mean()) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> b.mean())</span>
@@ -876,7 +876,7 @@ dtype: int64</code></pre>
 <section id="le-format-la-consigne-le-modèle" class="level3" data-number="6.4.3">
 <h3 data-number="6.4.3" class="anchored" data-anchor-id="le-format-la-consigne-le-modèle"><span class="header-section-number">6.4.3</span> Le format, la consigne, le modèle</h3>
 <p>Trois autres passages sont enregistrés. La consigne <code>v1</code> pose <strong>la même question, mot pour mot</strong>, mais avec le schéma à trois champs : le modèle écrit sa raison avant son verdict. La consigne <code>v2</code> ajoute la définition et les règles. Et <code>v2</code> est aussi soumise à un second modèle.</p>
-<div id="5908e3a3" class="cell" data-execution_count="18">
+<div id="e417dba3" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bilan(g):</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series({</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"n"</span>: <span class="bu">len</span>(g),</span>
@@ -964,7 +964,7 @@ dtype: int64</code></pre>
 <p>Le passage de <code>v0</code> à <code>v1</code> ne change qu’un champ du schéma, et il change tout : forcé de trancher dès le premier mot, ce petit modèle disait « non » ; autorisé à raisonner d’abord, il lit. Le format de la réponse fait partie de la mesure au même titre que la question, et il se documente comme elle.</p>
 <p>Un <strong>faux positif</strong> est une phrase où le modèle voit une allégation et les experts non ; un <strong>faux négatif</strong>, l’inverse. Les deux mesures utilisables du tableau se trompent dans le même sens : beaucoup de faux positifs, presque aucun faux négatif.</p>
 <p>La consigne détaillée, elle, n’a pas aidé le petit modèle. Avec <code>v2</code>, <code>qwen3:4b</code> ne voit plus aucune allégation, alors que la même consigne donne le meilleur kappa du tableau sur <code>apertus-8b</code>. Le champ <code>raison</code> montre ce qui s’est passé.</p>
-<div id="a2501c50" class="cell" data-execution_count="19">
+<div id="8dceb146" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-stdout">
 <pre><code>Phrase : WRAP — PPL Electric’s Winter Relief Assistance Program — helps customers with limited incomes reduce their home energy use and lower their electric bills.
 
@@ -972,7 +972,7 @@ Raison du modèle : La phrase mentionne un programme d'aide à la réduction de 
 </div>
 </div>
 <p>La règle 1 disait que <em>mentionner</em> un risque, une loi ou une taxe ne suffit pas. Le modèle en a fait une condition : pas de risque, de loi ni de taxe, donc pas d’allégation. Une règle écrite en négatif, ajoutée à « dans le doute, réponds false », a suffi à faire basculer toutes les réponses. Le champ <code>raison</code> ne prouve pas que le modèle « raisonne » ainsi, mais il montre comment la consigne a été comprise. Deux leçons : une consigne plus longue n’est pas une meilleure consigne, et une consigne se valide pour un modèle donné. Aucune ligne du tableau n’atteint un accord presque parfait. Ce sont de petits modèles, choisis parce qu’ils tournent gratuitement sur un portable ; un grand modèle hébergé fait mieux, et se valide de la même façon.</p>
-<div id="fff9a443" class="cell" data-execution_count="20">
+<div id="b170570b" class="cell" data-execution_count="20">
 <div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>large <span class="op">=</span> reponses.pivot(index<span class="op">=</span><span class="st">"id"</span>, columns<span class="op">=</span>[<span class="st">"modele"</span>, <span class="st">"consigne"</span>], values<span class="op">=</span><span class="st">"allegation"</span>)</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>a, b, c <span class="op">=</span> large[(<span class="st">"qwen3:4b"</span>, <span class="st">"v1"</span>)], large[(<span class="st">"qwen3:4b"</span>, <span class="st">"v2"</span>)], large[(<span class="st">"apertus-8b"</span>, <span class="st">"v2"</span>)]</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Même modèle, consigne v1 → v2 : </span><span class="sc">{</span>(a <span class="op">!=</span> b)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> phrases sur </span><span class="sc">{</span><span class="bu">len</span>(large)<span class="sc">}</span><span class="ss"> changent (kappa </span><span class="sc">{</span>kappa(a, b)<span class="sc">:.2f}</span><span class="ss">)"</span>)</span>
@@ -989,7 +989,7 @@ Les deux mesures utilisables     : 38 phrases sur 265 diffèrent (kappa 0.70)</c
 <section id="lire-les-désaccords-vérifier-les-extraits" class="level3" data-number="6.4.4">
 <h3 data-number="6.4.4" class="anchored" data-anchor-id="lire-les-désaccords-vérifier-les-extraits"><span class="header-section-number">6.4.4</span> Lire les désaccords, vérifier les extraits</h3>
 <p>Un kappa ne remplace pas la lecture. Les experts ne sont pas la vérité ; ils sont la référence que l’on s’est donnée, et certains désaccords se discutent.</p>
-<div id="1e2031ad" class="cell" data-execution_count="21">
+<div id="392afe77" class="cell" data-execution_count="21">
 <div class="cell-output cell-output-stdout">
 <pre><code>[P043] experts : oui · modèle : non
   All pension fund clients have a target for carbon reduction of the equity investments.
@@ -1010,7 +1010,7 @@ Les deux mesures utilisables     : 38 phrases sur 265 diffèrent (kappa 0.70)</c
 </div>
 </div>
 <p>La consigne demandait les mots exacts de la phrase. Une ligne suffit à le vérifier.</p>
-<div id="ca9e5ebc" class="cell" data-execution_count="22">
+<div id="eb2a98a8" class="cell" data-execution_count="22">
 <div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>oui <span class="op">=</span> tout[tout[<span class="st">"allegation"</span>] <span class="op">==</span> <span class="dv">1</span>].copy()</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>oui[<span class="st">"extrait_exact"</span>] <span class="op">=</span> [<span class="bu">str</span>(e) <span class="kw">in</span> t <span class="cf">for</span> e, t <span class="kw">in</span> <span class="bu">zip</span>(oui[<span class="st">"extrait"</span>], oui[<span class="st">"texte"</span>])]</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>oui.groupby([<span class="st">"modele"</span>, <span class="st">"consigne"</span>])[<span class="st">"extrait_exact"</span>].agg(n<span class="op">=</span><span class="st">"count"</span>, part_exacte<span class="op">=</span><span class="st">"mean"</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1057,7 +1057,7 @@ Les deux mesures utilisables     : 38 phrases sur 265 diffèrent (kappa 0.70)</c
 </div>
 </div>
 </div>
-<div id="7f586116" class="cell" data-execution_count="23">
+<div id="7e06d7bf" class="cell" data-execution_count="23">
 <div class="cell-output cell-output-stdout">
 <pre><code>Phrase  : Our cost-effective fibre-based solutions are made from a renewable resource, and are lightweight, recyclable and biodegradable.
 Extrait : renewable resource, lightweight, recyclable and biodegradable 
@@ -1075,7 +1075,7 @@ Extrait : We reduced our GHG intensity to 58 g CO2e/kWh in 2:00
 <p>Pour qu’un autre puisse refaire la mesure, sept choses s’écrivent : le <strong>modèle</strong> exact (ici <code>qwen3:4b</code> et <code>Apertus-8B-Instruct-2509</code>, quantification Q4_K_M), le <strong>logiciel</strong> (Ollama 0.33.2), la <strong>date</strong> (26 novembre 2026), la <strong>consigne</strong> mot pour mot, le <strong>schéma</strong> de sortie avec l’ordre de ses champs, les <strong>réglages</strong> (température 0, graine 60439, réponse limitée à 300 jetons), et les <strong>réponses</strong> elles-mêmes. Sur 1 060 réponses, 15 étaient illisibles, coupées ou mal formées ; elles sont comptées ici comme des « non », et le dire fait partie de la méthode.</p>
 <p>La température 0 réduit le hasard. Elle ne garantit pas la même réponse sur une autre machine, avec une autre version du logiciel, ou le mois suivant chez un fournisseur qui a mis son modèle à jour. Le cache des réponses est la seule garantie : c’est lui, et non le modèle, que l’on archive avec le travail.</p>
 <p>Une API se paie au <strong>jeton</strong> (environ quatre caractères), séparément pour ce que le modèle lit et pour ce qu’il écrit. Le coût se calcule avant de lancer.</p>
-<div id="c506c8a7" class="cell" data-execution_count="24">
+<div id="c921645c" class="cell" data-execution_count="24">
 <div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>jetons_lus <span class="op">=</span> (<span class="bu">len</span>(CONSIGNES[<span class="st">"v2"</span>]) <span class="op">+</span> phrases[<span class="st">"texte"</span>].<span class="bu">str</span>.<span class="bu">len</span>().mean()) <span class="op">/</span> <span class="dv">4</span>      <span class="co"># par phrase</span></span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>jetons_ecrits <span class="op">=</span> <span class="dv">150</span>                                                              <span class="co"># raison, verdict, extrait</span></span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1160,7 +1160,7 @@ Figure&nbsp;6.1: Part des 265 phrases codées « allégation environnementale »
 </div>
 <p>Selon l’instrument, la part d’allégations va de zéro à bien plus que celle des experts ; les deux mesures utilisables la surestiment d’une dizaine de points. Les intervalles de la <a href="#fig-s06-parts" class="quarto-xref">Figure&nbsp;<span>6.1</span></a> disent l’incertitude d’échantillonnage. Ils ne disent rien de l’erreur de mesure : une mesure fausse a un intervalle étroit autour d’une valeur fausse.</p>
 <p>Dans un travail de recherche, la variable ne s’arrête pas là : on calcule une part d’allégations par entreprise, puis on la relie à autre chose. Le fichier ne dit pas de quelle entreprise vient chaque phrase ; on peut néanmoins voir l’arithmétique à l’œuvre en formant 33 « rapports » fictifs de huit phrases.</p>
-<div id="83b4e37f" class="cell" data-execution_count="26">
+<div id="17cb90c6" class="cell" data-execution_count="26">
 <div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>modele, consigne <span class="op">=</span> resultats[<span class="st">"kappa"</span>].idxmax()</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> (tout[(tout[<span class="st">"modele"</span>] <span class="op">==</span> modele) <span class="op">&amp;</span> (tout[<span class="st">"consigne"</span>] <span class="op">==</span> consigne)]</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>     .sample(frac<span class="op">=</span><span class="dv">1</span>, random_state<span class="op">=</span><span class="dv">60</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>))</span>
@@ -1202,7 +1202,7 @@ Figure&nbsp;6.1: Part des 265 phrases codées « allégation environnementale »
 </tr>
 </tbody>
 </table>
-<p>La dernière ligne est la plus importante. Une allégation n’est pas un mensonge. Pour parler d’écoblanchiment, il faut la confronter à ce que l’entreprise fait — ses émissions, ses investissements —, et c’est l’objet du cas de la séance 9.</p>
+<p>La dernière ligne est la plus importante. Une allégation n’est pas un mensonge. Pour parler d’écoblanchiment, il faut la confronter à ce que l’entreprise fait — ses émissions, ses investissements. La même démarche, un dictionnaire puis un modèle de langage, resservira à la séance 9, sur la perception d’une alliance.</p>
 <div class="step">
 <p><strong>Pour votre travail.</strong> Si la proposition du travail individuel, à remettre avant la séance 7, passe par des textes, elle répond à quatre questions : d’où viennent les textes et avez-vous le droit de les collecter ; combien y en a-t-il ; comment validerez-vous la mesure (combien de textes codés à la main, par qui, avec quel accord visé) ; combien cela coûtera, en dollars et en heures — avec un plan B si l’accord est faible : un dictionnaire de mots-clés, moins fin mais transparent, ou un échantillon plus petit entièrement codé à la main.</p>
 </div>

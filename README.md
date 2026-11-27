@@ -35,12 +35,12 @@ autovérification), un **cours** (~90 min) et une **pratique** (~90 min).
 | 05 | [Statistiques et régression](05-regression-et-panel/README.md) | Une entreprise est-elle plus rentable quand elle investit davantage en R-D ? | TW | Python |
 | 06 | [Web scraping et analyse de textes par LLM](06-scraping-et-textes/README.md) | Quand une entreprise parle d’environnement, affirme-t-elle quelque chose ? | TW | Python |
 | 07 | [Coaching : la proposition](07-coaching-proposition/README.md) | Votre question tient-elle debout, et votre plan est-il réalisable ? | Les trois | Tables de dix |
-| 08 | [Fusions-acquisitions](08-cas-fusions-acquisitions/README.md) | Les F&A créent-elles réellement de la valeur ? | Marie-Ann Betschinger | Article + cas |
-| 09 | [ESG et écoblanchiment](09-cas-esg-ecoblanchiment/README.md) | Les mieux notés en ESG aident-ils vraiment la planète ? | Marie-Ann Betschinger | Article + cas |
+| 08 | [Fusions-acquisitions : au pays ou à l'étranger ?](08-cas-fusions-acquisitions/README.md) | Acheter à l'étranger plutôt qu'aux États-Unis : les actionnaires y gagnent-ils autant ? | Marie-Ann Betschinger | Cas + partie appliquée |
+| 09 | [Les alliances](09-cas-alliances/README.md) | Avec qui s'allier, sous quelle forme — et qu'en pensent ceux qui regardent ? | Marie-Ann Betschinger | Deux cas + partie appliquée |
 | 10 | [Groupes stratégiques](10-cas-groupes-strategiques/README.md) | Qui sont mes véritables concurrents ? | Russell Fralich | Article + cas |
 | 11 | [Rémunération des dirigeants](11-cas-remuneration-dirigeants/README.md) | Les incitatifs de long terme poussent-ils à la R-D ? | Russell Fralich | Article + cas |
 | 12 | [Coaching : le travail individuel](12-coaching-travail-individuel/README.md) | Vos résultats disent-ils ce que vous croyez ? | Les trois | Coaching |
-| 13 | [Présentations orales](13-presentations-orales/README.md) | Votre travail en 200 secondes, sans diapositives | Les trois | Oraux |
+| 13 | [Présentez votre travail en 200 secondes](13-presentations-orales/README.md) | Votre question, votre résultat et ses limites, sans diapositives | Les trois | Oraux |
 
 Les dossiers 01 et 08 à 11 contiennent la même structure (pré-séance, cours, pratique), avec des
 emplacements **à compléter** par les enseignant·es responsables.

@@ -19,11 +19,11 @@ SEANCES = {
     "06": {"dossier": "06-scraping-et-textes", "court": "Web scraping et analyse de textes par LLM"},
     "07": {"dossier": "07-coaching-proposition", "court": "Coaching : la proposition"},
     "08": {"dossier": "08-cas-fusions-acquisitions", "court": "Fusions-acquisitions"},
-    "09": {"dossier": "09-cas-esg-ecoblanchiment", "court": "ESG et écoblanchiment"},
+    "09": {"dossier": "09-cas-alliances", "court": "Les alliances"},
     "10": {"dossier": "10-cas-groupes-strategiques", "court": "Groupes stratégiques"},
     "11": {"dossier": "11-cas-remuneration-dirigeants", "court": "Rémunération des dirigeants"},
     "12": {"dossier": "12-coaching-travail-individuel", "court": "Coaching : le travail individuel"},
-    "13": {"dossier": "13-presentations-orales", "court": "Présentations orales"},
+    "13": {"dossier": "13-presentations-orales", "court": "Présentez votre travail en 200 secondes"},
 }
 
 # ---------------------------------------------------------------------------
@@ -167,86 +167,189 @@ d'environnement — `os.environ["MA_CLE"]` — et ne l'écrivez jamais dans le f
 '''
 
 DONNEES["08"] = r'''
-## Obtenir les données de la séance : une annonce, un rendement anormal
+## Obtenir les données de la séance : des opérations, et un rendement anormal pour chacune
 
-La question du cas — une acquisition crée-t-elle de la valeur ? — se mesure d'abord par la
-réaction du marché à l'annonce. L'exemple : Microsoft annonce l'achat d'Activision Blizzard le
-18 janvier 2022. C'est le modèle de marché de la séance 4, en quinze lignes.
+La question du cas — acheter à l'étranger rapporte-t-il autant aux actionnaires de l'acquéreur
+qu'acheter au pays ? — demande deux tables : les **opérations** (qui achète qui, quand, où est la
+cible) et les **rendements** boursiers des acquéreurs. En séance, elles viennent de SDC/LSEG et
+de CRSP, déjà téléchargées. L'exemple ci-dessous fait la même chose en petit, avec quatre
+opérations du secteur des semi-conducteurs et Yahoo Finance.
+
+### 1. La table des opérations
 
 ```python
 import numpy as np
 import pandas as pd
 import yfinance as yf
 
-prix = yf.download(["MSFT", "SPY"], start="2021-06-01", end="2022-03-01",
-                   auto_adjust=True, progress=False)["Close"]
-r = prix.pct_change().dropna()                       # rendements journaliers
-
-i = r.index.searchsorted(pd.Timestamp("2022-01-18")) # le jour de l'annonce (ou le suivant)
-est = r.iloc[i - 130:i - 10]                         # fenêtre d'estimation : jours -130 à -11
-beta, alpha = np.polyfit(est["SPY"], est["MSFT"], 1) # modèle de marché
-
-w = r.iloc[i - 5:i + 6]                              # fenêtre d'événement : [-5 ; +5]
-anormal = w["MSFT"] - (alpha + beta * w["SPY"])
-print(anormal.round(4))                              # rendement anormal, jour par jour
-print(f"bêta = {beta:.2f} ; RAC[-5;+5] = {anormal.sum():.2%}")
+# dates d'annonce tirées des communiqués : à vérifier dans SDC avant tout usage
+operations = pd.DataFrame({
+    "acquereur":   ["NVDA", "INTC", "AMD", "ADI"],
+    "cible":       ["Mellanox", "Tower Semiconductor", "Xilinx", "Maxim Integrated"],
+    "pays_cible":  ["Israël", "Israël", "États-Unis", "États-Unis"],
+    "annonce":     pd.to_datetime(["2019-03-11", "2022-02-15", "2020-10-27", "2020-07-13"]),
+})
+operations["transfrontaliere"] = (operations["pays_cible"] != "États-Unis").astype(int)
 ```
 
-Pour l'acquéreur **et** la cible, remplacez `"MSFT"` par le symbole voulu (`SPY` suit le S&P 500) ; une cible retirée
-de la cote après l'opération peut ne plus être disponible sur Yahoo Finance — CRSP, par WRDS
-(séance 3), les conserve. Fixez les fenêtres **avant** de regarder le résultat.
+### 2. Un rendement anormal cumulé par opération
 
-La performance comptable (ROA, ROS) avant et après l'opération se calcule sur
-`data/entreprises.csv` :
+C'est le modèle de marché de la séance 4, rangé dans une fonction pour le répéter. Les fenêtres
+se fixent **avant** de regarder les résultats.
 
 ```python
-ent = pd.read_csv("data/entreprises.csv")
-msft = ent[ent["ticker"] == "MSFT"].copy()
-msft["roa"] = msft["resultat_net"] / msft["actifs_totaux"]
-msft["ros"] = msft["resultat_net"] / msft["chiffre_affaires"]
-print(msft[msft["annee"] >= 2019][["annee", "roa", "ros"]].round(3))
+def rac(ticker, annonce, marche="SPY", estimation=(-130, -11), evenement=(-1, 1)):
+    # RAC de `ticker` autour de `annonce` : modèle de marché, fenêtres en jours de Bourse
+    prix = yf.download([ticker, marche], start=annonce - pd.Timedelta(days=300),
+                       end=annonce + pd.Timedelta(days=30),
+                       auto_adjust=True, progress=False)["Close"]
+    r = prix.pct_change().dropna()
+    i = r.index.searchsorted(annonce)                    # le jour de l'annonce (ou le suivant)
+    est = r.iloc[i + estimation[0]:i + estimation[1] + 1]
+    beta, alpha = np.polyfit(est[marche], est[ticker], 1)
+    w = r.iloc[i + evenement[0]:i + evenement[1] + 1]
+    return (w[ticker] - (alpha + beta * w[marche])).sum()
+
+operations["rac"] = [rac(t, d) for t, d in zip(operations["acquereur"], operations["annonce"])]
+print(operations[["acquereur", "cible", "transfrontaliere", "rac"]].round(4))
 ```
+
+### 3. Comparer, tester, régresser
+
+```python
+from scipy import stats
+import statsmodels.formula.api as smf
+
+print(operations.groupby("transfrontaliere")["rac"].agg(["mean", "count"]).round(4))
+print(stats.ttest_1samp(operations["rac"], 0))           # le RAC moyen diffère-t-il de zéro ?
+
+modele = smf.ols("rac ~ transfrontaliere", data=operations).fit()
+print(modele.params.round(4))                            # l'écart lié à la frontière
+```
+
+**Quatre opérations ne prouvent rien** : c'est l'anecdote que la séance demande de dépasser.
+Avec l'échantillon de la séance, la même régression reçoit des contrôles — taille relative, mode
+de paiement, secteur — puis on prend le **prix payé** (la prime) comme variable dépendante, pour
+voir si la pénalité liée à la frontière passe en partie par lui :
+
+```python
+# non exécuté ici : `echantillon` est la table de la séance (SDC/LSEG appariée à CRSP)
+m1 = smf.ols("rac ~ transfrontaliere", data=echantillon).fit(cov_type="HC1")
+m2 = smf.ols("rac ~ transfrontaliere + taille_relative + C(paiement) + C(secteur)",
+             data=echantillon).fit(cov_type="HC1")
+m3 = smf.ols("prime ~ transfrontaliere + taille_relative + C(paiement) + C(secteur)",
+             data=echantillon).fit(cov_type="HC1")
+m4 = smf.ols("rac ~ transfrontaliere + prime + taille_relative + C(paiement) + C(secteur)",
+             data=echantillon).fit(cov_type="HC1")
+```
+
+### 4. Les vraies sources
+
+SDC/LSEG et Orbis M&A sont des bases commerciales, consultées par la bibliothèque : on en
+exporte un fichier Excel ou CSV, lu avec `pd.read_excel` ou `pd.read_csv`. CRSP s'interroge par
+WRDS (séance 3) et conserve les titres retirés de la cote, que Yahoo Finance perd. L'appariement
+des deux tables se fait par un identifiant commun (CUSIP, puis PERMNO) — jamais par le nom de
+l'entreprise.
+
+Un rendement anormal mesure la **perception des actionnaires** le jour de l'annonce, pas la
+performance de l'opération.
 '''
 
 DONNEES["09"] = r'''
-## Obtenir les données de la séance : ce qui est émis, et ce qui est dit
+## Obtenir les données de la séance : des annonces d'alliances, et des commentaires
 
-L'écoblanchiment est un écart entre un discours et une mesure. Il faut donc les deux.
+La séance a deux parties, donc deux sortes de données : une base d'**annonces d'alliances**
+(ce que les entreprises font) et des **commentaires en ligne** (comment une alliance est perçue).
 
-### La mesure : émissions observées (Our World in Data, CC BY)
+### Partie 1 — une base d'annonces : qui s'allie avec qui ?
+
+SDC/LSEG (alliances et coentreprises) et les *Key Developments* de Capital IQ sont des bases
+commerciales : on y filtre un secteur, on exporte un fichier, et le travail commence. En séance,
+le fichier est fourni.
+
+```python
+# non exécuté ici : le nom du fichier et des colonnes dépend de l'export
+import pandas as pd
+
+alliances = pd.read_excel("donnees/alliances_batteries.xlsx", parse_dates=["date_annonce"])
+print(alliances.shape)
+print(alliances.isna().mean().round(2))                  # ce que la base ne renseigne pas
+```
+
+Une ligne est une annonce ; les questions de la séance sont des regroupements. L'exemple
+suivant a la même forme, avec six lignes **inventées** pour montrer les gestes.
 
 ```python
 import pandas as pd
 
-URL = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
-co2 = pd.read_csv(URL, usecols=["iso_code", "country", "year", "co2", "co2_per_capita"])
-co2 = co2[co2["iso_code"].notna() & (co2["year"] == 2021)]        # pays seulement, une année
+alliances = pd.DataFrame({
+    "annee":      [2019, 2021, 2021, 2022, 2023, 2023],
+    "pays_a":     ["Canada", "Canada", "États-Unis", "Allemagne", "Canada", "Corée du Sud"],
+    "pays_b":     ["Corée du Sud", "États-Unis", "Japon", "Suède", "Allemagne", "États-Unis"],
+    "etape":      ["cellules", "extraction", "cellules", "cellules", "raffinage", "cathodes"],
+    "forme":      ["coentreprise", "contrat", "coentreprise", "participation", "contrat", "coentreprise"],
+})
 
-pays = pd.read_csv("data/pays.csv")
-d = pays[pays["annee"] == 2021].merge(co2, left_on="iso3", right_on="iso_code", how="inner")
-print(len(d), "pays appariés")
-print(d[["energie_renouv_pct", "pib_hab_usd", "co2_per_capita"]].corr().round(2))
+print(alliances.groupby("annee").size())                          # à quel moment ?
+print(pd.crosstab(alliances["etape"], alliances["forme"]))        # quelle étape, quelle forme ?
+paires = alliances.apply(lambda l: " – ".join(sorted([l["pays_a"], l["pays_b"]])), axis=1)
+print(paires.value_counts().head())                               # qui avec qui ?
 ```
 
-Une corrélation entre pays ne dit rien d'une entreprise. Les notations ESG d'entreprises
-(MSCI, Sustainalytics, Refinitiv…) sont des bases commerciales : voyez ce que l'abonnement WRDS
-de HEC Montréal contient avec `db.list_libraries()` (séance 3).
+Une base d'annonces enregistre ce qui est **annoncé**, pas ce qui est réalisé ni ce qui réussit,
+et elle couvre mieux les grandes entreprises et certains pays.
 
-### Le discours : les rapports annuels déposés à la SEC
+### Partie 2 — des commentaires : dictionnaire, puis modèle de langage
+
+Les commentaires sont fournis, extraits à l'avance. Les trois ci-dessous sont **inventés**.
 
 ```python
-# non exécuté ici : la SEC exige un User-Agent qui vous identifie
-import requests
+import pandas as pd
 
-ENTETES = {"User-Agent": "Prénom Nom votre.courriel@hec.ca"}       # le vôtre
-depots = requests.get("https://data.sec.gov/submissions/CIK0001318605.json",   # Tesla
-                      headers=ENTETES, timeout=30).json()["filings"]["recent"]
-rapports = pd.DataFrame(depots)[["form", "filingDate", "accessionNumber", "primaryDocument"]]
-print(rapports[rapports["form"] == "10-K"].head())                 # les rapports annuels
+commentaires = pd.DataFrame({"id": [1, 2, 3], "texte": [
+    "Une collaboration audacieuse, enfin du nouveau dans le luxe.",
+    "Ils ont vendu leur héritage pour un logo, ce n'est plus exclusif.",
+    "J'ai vu le sac en vitrine hier.",
+]})
+
+INNOVATION = ["audacieu", "nouveau", "créati", "frais", "innov"]
+AUTHENTICITE = ["héritage", "vendu", "exclusi", "dilu", "authenti"]
+
+def compter(texte, mots):
+    return sum(mot in texte.lower() for mot in mots)
+
+commentaires["innovation"] = commentaires["texte"].apply(compter, mots=INNOVATION)
+commentaires["authenticite"] = commentaires["texte"].apply(compter, mots=AUTHENTICITE)
+commentaires["dictionnaire"] = "ni l'un ni l'autre"
+commentaires.loc[commentaires["innovation"] > commentaires["authenticite"], "dictionnaire"] = "innovation"
+commentaires.loc[commentaires["authenticite"] > commentaires["innovation"], "dictionnaire"] = "perte d'authenticité"
+print(commentaires[["texte", "dictionnaire"]])
 ```
 
-La séance 6 montre comment télécharger ces rapports en respectant les règles de la SEC, puis
-comment classer leurs phrases avec un modèle de langage — et comment valider ce classement.
+Le modèle de langage classe les mêmes textes avec la fonction de la séance 6 ; on croise ensuite
+les deux classements et on lit les désaccords un par un.
+
+```python
+# non exécuté ici : il faut un modèle local (Ollama) ou une clé d'API — voir la séance 6
+ETIQUETTES = ["innovation", "perte d'authenticité", "ni l'un ni l'autre"]
+SCHEMA = {"type": "object",                       # remplace le schéma de la séance 6
+          "properties": {"raison": {"type": "string"},
+                         "etiquette": {"type": "string", "enum": ETIQUETTES}},
+          "required": ["raison", "etiquette"]}
+CONSIGNE = (
+    "Voici un commentaire sur la collaboration Louis Vuitton x Supreme : « {texte} ». "
+    "Donne ta raison en une phrase, puis une seule étiquette : "
+    "innovation, perte d'authenticité, ou ni l'un ni l'autre."
+)
+commentaires["llm"] = [classer(texte, CONSIGNE)["etiquette"] for texte in commentaires["texte"]]
+
+print(pd.crosstab(commentaires["dictionnaire"], commentaires["llm"]))
+desaccords = commentaires[commentaires["dictionnaire"] != commentaires["llm"]]
+print(desaccords[["texte", "dictionnaire", "llm"]])
+```
+
+Aucune des deux mesures n'est « la vérité » : classez vous-même un échantillon à la main, et
+comparez chacune à votre lecture (séance 6 : accord, kappa de Cohen).
 '''
 
 DONNEES["10"] = r'''
