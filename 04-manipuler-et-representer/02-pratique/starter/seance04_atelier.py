@@ -27,7 +27,16 @@ RACINE = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "data" / "ent
 os.chdir(RACINE)
 Path("sorties").mkdir(exist_ok=True)
 
-plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")   # le style de la galerie
+plt.rcParams.update({                      # le style de la galerie PyStatlas, réglé à la main
+    "figure.figsize": (8, 5), "figure.dpi": 110, "figure.constrained_layout.use": True,
+    "font.size": 11, "axes.titlesize": 13, "axes.titleweight": "semibold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#C7C7CC",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#E5E5EA",
+    "xtick.major.size": 0, "ytick.major.size": 0, "xtick.color": "#6E6E73", "ytick.color": "#6E6E73",
+    "legend.frameon": False, "lines.linewidth": 2,
+    "axes.prop_cycle": plt.cycler(color=["#007AFF", "#FF9500", "#34C759", "#FF3B30", "#AF52DE", "#8E8E93"]),
+    "savefig.dpi": 200, "savefig.bbox": "tight",
+})
 BLEU, ORANGE, VERT, ROUGE, GRIS = "#007AFF", "#FF9500", "#34C759", "#FF3B30", "#8E8E93"
 GRIS_TEXTE = "#6E6E73"                                            # couleur des sous-titres
 
@@ -78,49 +87,47 @@ print(brut.dtypes)
 
 
 # %% 3. Le modèle de marché et les rendements anormaux (25 min) ------------------
-def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
-    """Cours de clôture ajustés, mis en cache dans data/cache/ au premier appel."""
-    fichier = Path("data/cache") / f"{ticker}.parquet"
+ESTIMATION, EVENEMENT = (-130, -11), (-5, 5)     # fixées ICI, une fois pour toutes les annonces
+
+# Les cours de clôture ajustés : téléchargés au premier passage, puis relus dans data/cache/
+CACHE = Path("data/cache")
+CACHE.mkdir(parents=True, exist_ok=True)
+prix = {}
+for ticker in ["SPY"] + sorted(fa["ticker"].unique()):
+    fichier = CACHE / f"{ticker}.parquet"
     if not fichier.exists():
-        fichier.parent.mkdir(parents=True, exist_ok=True)
-        d = yf.download(ticker, start=debut, end=fin, progress=False, auto_adjust=True)
-        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
+        d = yf.download(ticker, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
+        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]   # aplatir les colonnes
         d.to_parquet(fichier)
-    return pd.read_parquet(fichier)["Close"]
+    prix[ticker] = pd.read_parquet(fichier)["Close"]
+prix = pd.DataFrame(prix)
 
-
-def modele_marche(ticker, annonce, estimation=(-130, -11), evenement=(-5, 5)):
-    """Rendements anormaux autour d'une annonce : modèle de marché et version naïve.
-
-    Les deux fenêtres sont fixées ICI, une fois pour toutes les annonces.
-    """
-    prix = pd.DataFrame({ticker: cours(ticker), "SPY": cours("SPY")})
-    r = prix.pct_change().dropna()
+fenetres = []
+for _, operation in fa.iterrows():               # une annonce par tour de boucle
+    ticker = operation["ticker"]
+    r = prix[[ticker, "SPY"]].pct_change().dropna()      # rendements journaliers
     # Une annonce peut tomber un dimanche : searchsorted prend le jour de Bourse suivant.
-    i = r.index.searchsorted(pd.Timestamp(annonce))
+    i = r.index.searchsorted(operation["date"])
 
     # TODO 1 : est = les lignes de r de la fenêtre d'estimation
-    #          (de la position i + estimation[0] à la position i + estimation[1], incluse)
+    #          (de la position i + ESTIMATION[0] à la position i + ESTIMATION[1], incluse)
     est = None
 
     # TODO 2 : beta, alpha = np.polyfit(rendements du marché, rendements du titre, 1)
     beta, alpha = None, None
 
-    w = r.iloc[i + evenement[0] : i + evenement[1] + 1].copy()
-    w["jour"] = range(evenement[0], evenement[1] + 1)
+    w = r.iloc[i + EVENEMENT[0] : i + EVENEMENT[1] + 1].copy()
+    w["jour"] = range(EVENEMENT[0], EVENEMENT[1] + 1)
     # TODO 3 : colonne "anormal" = rendement du titre - (alpha + beta * rendement de SPY)
 
     # TODO 4 : colonne "rac" = somme cumulée de "anormal"
 
     w["rac_naif"] = (w[ticker] - w["SPY"]).cumsum()          # alpha = 0, beta = 1
-    sigma = (est[ticker] - alpha - beta * est["SPY"]).std(ddof=2)
-    w = w.rename(columns={ticker: "titre"})
-    return w.assign(ticker=ticker, beta=beta, sigma=sigma), est.rename(columns={ticker: "titre"})
+    w["sigma"] = (est[ticker] - alpha - beta * est["SPY"]).std(ddof=2)
+    fenetres.append(w.rename(columns={ticker: "titre"})
+                    .assign(ticker=ticker, beta=beta, cible=operation["cible"]))
 
-
-# TODO : appliquez modele_marche() à chaque annonce de `fa` (boucle sur fa.iterrows()) ;
-#        la fonction rend (fenêtre d'événement, fenêtre d'estimation) : gardez la première,
-#        ajoutez-lui une colonne "cible", puis EMPILEZ les neuf avec pd.concat → `etudes`
+etudes = pd.concat(fenetres)                     # les neuf fenêtres, empilées
 
 # TODO : `bilan` : une ligne par annonce (jour == 5) : beta, rac_naif, rac (en %),
 #        et bruit_11j = sigma * np.sqrt(11) (en %) ; triez par rac
@@ -134,8 +141,10 @@ def modele_marche(ticker, annonce, estimation=(-130, -11), evenement=(-5, 5)):
 
 # DONNÉES — TODO : choisissez une annonce (ticker, date) de votre fichier nettoyé
 MON_TICKER, MA_DATE = "MSFT", "2022-01-18"
-_, est = modele_marche(MON_TICKER, MA_DATE)
-x, y = est["SPY"].to_numpy() * 100, est["titre"].to_numpy() * 100     # en %
+r = prix[[MON_TICKER, "SPY"]].pct_change().dropna()
+i = r.index.searchsorted(pd.Timestamp(MA_DATE))
+est = r.iloc[i + ESTIMATION[0] : i + ESTIMATION[1] + 1]              # la fenêtre d'estimation
+x, y = est["SPY"].to_numpy() * 100, est[MON_TICKER].to_numpy() * 100  # en %
 n = len(x)
 
 # STATISTIQUE — mêmes noms que dans le script de la galerie

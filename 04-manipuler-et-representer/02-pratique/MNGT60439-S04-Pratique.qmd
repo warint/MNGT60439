@@ -120,16 +120,16 @@ d'événement n'est jamais plus fiable que ses dates.
 
 $$R_{i,t} = \alpha_i + \beta_i R_{m,t} + \varepsilon_{i,t} \qquad AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}) \qquad RAC_i = \sum_{t=-5}^{+5} AR_{i,t}$$
 
-1. Complétez les quatre `TODO` de `modele_marche()` : fenêtre d'estimation (jours −130 à −11),
-   `np.polyfit`, rendement anormal, cumul.
-2. Appliquez-la à chaque annonce, ajoutez une colonne `cible`, **empilez** avec `pd.concat`.
+1. Complétez les quatre `TODO` de la boucle sur les annonces : fenêtre d'estimation (jours −130
+   à −11), `np.polyfit`, rendement anormal, cumul.
+2. La boucle ajoute une colonne `cible` à chaque fenêtre et les **empile** avec `pd.concat`.
 3. Un tableau, une ligne par annonce : `beta`, `rac_naif`, `rac`, `bruit_11j` — trié par `rac`.
 4. **Pour quelles annonces** le simple ajustement du marché et le modèle de marché
    divergent-ils le plus ? Regardez leur bêta, et ce que le marché a fait dans la fenêtre.
 
 ::: {.muted}
 L'annonce de Merck tombe un **dimanche** : `searchsorted` prend le jour de Bourse suivant.
-Les fenêtres sont fixées dans la signature de la fonction — **n'y touchez pas** après avoir vu
+Les fenêtres sont fixées en haut (`ESTIMATION`, `EVENEMENT`) — **n'y touchez pas** après avoir vu
 les résultats.
 :::
 

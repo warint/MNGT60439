@@ -19,9 +19,11 @@ Ce que contient une fiche
    comprise, séance par séance, avec une ligne exécutable pour chaque nom.
 5. **Obtenir les données de la séance** — pour les séances sans code (1, 7 à 13) : un petit
    exemple qui va chercher des données utiles à la question de la séance.
+6. **Paquets et fonctions, séance par séance** — un tableau cumulatif : chaque paquet, et les
+   fonctions apprises à chaque séance jusqu'à celle de la fiche.
 
-Le contenu vit dans `aide_memoire_contenu.py` : APPRIS (séances Python) et DONNEES (séances
-sans code). Modifiez ce fichier-là, jamais les .qmd produits.
+Le contenu vit dans `aide_memoire_contenu.py` : APPRIS (séances Python), DONNEES (séances
+sans code) et FONCTIONS (le tableau de fin de fiche). Modifiez ce fichier-là, jamais les .qmd produits.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from aide_memoire_contenu import APPRIS, DONNEES, SEANCES  # noqa: E402
+from aide_memoire_contenu import APPRIS, DONNEES, FONCTIONS, SEANCES  # noqa: E402
 
 FICHIER = "AIDE-MEMOIRE-PYTHON"
 
@@ -167,6 +169,28 @@ def bloc_appris(num: str) -> str:
     return "\n".join(out)
 
 
+def bloc_fonctions(num: str) -> str:
+    """Le tableau cumulatif : séance, paquet, fonctions nouvelles à cette séance."""
+    vus, lignes = set(), []
+    for k in sorted(FONCTIONS):
+        if int(k) > int(num):
+            break
+        for paquet, noms in FONCTIONS[k]:
+            nouveaux = [n for n in noms if (paquet, n) not in vus]
+            vus.update((paquet, n) for n in nouveaux)
+            if nouveaux:
+                lignes.append(f"| {int(k)} | {paquet} | " + " · ".join(f"`{n}`" for n in nouveaux) + " |")
+    if not lignes:
+        return ""
+    return ("\n## Paquets et fonctions, séance par séance\n\n"
+            "Ce que vous avez appris, dans l'ordre où vous l'avez rencontré : une fonction n'apparaît "
+            "qu'à la séance où elle est apparue la première fois. « (standard) » : livré avec Python, "
+            "rien à installer ; les autres paquets sont dans `requirements.txt` (sauf `wrds`).\n\n"
+            "| Séance | Paquet | Fonctions et méthodes |\n|:-:|:--|:--|\n"
+            + "\n".join(lignes)
+            + '\n\n: {tbl-colwidths="[9,21,70]"}\n')
+
+
 def fiche(num: str) -> str:
     s = SEANCES[num]
     sans_code = num in DONNEES
@@ -204,7 +228,7 @@ format:
 {intro}
 
 {DEMARRER.replace('NUM', num)}
-{bloc_appris(num)}{donnees}"""
+{bloc_appris(num)}{donnees}{bloc_fonctions(num)}"""
 
 
 # Interrupteurs de construction reproductible de TeX Live : une fiche inchangée se
@@ -234,13 +258,30 @@ def blocs_python(texte: str) -> list[str]:
     return blocs
 
 
+def verifier_fonctions() -> int:
+    """Chaque nom de FONCTIONS doit figurer dans le texte de sa séance (fiche 2 : avec DEMARRER)."""
+    import re
+    manquants = 0
+    for num, paquets in FONCTIONS.items():
+        texte = (DEMARRER if num == "02" else "") + APPRIS.get(num, "") + DONNEES.get(num, "")
+        for paquet, noms in paquets:
+            for nom in noms:
+                if "(" not in nom and "." not in nom:
+                    continue                      # une construction du langage, pas un nom
+                ids = re.findall(r"[A-Za-z_][A-Za-z_0-9]*", re.sub(r"\(.*?\)|\[.*?\]", "", nom))
+                if ids and ids[-1] not in texte:
+                    print(f"  séance {num} : « {nom} » ({paquet}) introuvable dans le texte")
+                    manquants += 1
+    return manquants
+
+
 def verifier(voulues: set[str] | None) -> int:
     """Exécute, depuis la racine, les blocs Python de chaque séance (réseau requis).
 
     Un bloc dont la première ligne contient « non exécuté » (WRDS, clé d'API) est sauté.
     Les blocs d'une même séance partagent leurs variables, comme dans un script.
     """
-    echecs = 0
+    echecs = verifier_fonctions()
     (ROOT / "sorties").mkdir(exist_ok=True)
     for num in sorted(SEANCES):
         if voulues and num not in voulues:

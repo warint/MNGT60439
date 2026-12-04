@@ -85,15 +85,15 @@ vos 30 phrases.
 
 ## 1 · Collecter — 20 min {.scrollable}
 
-Cinq pages de la galerie PyStatlas, enregistrées telles que téléchargées. Complétez
-`lire_vignettes` :
+Cinq pages de la galerie PyStatlas, enregistrées telles que téléchargées. Complétez la boucle :
 
 ```python
-def lire_vignettes(html: str) -> list[dict]:
-    soupe = BeautifulSoup(html, "lxml")
+lignes = []
+for f in FAMILLES:
+    soupe = BeautifulSoup((PAGES / f"pystatlas_{f}.htm").read_text(encoding="utf-8"), "lxml")
     famille = ...
-    return [{"famille": famille, "titre": ..., "resume": ..., "url": ...}
-            for v in soupe.select(...)]
+    for v in soupe.select(...):
+        lignes.append({"famille": famille, "titre": ..., "resume": ..., "url": ...})
 ```
 
 ::: {.tight}
@@ -158,10 +158,8 @@ Vous avez un modèle à vous ? Écrivez une consigne `v3` dans `classer_textes.p
 La question de stratégie : **quelle part de ce que les entreprises disent de l'environnement est
 une allégation ?** La réponse dépend de qui mesure.
 
-```python
-def part_et_ic(x, tirages=2_000):
-    ...     # la part de 1, et son intervalle bootstrap à 95 % (séance 5)
-```
+Pour chaque mesure : la part de 1, et son intervalle bootstrap à 95 % (séance 5) —
+`rng.choice(x, (2_000, len(x))).mean(axis=1)`, puis `np.percentile(..., [2.5, 97.5])`.
 
 Une figure, `sorties/s06_accord.png` : un point et son intervalle par mesure — experts, chaque
 modèle sous chaque consigne —, et une ligne verticale à la part des experts.

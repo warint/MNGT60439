@@ -194,23 +194,23 @@ operations["transfrontaliere"] = (operations["pays_cible"] != "États-Unis").ast
 
 ### 2. Un rendement anormal cumulé par opération
 
-C'est le modèle de marché de la séance 4, rangé dans une fonction pour le répéter. Les fenêtres
+C'est le modèle de marché de la séance 4, répété par une boucle sur les opérations. Les fenêtres
 se fixent **avant** de regarder les résultats.
 
 ```python
-def rac(ticker, annonce, marche="SPY", estimation=(-130, -11), evenement=(-1, 1)):
-    # RAC de `ticker` autour de `annonce` : modèle de marché, fenêtres en jours de Bourse
-    prix = yf.download([ticker, marche], start=annonce - pd.Timedelta(days=300),
+ESTIMATION, EVENEMENT = (-130, -11), (-1, 1)             # en jours de Bourse
+racs = []
+for ticker, annonce in zip(operations["acquereur"], operations["annonce"]):
+    prix = yf.download([ticker, "SPY"], start=annonce - pd.Timedelta(days=300),
                        end=annonce + pd.Timedelta(days=30),
                        auto_adjust=True, progress=False)["Close"]
     r = prix.pct_change().dropna()
     i = r.index.searchsorted(annonce)                    # le jour de l'annonce (ou le suivant)
-    est = r.iloc[i + estimation[0]:i + estimation[1] + 1]
-    beta, alpha = np.polyfit(est[marche], est[ticker], 1)
-    w = r.iloc[i + evenement[0]:i + evenement[1] + 1]
-    return (w[ticker] - (alpha + beta * w[marche])).sum()
-
-operations["rac"] = [rac(t, d) for t, d in zip(operations["acquereur"], operations["annonce"])]
+    est = r.iloc[i + ESTIMATION[0]:i + ESTIMATION[1] + 1]
+    beta, alpha = np.polyfit(est["SPY"], est[ticker], 1)
+    w = r.iloc[i + EVENEMENT[0]:i + EVENEMENT[1] + 1]
+    racs.append((w[ticker] - (alpha + beta * w["SPY"])).sum())   # le RAC de cette opération
+operations["rac"] = racs
 print(operations[["acquereur", "cible", "transfrontaliere", "rac"]].round(4))
 ```
 
@@ -315,11 +315,9 @@ commentaires = pd.DataFrame({"id": [1, 2, 3], "texte": [
 INNOVATION = ["audacieu", "nouveau", "créati", "frais", "innov"]
 AUTHENTICITE = ["héritage", "vendu", "exclusi", "dilu", "authenti"]
 
-def compter(texte, mots):
-    return sum(mot in texte.lower() for mot in mots)
-
-commentaires["innovation"] = commentaires["texte"].apply(compter, mots=INNOVATION)
-commentaires["authenticite"] = commentaires["texte"].apply(compter, mots=AUTHENTICITE)
+# pour chaque commentaire : combien de racines du dictionnaire il contient
+commentaires["innovation"] = [sum(mot in t.lower() for mot in INNOVATION) for t in commentaires["texte"]]
+commentaires["authenticite"] = [sum(mot in t.lower() for mot in AUTHENTICITE) for t in commentaires["texte"]]
 commentaires["dictionnaire"] = "ni l'un ni l'autre"
 commentaires.loc[commentaires["innovation"] > commentaires["authenticite"], "dictionnaire"] = "innovation"
 commentaires.loc[commentaires["authenticite"] > commentaires["innovation"], "dictionnaire"] = "perte d'authenticité"
@@ -615,18 +613,14 @@ from pathlib import Path
 CACHE = Path("data/cache")
 CACHE.mkdir(parents=True, exist_ok=True)
 
-def charger(nom, telecharger):
-    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
-    fichier = CACHE / f"{nom}.parquet"
-    if fichier.exists():
-        return pd.read_parquet(fichier)
-    resultat = telecharger()
-    resultat.to_parquet(fichier)
-    return resultat
-
 URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
-co2 = charger("owid_co2", lambda: pd.read_csv(
-    URL_CO2, usecols=["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]))
+fichier = CACHE / "owid_co2.parquet"
+if fichier.exists():                                           # la copie existe : on la relit
+    co2 = pd.read_parquet(fichier)
+else:                                                          # sinon : télécharger, garder une copie
+    co2 = pd.read_csv(URL_CO2, usecols=["country", "year", "iso_code",
+                                        "co2_per_capita", "share_global_co2"])
+    co2.to_parquet(fichier)
 
 # -- Interroger une API : requests ------------------------------------------
 import requests
@@ -718,19 +712,19 @@ entreprises["croissance"] = entreprises.groupby("ticker")["chiffre_affaires"].pc
 from pathlib import Path
 import yfinance as yf
 
-def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
-    """Cours de clôture ajustés, mis en cache dans data/cache/ au premier appel."""
+prix = {}
+for ticker in ["MSFT", "SPY"]:                        # cours de clôture ajustés, gardés dans data/cache/
     fichier = Path("data/cache") / f"{ticker}.parquet"
     if not fichier.exists():
         fichier.parent.mkdir(parents=True, exist_ok=True)
-        d = yf.download(ticker, start=debut, end=fin, progress=False, auto_adjust=True)
+        d = yf.download(ticker, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
         d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
         d.to_parquet(fichier)
-    return pd.read_parquet(fichier)["Close"]
+    prix[ticker] = pd.read_parquet(fichier)["Close"]
+prix = pd.DataFrame(prix)
 
 ESTIMATION, EVENEMENT = (-130, -11), (-5, 5)          # fixées AVANT de regarder les résultats
 
-prix = pd.DataFrame({"MSFT": cours("MSFT"), "SPY": cours("SPY")})
 r = prix.pct_change().dropna()                                       # rendements journaliers
 i = r.index.searchsorted(pd.Timestamp("2022-01-18"))                 # Microsoft annonce Activision
 
@@ -747,7 +741,16 @@ print(f"bêta = {beta:.2f} ; RAC = {w['rac'].iloc[-1]:.1%} ; bruit sur 11 jours 
 # -- Représenter : adapter un graphique de la galerie PyStatlas --------------
 import matplotlib.pyplot as plt
 
-plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")      # le style de la galerie
+plt.rcParams.update({                      # le style de la galerie PyStatlas, réglé à la main
+    "figure.figsize": (8, 5), "figure.dpi": 110, "figure.constrained_layout.use": True,
+    "font.size": 11, "axes.titlesize": 13, "axes.titleweight": "semibold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#C7C7CC",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#E5E5EA",
+    "xtick.major.size": 0, "ytick.major.size": 0, "xtick.color": "#6E6E73", "ytick.color": "#6E6E73",
+    "legend.frameon": False, "lines.linewidth": 2,
+    "axes.prop_cycle": plt.cycler(color=["#007AFF", "#FF9500", "#34C759", "#FF3B30", "#AF52DE", "#8E8E93"]),
+    "savefig.dpi": 200, "savefig.bbox": "tight",
+})
 fig, ax = plt.subplots(figsize=(8, 4.5))
 ax.plot(range(EVENEMENT[0], EVENEMENT[1] + 1), w["rac"] * 100)
 ax.axvline(0, color="#8E8E93", ls="--"); ax.axhline(0, color="#8E8E93", lw=0.8)
@@ -815,19 +818,14 @@ reponses = pd.read_csv(DONNEES / "classements_llm.csv")        # le cache : une 
 reponses["allegation"] = reponses["allegation"].astype(str).eq("True").astype(int)
 tout = reponses.merge(phrases, on="id")
 
-def accord(a, b):
-    """Part des textes sur lesquels deux codages sont identiques."""
-    return (a == b).mean()
-
-def kappa(a, b):
-    """Kappa de Cohen : l'accord, corrigé de celui que le hasard donnerait."""
-    po = accord(a, b)
-    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
-    return (po - pe) / (1 - pe)
-
-bilan = tout.groupby(["modele", "consigne"])[["allegation", "expert"]].apply(lambda g: pd.Series({
-    "n": len(g), "accord": accord(g["allegation"], g["expert"]),
-    "kappa": kappa(g["allegation"], g["expert"]), "part_oui": g["allegation"].mean()}))
+lignes = []
+for (modele, consigne), g in tout.groupby(["modele", "consigne"]):
+    po = (g["allegation"] == g["expert"]).mean()               # accord observé
+    pa, pb = g["allegation"].mean(), g["expert"].mean()
+    pe = pa * pb + (1 - pa) * (1 - pb)                         # accord du hasard
+    lignes.append({"modele": modele, "consigne": consigne, "n": len(g), "accord": po,
+                   "kappa": (po - pe) / (1 - pe), "part_oui": pa})   # kappa de Cohen
+bilan = pd.DataFrame(lignes)
 print(bilan.round(2).sort_values("kappa"))                     # 75 % d'accord peut cacher un kappa nul
 
 m = tout[(tout["modele"] == "apertus-8b") & (tout["consigne"] == "v2")]
@@ -866,3 +864,94 @@ Cinq règles : écrire chaque réponse dans un cache (on ne paie ni n'attend deu
 modèle, version, consigne, date et température ; ne rien envoyer de confidentiel à une API. La
 variable produite contient une erreur de mesure : dites-le quand vous l'utilisez.
 '''
+
+# ---------------------------------------------------------------------------
+# Le tableau de fin de fiche : paquets et fonctions, séance par séance.
+#
+# FONCTIONS : séance -> [(paquet, [noms tels qu'on les écrit])]. Une fiche affiche les séances
+# jusqu'à la sienne ; un nom déjà vu à une séance précédente n'est pas répété. « (standard) »
+# marque la bibliothèque standard : rien à installer. `--verifier` contrôle que chaque nom
+# figure bien dans le code de sa séance.
+
+FONCTIONS = {
+    "01": [
+        ("Python (langage)", ["print()", "range()"]),
+        ("pandas", ["pd.read_csv()", ".copy()", ".isin()", ".groupby()", ".agg()",
+                    ".transform()", ".median()", ".sum()", ".round()"]),
+        ("wbgapi", ["wb.data.DataFrame()", "wb.series.info()"]),
+    ],
+    "02": [
+        ("Python (langage)", ["[a, b]", '{"clé": valeur}', 'f"{x:,.0f}"', "def ... return",
+                    "for ... in"]),
+        ("pathlib (standard)", ["Path()", ".mkdir()"]),
+        ("pandas", ["pd.DataFrame()", ".head()", ".shape", ".dtypes", ".info()", ".describe()",
+                    ".to_csv()", "df[condition]", ".sort_values()"]),
+        ("matplotlib", ["plt.subplots()", "ax.plot()", "ax.set_title()", "ax.set_ylabel()",
+                        "ax.legend()", "fig.savefig()"]),
+    ],
+    "03": [
+        ("Python (langage)", ["if ... else", "with ... as"]),
+        ("pathlib (standard)", [".exists()"]),
+        ("os (standard)", ["os.environ[]"]),
+        ("pandas", ["df[[colonnes]]", ".loc[]", ".nlargest()", ".isna()", "pd.read_parquet()",
+                    ".to_parquet()", "pd.json_normalize()", "pd.read_sql()"]),
+        ("requests", ["requests.get()", ".raise_for_status()", ".json()"]),
+        ("sqlite3 (standard)", ["sqlite3.connect()"]),
+        ("wrds", ["wrds.Connection()", ".list_libraries()", ".list_tables()",
+                  ".describe_table()", ".raw_sql()", ".close()"]),
+    ],
+    "04": [
+        ("Python (langage)", ["isinstance()"]),
+        ("pandas", [".rename()", ".str.strip()", ".str.upper()", ".str.replace()",
+                    "pd.to_datetime()", "pd.to_numeric()", ".astype()", ".drop_duplicates()",
+                    ".merge()", ".value_counts()", "pd.concat()", ".pivot()", ".reset_index()",
+                    ".melt()", ".pct_change()", ".dropna()", "pd.Timestamp()", ".searchsorted()",
+                    ".iloc[]", ".cumsum()", ".std()"]),
+        ("numpy", ["np.polyfit()", "np.sqrt()"]),
+        ("yfinance", ["yf.download()"]),
+        ("matplotlib", ["plt.rcParams.update()", "plt.cycler()", "ax.axvline()", "ax.axhline()",
+                        "ax.set_xlabel()"]),
+    ],
+    "05": [
+        ("Python (langage)", ["len()", ".items()"]),
+        ("pandas", [".mean()", ".shift()"]),
+        ("numpy", ["np.log()"]),
+        ("scipy.stats", ["stats.t.interval()", "stats.sem()", "stats.ttest_ind()",
+                         "stats.pearsonr()", "stats.spearmanr()"]),
+        ("statsmodels", ["smf.ols()", ".fit()", ".summary()", ".params", ".conf_int()",
+                         "C()"]),
+    ],
+    "06": [
+        ("Python (langage)", ["zip()", "str()", "[... for ... in ...]", ".append()", ".format()"]),
+        ("pathlib (standard)", [".read_text()", ".write_text()"]),
+        ("time (standard)", ["time.sleep()"]),
+        ("urllib.robotparser (standard)", ["RobotFileParser()", ".read()", ".can_fetch()"]),
+        ("json (standard)", ["json.loads()"]),
+        ("requests", ["requests.post()"]),
+        ("bs4", ["BeautifulSoup()", ".select_one()", ".select()", ".get_text()"]),
+        ("pandas", [".str.contains()", "pd.read_html()", ".eq()", "pd.crosstab()"]),
+    ],
+    "07": [
+        ("pandas", [".nunique()", ".duplicated()", ".size()", ".min()", ".max()"]),
+    ],
+    "08": [
+        ("pandas", ["pd.Timedelta()"]),
+        ("scipy.stats", ["stats.ttest_1samp()"]),
+    ],
+    "09": [
+        ("Python (langage)", ["lambda", "sorted()", "sum()", ".lower()"]),
+        ("pandas", ["pd.read_excel()", ".apply()"]),
+    ],
+    "10": [
+        ("pandas", [".set_index()", ".iterrows()"]),
+        ("matplotlib", ["ax.scatter()", "ax.annotate()"]),
+    ],
+    "11": [],
+    "12": [
+        ("Python (langage)", ["assert"]),
+        ("pandas", [".any()"]),
+    ],
+    "13": [
+        ("Python (langage)", [".split()"]),
+    ],
+}

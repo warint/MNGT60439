@@ -77,6 +77,7 @@ format:
 
 | | | |
 |---|---|---|
+| **0** | Lire le chapitre « Avant de commencer » du livre | 45–60 min |
 | **1** | Lire l'article | 30–45 min |
 | **2** | Installer Python 3.12 ou 3.13 et VS Code | 20–30 min |
 | **3** | Récupérer le dossier du cours, créer `.venv`, installer les paquets | 15 min |
@@ -88,6 +89,17 @@ La pratique commence **par** votre environnement. Une installation qui échoue e
 quarante-cinq minutes perdues pour vous et pour vos voisin·es. Si une étape bloque, écrivez-moi
 **avant** la séance, avec la sortie complète du script de vérification.
 :::
+
+## 0 · Lire « Avant de commencer »
+
+::: {.step}
+**[Le chapitre « Avant de commencer » du livre](https://warint.github.io/MNGT60439/livre/avant-de-commencer.html)** : ce qu'est un langage, d'où vient
+Python, dix règles de syntaxe, les objets, le DataFrame, jeux de données, bases de données et
+formats de fichier.
+:::
+
+Le cours commence par sa reprise, avec les [diapositives « Fondations »](https://warint.github.io/MNGT60439/seance-02-fondations.html). Notez une
+question sur ce qui vous a surpris : on commence par elles en classe.
 
 ## 1 · Lire l'article
 

@@ -2,6 +2,10 @@
 
 > **Une manchette dit que Tesla est bonne pour l'environnement. Que faudrait-il mesurer pour le vérifier — et avec quel outil ?**
 
+> **[Diapositives « Fondations »](https://warint.github.io/MNGT60439/seance-02-fondations.html)** (ouverture) — source :
+> [`01-cours/MNGT60439-S02-Fondations.qmd`](01-cours/MNGT60439-S02-Fondations.qmd) ·
+> version lue : **[« Avant de commencer »](https://warint.github.io/MNGT60439/livre/avant-de-commencer.html)**
+
 > **[Diapositives du cours](https://warint.github.io/MNGT60439/seance-02-cours.html)** — source :
 > [`01-cours/MNGT60439-S02-Cours.qmd`](01-cours/MNGT60439-S02-Cours.qmd) ·
 > **[Chapitre 2 du livre](https://warint.github.io/MNGT60439/livre/seance-02.html)**
@@ -33,7 +37,8 @@ MNGT 60439 — Données et stratégie : enjeux locaux et mondiaux
 
 | Temps | Quand | Quoi | Où |
 |---|---|---|---|
-| **Pré-séance** | Avant le cours | Lecture, installation, vérification, autovérification | [`00-pre-seance/`](00-pre-seance/README.md) |
+| **Pré-séance** | Avant le cours | Lecture du chapitre « Avant de commencer » et de Miller (2007), installation, vérification, autovérification | [`00-pre-seance/`](00-pre-seance/README.md) |
+| **Ouverture** | En classe | *Fondations* : langage, objets, DataFrame, jeux de données, bases, formats — la reprise du chapitre lu | [`01-cours/`](01-cours/README.md) |
 | **Cours** (~90 min) | En classe | La plateforme, Python en vingt minutes, le premier DataFrame, l'IA | [`01-cours/`](01-cours/README.md) |
 | **Pratique** (~90 min) | En classe | *Tesla est-elle plus rentable que Ford — et depuis quand ?* | [`02-pratique/`](02-pratique/README.md) |
 

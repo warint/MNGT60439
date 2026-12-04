@@ -178,3 +178,15 @@ print(inflation.round(1))                            # E de PESTEL : inflation, 
 Les codes d'indicateurs se cherchent sur <https://data.worldbank.org> ou avec
 `wb.series.info(q="inflation")`. Les dimensions politique et légale se lisent surtout dans des
 textes : c'est l'objet de la séance 6.
+
+## Paquets et fonctions, séance par séance
+
+Ce que vous avez appris, dans l'ordre où vous l'avez rencontré : une fonction n'apparaît qu'à la séance où elle est apparue la première fois. « (standard) » : livré avec Python, rien à installer ; les autres paquets sont dans `requirements.txt` (sauf `wrds`).
+
+| Séance | Paquet | Fonctions et méthodes |
+|:-:|:--|:--|
+| 1 | Python (langage) | `print()` · `range()` |
+| 1 | pandas | `pd.read_csv()` · `.copy()` · `.isin()` · `.groupby()` · `.agg()` · `.transform()` · `.median()` · `.sum()` · `.round()` |
+| 1 | wbgapi | `wb.data.DataFrame()` · `wb.series.info()` |
+
+: {tbl-colwidths="[9,21,70]"}

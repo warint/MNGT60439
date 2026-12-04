@@ -211,18 +211,14 @@ from pathlib import Path
 CACHE = Path("data/cache")
 CACHE.mkdir(parents=True, exist_ok=True)
 
-def charger(nom, telecharger):
-    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
-    fichier = CACHE / f"{nom}.parquet"
-    if fichier.exists():
-        return pd.read_parquet(fichier)
-    resultat = telecharger()
-    resultat.to_parquet(fichier)
-    return resultat
-
 URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
-co2 = charger("owid_co2", lambda: pd.read_csv(
-    URL_CO2, usecols=["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]))
+fichier = CACHE / "owid_co2.parquet"
+if fichier.exists():                                           # la copie existe : on la relit
+    co2 = pd.read_parquet(fichier)
+else:                                                          # sinon : télécharger, garder une copie
+    co2 = pd.read_csv(URL_CO2, usecols=["country", "year", "iso_code",
+                                        "co2_per_capita", "share_global_co2"])
+    co2.to_parquet(fichier)
 
 # -- Interroger une API : requests ------------------------------------------
 import requests
@@ -274,3 +270,26 @@ db.close()
 
 Les données WRDS sont sous licence : on remet le **code**, jamais l'extrait. Pour chaque source,
 notez producteur, mode d'accès, date d'accès, unité, licence et dernière année disponible.
+
+## Paquets et fonctions, séance par séance
+
+Ce que vous avez appris, dans l'ordre où vous l'avez rencontré : une fonction n'apparaît qu'à la séance où elle est apparue la première fois. « (standard) » : livré avec Python, rien à installer ; les autres paquets sont dans `requirements.txt` (sauf `wrds`).
+
+| Séance | Paquet | Fonctions et méthodes |
+|:-:|:--|:--|
+| 1 | Python (langage) | `print()` · `range()` |
+| 1 | pandas | `pd.read_csv()` · `.copy()` · `.isin()` · `.groupby()` · `.agg()` · `.transform()` · `.median()` · `.sum()` · `.round()` |
+| 1 | wbgapi | `wb.data.DataFrame()` · `wb.series.info()` |
+| 2 | Python (langage) | `[a, b]` · `{"clé": valeur}` · `f"{x:,.0f}"` · `def ... return` · `for ... in` |
+| 2 | pathlib (standard) | `Path()` · `.mkdir()` |
+| 2 | pandas | `pd.DataFrame()` · `.head()` · `.shape` · `.dtypes` · `.info()` · `.describe()` · `.to_csv()` · `df[condition]` · `.sort_values()` |
+| 2 | matplotlib | `plt.subplots()` · `ax.plot()` · `ax.set_title()` · `ax.set_ylabel()` · `ax.legend()` · `fig.savefig()` |
+| 3 | Python (langage) | `if ... else` · `with ... as` |
+| 3 | pathlib (standard) | `.exists()` |
+| 3 | os (standard) | `os.environ[]` |
+| 3 | pandas | `df[[colonnes]]` · `.loc[]` · `.nlargest()` · `.isna()` · `pd.read_parquet()` · `.to_parquet()` · `pd.json_normalize()` · `pd.read_sql()` |
+| 3 | requests | `requests.get()` · `.raise_for_status()` · `.json()` |
+| 3 | sqlite3 (standard) | `sqlite3.connect()` |
+| 3 | wrds | `wrds.Connection()` · `.list_libraries()` · `.list_tables()` · `.describe_table()` · `.raw_sql()` · `.close()` |
+
+: {tbl-colwidths="[9,21,70]"}

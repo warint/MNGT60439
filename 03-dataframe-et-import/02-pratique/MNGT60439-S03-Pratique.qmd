@@ -142,7 +142,7 @@ pas contre Microsoft. Et une médiane de secteur se lit avec son **effectif**.
 
 Our World in Data publie les émissions de CO₂ de tous les pays dans un seul fichier CSV.
 
-- Lisez-le **par la fonction `charger`** : le second appel doit être instantané
+- Lisez-le **avec le cache** (`if fichier.exists()` … `else` … `.to_parquet`) : la seconde exécution doit être instantanée
 - `usecols` : cinq colonnes seulement, sur 79
 - Gardez les cinq pays de `PAYS`, depuis 2015
 

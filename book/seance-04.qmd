@@ -4,14 +4,21 @@ title: "Manipuler et représenter les données ; le modèle de marché"
 
 ```{python}
 #| include: false
-import os, sys
+import os
 os.chdir("..")
-sys.path.insert(0, "slides")
 import pandas as pd
 import numpy as np
-from plotstyle import setup, CL
-plt = setup()
-plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")   # le style de la galerie PyStatlas
+import matplotlib.pyplot as plt
+plt.rcParams.update({                      # le style de la galerie PyStatlas, réglé à la main
+    "figure.figsize": (8, 5), "figure.dpi": 110, "figure.constrained_layout.use": True,
+    "font.size": 11, "axes.titlesize": 13, "axes.titleweight": "semibold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#C7C7CC",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#E5E5EA",
+    "xtick.major.size": 0, "ytick.major.size": 0, "xtick.color": "#6E6E73", "ytick.color": "#6E6E73",
+    "legend.frameon": False, "lines.linewidth": 2,
+    "axes.prop_cycle": plt.cycler(color=["#007AFF", "#FF9500", "#34C759", "#FF3B30", "#AF52DE", "#8E8E93"]),
+    "savefig.dpi": 200, "savefig.bbox": "tight",
+})
 plt.rcParams["figure.dpi"] = 160
 from scipy import stats
 BLEU, ORANGE, VERT, ROUGE, GRIS = "#007AFF", "#FF9500", "#34C759", "#FF3B30", "#8E8E93"
@@ -203,9 +210,9 @@ pd.concat([classement.head(4), classement.tail(4)])
 #| fig-cap: "Écart du rendement des actifs à la moyenne du secteur, 2023. Une barre à droite de zéro signale une entreprise plus rentable que ses concurrents directs la même année."
 d = classement.sort_values("ecart_secteur")
 fig, ax = plt.subplots(figsize=(7.2, 6.4))
-couleurs = [CL.good if v > 0 else CL.warn for v in d["ecart_secteur"]]
+couleurs = ["#2E7D5B" if v > 0 else "#B4553A" for v in d["ecart_secteur"]]
 ax.barh(d["entreprise"], d["ecart_secteur"] * 100, color=couleurs)
-ax.axvline(0, color=CL.muted, lw=0.8)
+ax.axvline(0, color="#6E7275", lw=0.8)
 ax.set_xlabel("points de pourcentage")
 ax.tick_params(axis="y", labelsize=8)
 plt.show()
@@ -377,8 +384,8 @@ Cinq éléments séparent une figure de travail d'une figure que l'on remet :
 - un **étiquetage direct** des séries, qui évite l'aller-retour vers une légende ;
 - un enregistrement avec `fig.savefig("sorties/f.png")`, appelé **avant** `plt.show()`.
 
-La feuille de style de la galerie, `pystatlas.mplstyle`, est copiée dans le dossier de la séance.
-Une ligne, `plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")`, règle d'un coup la
+Le style de la galerie se règle en Python, sans fichier à part : un dictionnaire passé à
+`plt.rcParams.update({...})` (voir le starter de la séance) règle d'un coup la
 grille, les couleurs, la position du titre et la résolution d'enregistrement.
 
 ### La méthode en quatre gestes
@@ -512,17 +519,18 @@ aux rendements quotidiens, $R_t = P_t / P_{t-1} - 1$ :
 from pathlib import Path
 import yfinance as yf
 
-def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
-    """Cours de clôture ajustés, mis en cache dans data/cache/ au premier appel."""
-    fichier = Path("data/cache") / f"{ticker}.parquet"
-    if not fichier.exists():
-        fichier.parent.mkdir(parents=True, exist_ok=True)
-        d = yf.download(ticker, start=debut, end=fin, progress=False, auto_adjust=True)
-        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
-        d.to_parquet(fichier)
-    return pd.read_parquet(fichier)["Close"]
+CACHE = Path("data/cache")
+CACHE.mkdir(parents=True, exist_ok=True)
 
-prix = pd.DataFrame({t: cours(t) for t in ["MSFT", "PFE", "AMZN", "SPY"]})
+prix = {}
+for ticker in ["MSFT", "PFE", "AMZN", "SPY"]:
+    fichier = CACHE / f"{ticker}.parquet"
+    if not fichier.exists():                       # premier passage : télécharger, garder une copie
+        d = yf.download(ticker, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
+        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]   # aplatir les colonnes
+        d.to_parquet(fichier)
+    prix[ticker] = pd.read_parquet(fichier)["Close"]   # cours de clôture ajustés
+prix = pd.DataFrame(prix)
 rendements = prix.pct_change().dropna()
 (rendements.describe().loc[["mean", "std"]] * 100).round(2)
 ```
@@ -634,29 +642,30 @@ CAR en anglais) en fait la somme sur la fenêtre d'événement :
 
 $$AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}), \qquad RAC_i(-5,+5) = \sum_{t=-5}^{+5} AR_{i,t}.$$
 
-Une fonction réunit les étapes, et calcule au passage la version naïve pour comparaison. Les
-fenêtres y sont des arguments par défaut : écrites une fois, elles ne s'ajustent pas opération
-par opération.
+Une boucle refait les mêmes étapes pour chaque annonce, et calcule au passage la version naïve
+pour comparaison. Les fenêtres sont des constantes écrites une fois, en haut : elles ne s'ajustent
+pas opération par opération.
 
 ```{python}
-def modele_marche(ticker, annonce, estimation=(-130, -11), evenement=(-5, 5)):
-    """Rendements anormaux autour d'une annonce : modèle de marché et version naïve."""
-    r = rendements[[ticker, "SPY"]]
-    i = r.index.searchsorted(pd.Timestamp(annonce))      # jour de Bourse de l'annonce, ou le suivant
-    est = r.iloc[i + estimation[0] : i + estimation[1] + 1]
-    beta, alpha = np.polyfit(est["SPY"], est[ticker], 1)
-    w = r.iloc[i + evenement[0] : i + evenement[1] + 1].copy()
-    w["jour"] = range(evenement[0], evenement[1] + 1)
-    w["anormal"] = w[ticker] - (alpha + beta * w["SPY"])
-    w["rac"] = w["anormal"].cumsum()
-    w["rac_naif"] = (w[ticker] - w["SPY"]).cumsum()      # alpha = 0, beta = 1
-    sigma = (est[ticker] - alpha - beta * est["SPY"]).std(ddof=2)
-    return w.assign(ticker=ticker, beta=beta, sigma=sigma)
-
+ESTIMATION, EVENEMENT = (-130, -11), (-5, 5)            # fixées une fois, AVANT de regarder
 annonces = {"Microsoft · Activision": ("MSFT", "2022-01-18"),
             "Pfizer · Seagen": ("PFE", "2023-03-13"),
             "Amazon · One Medical": ("AMZN", "2022-07-21")}
-etudes = pd.concat([modele_marche(t, d).assign(operation=nom) for nom, (t, d) in annonces.items()])
+
+fenetres = []
+for nom, (ticker, annonce) in annonces.items():
+    r = rendements[[ticker, "SPY"]]
+    j = r.index.searchsorted(pd.Timestamp(annonce))      # jour de Bourse de l'annonce, ou le suivant
+    e = r.iloc[j + ESTIMATION[0] : j + ESTIMATION[1] + 1]
+    b, a = np.polyfit(e["SPY"], e[ticker], 1)            # bêta, alpha
+    f = r.iloc[j + EVENEMENT[0] : j + EVENEMENT[1] + 1].copy()
+    f["jour"] = range(EVENEMENT[0], EVENEMENT[1] + 1)
+    f["anormal"] = f[ticker] - (a + b * f["SPY"])
+    f["rac"] = f["anormal"].cumsum()
+    f["rac_naif"] = (f[ticker] - f["SPY"]).cumsum()      # α = 0, β = 1
+    f["sigma"] = (e[ticker] - a - b * e["SPY"]).std(ddof=2)
+    fenetres.append(f.assign(ticker=ticker, beta=b, operation=nom))
+etudes = pd.concat(fenetres)                             # les trois fenêtres, empilées
 
 bilan = etudes[etudes["jour"] == 5].set_index("operation")[["beta", "rac_naif", "rac", "sigma"]]
 bilan[["rac_naif", "rac", "sigma"]] *= 100

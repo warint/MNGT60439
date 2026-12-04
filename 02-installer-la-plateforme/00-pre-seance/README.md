@@ -3,10 +3,11 @@
 > **[Diapositives de la pré-séance](https://warint.github.io/MNGT60439/seance-02-pre-seance.html)** ·
 > source : [`MNGT60439-S02-Pre-Seance.qmd`](MNGT60439-S02-Pre-Seance.qmd)
 
-> Faites **les cinq étapes** avant le cours. Prévoyez 90 à 120 minutes.
+> Faites **les six étapes** (0 à 5) avant le cours. Prévoyez deux heures et demie.
 
 | | Avant le cours | Durée | Sert, en classe, à |
 |---|---|---|---|
+| **0** | Lire le chapitre [« Avant de commencer »](https://warint.github.io/MNGT60439/livre/avant-de-commencer.html) du livre | 45–60 min | lire du code sans le subir |
 | **1** | Lire Miller (2007) | 30–45 min | la discussion d'ouverture |
 | **2** | Installer Python 3.12/3.13 et VS Code | 20–30 min | tout le cours |
 | **3** | Créer `.venv` et installer les paquets | 15 min | tout le cours |
@@ -14,6 +15,16 @@
 | **5** | Choisir un assistant d'IA, faire l'autovérification | 15 min | le cours |
 
 ---
+
+## Étape 0 — Avant de commencer : langage, objets et données
+
+Lisez le chapitre **[« Avant de commencer »](https://warint.github.io/MNGT60439/livre/avant-de-commencer.html)** du livre. Il explique ce qu'est un
+langage de programmation et d'où vient Python, les dix règles de syntaxe qui suffisent pour lire
+le code du cours, ce qu'est un objet, un DataFrame, un jeu de données, une base de données, et la
+différence entre un produit (Excel) et un format de fichier (`.xlsx`, `.csv`, `.parquet`).
+Le cours commence par sa reprise, avec les [diapositives « Fondations »](https://warint.github.io/MNGT60439/seance-02-fondations.html).
+
+Notez une question sur ce qui vous a surpris : on commence par elles en classe.
 
 ## Étape 1 — Lecture
 

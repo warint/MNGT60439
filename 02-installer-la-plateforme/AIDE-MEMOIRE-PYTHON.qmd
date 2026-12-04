@@ -177,3 +177,19 @@ fig.savefig("sorties/seance02_marges.png", dpi=150, bbox_inches="tight")
 Le piège macOS : si `pd.read_csv("https://...")` échoue avec `CERTIFICATE_VERIFY_FAILED`,
 lancez `python 02-installer-la-plateforme/00-pre-seance/verifier_environnement.py` et suivez
 son message.
+
+## Paquets et fonctions, séance par séance
+
+Ce que vous avez appris, dans l'ordre où vous l'avez rencontré : une fonction n'apparaît qu'à la séance où elle est apparue la première fois. « (standard) » : livré avec Python, rien à installer ; les autres paquets sont dans `requirements.txt` (sauf `wrds`).
+
+| Séance | Paquet | Fonctions et méthodes |
+|:-:|:--|:--|
+| 1 | Python (langage) | `print()` · `range()` |
+| 1 | pandas | `pd.read_csv()` · `.copy()` · `.isin()` · `.groupby()` · `.agg()` · `.transform()` · `.median()` · `.sum()` · `.round()` |
+| 1 | wbgapi | `wb.data.DataFrame()` · `wb.series.info()` |
+| 2 | Python (langage) | `[a, b]` · `{"clé": valeur}` · `f"{x:,.0f}"` · `def ... return` · `for ... in` |
+| 2 | pathlib (standard) | `Path()` · `.mkdir()` |
+| 2 | pandas | `pd.DataFrame()` · `.head()` · `.shape` · `.dtypes` · `.info()` · `.describe()` · `.to_csv()` · `df[condition]` · `.sort_values()` |
+| 2 | matplotlib | `plt.subplots()` · `ax.plot()` · `ax.set_title()` · `ax.set_ylabel()` · `ax.legend()` · `fig.savefig()` |
+
+: {tbl-colwidths="[9,21,70]"}

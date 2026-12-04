@@ -4,16 +4,23 @@ title: "Statistiques et régression : du test t aux données de panel"
 
 ```{python}
 #| include: false
-import os, sys
+import os
 os.chdir("..")
-sys.path.insert(0, "slides")
 import numpy as np
 import pandas as pd
 from scipy import stats
 import statsmodels.formula.api as smf
-from plotstyle import setup, CL
-plt = setup()
-plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")   # le style de la galerie
+import matplotlib.pyplot as plt
+plt.rcParams.update({                      # le style de la galerie PyStatlas, réglé à la main
+    "figure.figsize": (8, 5), "figure.dpi": 110, "figure.constrained_layout.use": True,
+    "font.size": 11, "axes.titlesize": 13, "axes.titleweight": "semibold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#C7C7CC",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#E5E5EA",
+    "xtick.major.size": 0, "ytick.major.size": 0, "xtick.color": "#6E6E73", "ytick.color": "#6E6E73",
+    "legend.frameon": False, "lines.linewidth": 2,
+    "axes.prop_cycle": plt.cycler(color=["#007AFF", "#FF9500", "#34C759", "#FF3B30", "#AF52DE", "#8E8E93"]),
+    "savefig.dpi": 200, "savefig.bbox": "tight",
+})
 plt.rcParams["figure.dpi"] = 160
 BLEU, ORANGE, ROUGE, GRIS = "#007AFF", "#FF9500", "#FF3B30", "#8E8E93"
 
@@ -143,9 +150,9 @@ type digne de ce nom, et une moyenne sur deux observations n'est qu'une anecdote
 #| label: fig-s05-hist
 #| fig-cap: "Chiffre d'affaires 2023 des 32 entreprises, en milliards de dollars US (à gauche) et en logarithme décimal (à droite). Le logarithme rend la distribution plus symétrique."
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(8, 3.2))
-a1.hist(e23["chiffre_affaires"] / 1000, bins=12, color=CL.ink)
+a1.hist(e23["chiffre_affaires"] / 1000, bins=12, color="#16181A")
 a1.set_title("Ventes (G$)")
-a2.hist(np.log10(e23["chiffre_affaires"]), bins=12, color=CL.accent)
+a2.hist(np.log10(e23["chiffre_affaires"]), bins=12, color="#1C73C5")
 a2.set_title("log10(ventes en M$)")
 plt.tight_layout()
 plt.show()
@@ -345,10 +352,10 @@ toujours le nuage de points.
 #| fig-cap: "Intensité de R-D et marge nette en 2023, pour les entreprises qui publient leur R-D."
 x = e23.dropna(subset=["intensite_rd", "marge"])
 fig, ax = plt.subplots(figsize=(6.5, 4))
-ax.scatter(x["intensite_rd"], x["marge"], color=CL.ink)
+ax.scatter(x["intensite_rd"], x["marge"], color="#16181A")
 for _, r in x.iterrows():
     ax.annotate(r["ticker"], (r["intensite_rd"], r["marge"]), fontsize=8,
-                color=CL.muted, xytext=(3, 3), textcoords="offset points")
+                color="#6E7275", xytext=(3, 3), textcoords="offset points")
 ax.set_xlabel("Intensité de R-D (R-D / ventes)")
 ax.set_ylabel("Marge nette")
 plt.show()
@@ -430,19 +437,18 @@ $$r_{i,t} = \alpha_i + \beta_i \, r_{m,t} + \varepsilon_{i,t}$$
 
 ```{python}
 from pathlib import Path
+import yfinance as yf
 
-def cours(ticker):
-    """Cours de clôture ajustés, lus dans data/cache/ (téléchargés au premier appel)."""
+prix = {}
+for ticker in ["MSFT", "SPY"]:           # cours de clôture ajustés : relus dans data/cache/, sinon téléchargés
     fichier = Path("data/cache") / f"{ticker}.parquet"
     if not fichier.exists():
-        import yfinance as yf
         fichier.parent.mkdir(parents=True, exist_ok=True)
         d = yf.download(ticker, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
         d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
         d.to_parquet(fichier)
-    return pd.read_parquet(fichier)["Close"]
-
-rendements = pd.DataFrame({t: cours(t) for t in ["MSFT", "SPY"]}).pct_change().dropna()
+    prix[ticker] = pd.read_parquet(fichier)["Close"]
+rendements = pd.DataFrame(prix).pct_change().dropna()
 i = rendements.index.get_loc(pd.Timestamp("2022-01-18"))      # annonce Microsoft–Activision
 estimation = rendements.iloc[i - 130 : i - 10]                # 120 jours, arrêtés 10 jours avant
 mm = smf.ols("MSFT ~ SPY", data=estimation).fit()

@@ -27,12 +27,14 @@ SEANCES = [
     ("12", "Coaching : le travail individuel", "Vos résultats disent-ils ce que vous croyez ?", "RF, MAB, TW"),
     ("13", "Présentez votre travail en 200 secondes", "Votre question, votre résultat et ses limites, sans diapositives", "RF, MAB, TW"),
 ]
-KINDS = [("pre-seance", "Pré-séance"), ("cours", "Cours"), ("pratique", "Pratique")]
+KINDS = [("pre-seance", "Pré-séance"), ("fondations", "Fondations Python"), ("cours", "Cours"), ("pratique", "Pratique")]
 
 
 def row(n: str, titre: str, question: str, qui: str) -> str:
     links = [f'<a href="seance-{n}-{k}.html">{label}</a>'
              for k, label in KINDS if (DOCS / f"seance-{n}-{k}.html").exists()]
+    if n == "02" and (DOCS / "livre" / "avant-de-commencer.html").exists():
+        links.append('<a href="livre/avant-de-commencer.html">Chapitre « Avant de commencer »</a>')
     if (DOCS / "livre" / f"seance-{n}.html").exists():
         links.append(f'<a href="livre/seance-{n}.html">Chapitre</a>')
     if (DOCS / f"aide-memoire-{n}.pdf").exists():

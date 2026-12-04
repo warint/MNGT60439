@@ -62,8 +62,8 @@ Dictionnaire des variables : [`data/README.md`](../data/README.md).
 ## Outil : la galerie PyStatlas
 
 - Galerie : <https://warint.github.io/pystatlas/fr/> · code : <https://github.com/warint/pystatlas>
-- [`pystatlas.mplstyle`](pystatlas.mplstyle) : la feuille de style de la galerie, copiée ici.
-  Une ligne suffit : `plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")`.
+- Le style de la galerie se règle en Python, sans fichier à part : `plt.rcParams.update({...})`
+  (grille, couleurs, position du titre, résolution). Le bloc complet est dans le starter et la fiche.
 
 ---
 

@@ -1246,7 +1246,7 @@ Thierry Warin, PhD
 <h2>4 · Une URL — 10 min</h2>
 <p>Our World in Data publie les émissions de CO₂ de tous les pays dans un seul fichier CSV.</p>
 <ul>
-<li>Lisez-le <strong>par la fonction <code>charger</code></strong> : le second appel doit être instantané</li>
+<li>Lisez-le <strong>avec le cache</strong> (<code>if fichier.exists()</code> … <code>else</code> … <code>.to_parquet</code>) : la seconde exécution doit être instantanée</li>
 <li><code>usecols</code> : cinq colonnes seulement, sur 79</li>
 <li>Gardez les cinq pays de <code>PAYS</code>, depuis 2015</li>
 </ul>

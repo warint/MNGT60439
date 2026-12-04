@@ -4,11 +4,23 @@ title: "Installer la plateforme"
 
 ```{python}
 #| include: false
-import os, sys
+import os
 os.chdir("..")
-sys.path.insert(0, "slides")
 import pandas as pd
 pd.set_option("display.width", 100)
+import matplotlib.pyplot as plt
+plt.rcParams.update({                      # le style des diapositives, réglé à la main
+    "figure.figsize": (7.2, 3.6), "figure.dpi": 160, "savefig.dpi": 160,
+    "figure.facecolor": "#F7F6F3", "axes.facecolor": "#F7F6F3", "savefig.facecolor": "#F7F6F3",
+    "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9, "legend.fontsize": 8,
+    "xtick.labelsize": 8, "ytick.labelsize": 8,
+    "axes.edgecolor": "#DEDCD6", "axes.labelcolor": "#16181A", "axes.titlecolor": "#16181A",
+    "text.color": "#16181A", "xtick.color": "#6E7275", "ytick.color": "#6E7275",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.color": "#DEDCD6", "grid.linewidth": 0.6,
+    "lines.linewidth": 2.0, "lines.markersize": 4, "legend.frameon": False,
+    "figure.autolayout": True,
+})
 ```
 
 ## D'une manchette à une question
@@ -156,8 +168,7 @@ Et depuis quand ?
 ```{python}
 #| label: fig-marges-auto
 #| fig-cap: "Marge nette des trois constructeurs, 2010–2024. Source : SEC EDGAR."
-from plotstyle import setup
-plt = setup()
+import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
 for nom, groupe in auto.groupby("entreprise"):

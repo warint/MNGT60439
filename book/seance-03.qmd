@@ -4,12 +4,24 @@ title: "Le DataFrame et l'importation des données"
 
 ```{python}
 #| include: false
-import os, sys
+import os
 os.chdir("..")
-sys.path.insert(0, "slides")
 import pandas as pd
 pd.set_option("display.max_columns", 12)
 pd.set_option("display.width", 100)
+import matplotlib.pyplot as plt
+plt.rcParams.update({                      # le style des diapositives, réglé à la main
+    "figure.figsize": (7.2, 3.6), "figure.dpi": 160, "savefig.dpi": 160,
+    "figure.facecolor": "#F7F6F3", "axes.facecolor": "#F7F6F3", "savefig.facecolor": "#F7F6F3",
+    "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9, "legend.fontsize": 8,
+    "xtick.labelsize": 8, "ytick.labelsize": 8,
+    "axes.edgecolor": "#DEDCD6", "axes.labelcolor": "#16181A", "axes.titlecolor": "#16181A",
+    "text.color": "#16181A", "xtick.color": "#6E7275", "ytick.color": "#6E7275",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.color": "#DEDCD6", "grid.linewidth": 0.6,
+    "lines.linewidth": 2.0, "lines.markersize": 4, "legend.frameon": False,
+    "figure.autolayout": True,
+})
 entreprises = pd.read_csv("data/entreprises.csv")
 df = entreprises.copy()
 df["marge_nette"] = df["resultat_net"] / df["chiffre_affaires"]
@@ -199,15 +211,14 @@ seule, ne décrit pas un secteur. Un résumé sans son effectif ne se lit pas.
 ```{python}
 #| label: fig-taille-efficacite
 #| fig-cap: "Chiffre d'affaires et ROA en 2023. La taille et l'efficacité ne vont pas ensemble."
-from plotstyle import setup, CL
-plt = setup()
+import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(figsize=(7.2, 4.2))
-ax.scatter(a23["chiffre_affaires"] / 1000, a23["roa"] * 100, color=CL.accent)
+ax.scatter(a23["chiffre_affaires"] / 1000, a23["roa"] * 100, color="#1C73C5")
 for _, r in a23.nlargest(4, "roa").iterrows():
     ax.annotate(r["entreprise"], (r["chiffre_affaires"] / 1000, r["roa"] * 100),
                 xytext=(5, 3), textcoords="offset points", fontsize=8)
-ax.axhline(0, color=CL.muted, lw=0.8)
+ax.axhline(0, color="#6E7275", lw=0.8)
 ax.set_xlabel("Chiffre d'affaires (milliards $ US)")
 ax.set_ylabel("ROA (%)")
 plt.show()
@@ -316,7 +327,9 @@ leger.dtypes
 `pd.read_csv` accepte une URL comme un nom de fichier. Mais lire en ligne à chaque exécution est
 une mauvaise habitude : le réseau est lent, le fichier distant peut changer sans prévenir, et
 certains serveurs limitent les requêtes. La règle du cours est de télécharger **une fois** et de
-relire une copie locale. Une petite fonction suffit :
+relire une copie locale. Un `if` suffit : si la copie existe, on la relit ; sinon on télécharge
+et on l'enregistre. Our World in Data publie les émissions de CO₂ de tous les pays dans un seul
+fichier de 79 colonnes ; on n'en garde que cinq :
 
 ```{python}
 from pathlib import Path
@@ -324,24 +337,14 @@ from pathlib import Path
 CACHE = Path("data/cache")
 CACHE.mkdir(parents=True, exist_ok=True)
 
-def charger(nom, telecharger):
-    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
-    fichier = CACHE / f"{nom}.parquet"
-    if fichier.exists():
-        return pd.read_parquet(fichier)
-    df = telecharger()
-    df.to_parquet(fichier)
-    return df
-```
-
-L'argument `telecharger` est une fonction, qui ne s'exécute que si la copie locale manque. Our
-World in Data publie les émissions de CO₂ de tous les pays dans un seul fichier de 79 colonnes ;
-on n'en garde que cinq :
-
-```{python}
 URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
-co2 = charger("owid_co2", lambda: pd.read_csv(
-    URL_CO2, usecols=["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]))
+fichier = CACHE / "owid_co2.parquet"
+if fichier.exists():                       # la copie existe : on la relit
+    co2 = pd.read_parquet(fichier)
+else:                                      # sinon : on télécharge, puis on garde une copie
+    co2 = pd.read_csv(URL_CO2, usecols=["country", "year", "iso_code",
+                                        "co2_per_capita", "share_global_co2"])
+    co2.to_parquet(fichier)
 
 pays = ["USA", "CAN", "CHN", "DEU", "NOR", "POL"]
 co2[co2["iso_code"].isin(pays) & (co2["year"] == 2023)]
@@ -367,12 +370,15 @@ les fractionnements d'actions.
 #| label: fig-cours
 #| fig-cap: "Cours ajustés de Tesla, Ford et General Motors, base 100 au premier jour de cotation de 2020, échelle logarithmique. Source : Yahoo Finance via yfinance."
 import yfinance as yf
-from plotstyle import setup
-plt = setup()
+import matplotlib.pyplot as plt
 
-prix = charger("cours_auto", lambda: yf.download(
-    ["TSLA", "F", "GM"], start="2020-01-01", end="2025-01-01",
-    auto_adjust=True, progress=False)["Close"])
+fichier = CACHE / "cours_auto.parquet"
+if fichier.exists():
+    prix = pd.read_parquet(fichier)
+else:
+    prix = yf.download(["TSLA", "F", "GM"], start="2020-01-01", end="2025-01-01",
+                       auto_adjust=True, progress=False)["Close"]
+    prix.to_parquet(fichier)
 
 base100 = prix / prix.iloc[0] * 100
 fig, ax = plt.subplots()
@@ -397,9 +403,13 @@ Le paquet `wbgapi` fait de même pour la Banque mondiale :
 
 ```{python}
 import wbgapi as wb
-co2_hab = charger("wb_co2_hab", lambda: wb.data.DataFrame(
-    "EN.GHG.CO2.PC.CE.AR5", ["USA", "CAN", "CHN", "NOR", "DEU"],
-    time=range(2018, 2023)).reset_index())
+fichier = CACHE / "wb_co2_hab.parquet"
+if fichier.exists():
+    co2_hab = pd.read_parquet(fichier)
+else:
+    co2_hab = wb.data.DataFrame("EN.GHG.CO2.PC.CE.AR5", ["USA", "CAN", "CHN", "NOR", "DEU"],
+                                time=range(2018, 2023)).reset_index()
+    co2_hab.to_parquet(fichier)
 co2_hab.round(1)
 ```
 
@@ -451,23 +461,25 @@ boucler — poliment, avec une pause entre deux requêtes, et en mettant le rés
 ```{python}
 import time
 
-def banque_mondiale(indicateur, pays="all", dates="2015:2022"):
-    """Toutes les pages d'un indicateur de la Banque mondiale, dans un DataFrame."""
-    url = f"https://api.worldbank.org/v2/country/{pays}/indicator/{indicateur}"
+fichier = CACHE / "wb_renouv_tous.parquet"
+if fichier.exists():
+    tous = pd.read_parquet(fichier)
+else:
+    url = "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.RNEW.ZS"
     page, lignes = 1, []
     while True:
-        r = requests.get(url, params={"format": "json", "date": dates,
+        r = requests.get(url, params={"format": "json", "date": "2015:2022",
                                       "per_page": 1000, "page": page}, timeout=60)
         r.raise_for_status()
         meta, obs = r.json()
         lignes += [{"iso3": o["countryiso3code"], "annee": int(o["date"]),
                     "valeur": o["value"]} for o in obs]
-        if page >= meta["pages"]:
-            return pd.DataFrame(lignes)
+        if page >= meta["pages"]:                 # la dernière page : on sort de la boucle
+            break
         page += 1
         time.sleep(0.2)
-
-tous = charger("wb_renouv_tous", lambda: banque_mondiale("EG.ELC.RNEW.ZS"))
+    tous = pd.DataFrame(lignes)
+    tous.to_parquet(fichier)
 tous.shape
 ```
 
@@ -485,14 +497,16 @@ dans un code partagé :
 ```{python}
 ua = os.environ.get("SEC_USER_AGENT", "HEC Montreal MNGT60439 course")
 
-def faits_tesla():
+fichier = CACHE / "sec_tesla_ventes.parquet"
+if fichier.exists():
+    brut = pd.read_parquet(fichier)
+else:
     r = requests.get("https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
                      headers={"User-Agent": ua}, timeout=60)
     r.raise_for_status()
     ventes = r.json()["facts"]["us-gaap"]["RevenueFromContractWithCustomerExcludingAssessedTax"]
-    return pd.DataFrame(ventes["units"]["USD"])
-
-brut = charger("sec_tesla_ventes", faits_tesla)
+    brut = pd.DataFrame(ventes["units"]["USD"])
+    brut.to_parquet(fichier)
 annuel = brut[brut["frame"].fillna("").str.fullmatch(r"CY\d{4}")]
 annuel.assign(ventes_milliards=annuel["val"] / 1e9)[["frame", "ventes_milliards", "form"]].tail(4)
 ```
@@ -660,7 +674,7 @@ l'abonnement donne accès, et `describe_table` fait foi — bien plus qu'un assi
 invente volontiers des noms de colonnes.
 
 WRDS a enfin ses règles, qui sont celles d'une licence. On filtre dans la requête (jamais de
-`SELECT *` sur `comp.funda`) ; on met le résultat en cache, avec `charger` ; on cite la base, la
+`SELECT *` sur `comp.funda`) ; on met le résultat en cache (`.to_parquet` dans `data/cache/`) ; on cite la base, la
 table et la date d'extraction ; et on **ne redistribue pas** les données : ni dans un dépôt public,
 ni dans un travail remis. On remet le code qui les obtient. Le dossier `data/cache/` n'étant pas
 versionné, il peut contenir des extraits WRDS sans les publier.

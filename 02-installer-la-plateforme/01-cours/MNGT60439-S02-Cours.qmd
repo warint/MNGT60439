@@ -32,13 +32,26 @@ format:
 ```{python}
 #| include: false
 # Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
-import os, sys
+import os
 os.chdir("../..")
-sys.path.insert(0, "slides")
+import matplotlib.pyplot as plt
+plt.rcParams.update({                      # le style des diapositives, réglé à la main
+    "figure.figsize": (7.2, 3.6), "figure.dpi": 160, "savefig.dpi": 160,
+    "figure.facecolor": "#F7F6F3", "axes.facecolor": "#F7F6F3", "savefig.facecolor": "#F7F6F3",
+    "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9, "legend.fontsize": 8,
+    "xtick.labelsize": 8, "ytick.labelsize": 8,
+    "axes.edgecolor": "#DEDCD6", "axes.labelcolor": "#16181A", "axes.titlecolor": "#16181A",
+    "text.color": "#16181A", "xtick.color": "#6E7275", "ytick.color": "#6E7275",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.color": "#DEDCD6", "grid.linewidth": 0.6,
+    "lines.linewidth": 2.0, "lines.markersize": 4, "legend.frameon": False,
+    "figure.autolayout": True,
+})
 ```
 
 ## Plan · La séance {.center .scrollable}
 
+0. Fondations : langage, objets, données (diapositives à part)
 1. Une manchette à vérifier
 2. Le cours : treize séances, trois façons d'apprendre
 3. La plateforme : Python, VS Code, l'environnement virtuel
@@ -337,8 +350,7 @@ cela dit quelque chose de l'environnement ? **Non** — et c'est exactement la d
 #| output-location: column
 #| fig-width: 6
 #| fig-height: 4.2
-from plotstyle import setup
-plt = setup()
+import matplotlib.pyplot as plt
 
 auto = entreprises[entreprises["secteur"] == "Automobile"]
 fig, ax = plt.subplots()

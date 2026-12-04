@@ -1222,13 +1222,13 @@ Thierry Warin, PhD
 <h2>3 · Le modèle de marché — 25 min</h2>
 <p><span class="math display">\[R_{i,t} = \alpha_i + \beta_i R_{m,t} + \varepsilon_{i,t} \qquad AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}) \qquad RAC_i = \sum_{t=-5}^{+5} AR_{i,t}\]</span></p>
 <ol type="1">
-<li>Complétez les quatre <code>TODO</code> de <code>modele_marche()</code> : fenêtre d’estimation (jours −130 à −11), <code>np.polyfit</code>, rendement anormal, cumul.</li>
-<li>Appliquez-la à chaque annonce, ajoutez une colonne <code>cible</code>, <strong>empilez</strong> avec <code>pd.concat</code>.</li>
+<li>Complétez les quatre <code>TODO</code> de la boucle sur les annonces : fenêtre d’estimation (jours −130 à −11), <code>np.polyfit</code>, rendement anormal, cumul.</li>
+<li>La boucle ajoute une colonne <code>cible</code> à chaque fenêtre et les <strong>empile</strong> avec <code>pd.concat</code>.</li>
 <li>Un tableau, une ligne par annonce : <code>beta</code>, <code>rac_naif</code>, <code>rac</code>, <code>bruit_11j</code> — trié par <code>rac</code>.</li>
 <li><strong>Pour quelles annonces</strong> le simple ajustement du marché et le modèle de marché divergent-ils le plus ? Regardez leur bêta, et ce que le marché a fait dans la fenêtre.</li>
 </ol>
 <div class="muted">
-<p>L’annonce de Merck tombe un <strong>dimanche</strong> : <code>searchsorted</code> prend le jour de Bourse suivant. Les fenêtres sont fixées dans la signature de la fonction — <strong>n’y touchez pas</strong> après avoir vu les résultats.</p>
+<p>L’annonce de Merck tombe un <strong>dimanche</strong> : <code>searchsorted</code> prend le jour de Bourse suivant. Les fenêtres sont fixées en haut (<code>ESTIMATION</code>, <code>EVENEMENT</code>) — <strong>n’y touchez pas</strong> après avoir vu les résultats.</p>
 </div>
 </section>
 <section id="deux-figures-20-min" class="slide level2">

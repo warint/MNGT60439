@@ -25,16 +25,6 @@ AUTO = ["TSLA", "F", "GM"]
 PAYS = ["USA", "CHN", "DEU", "NOR", "CAN"]   # où Tesla vend le plus, et deux contrastes
 
 
-def charger(nom, telecharger):
-    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
-    fichier = CACHE / f"{nom}.parquet"
-    if fichier.exists():
-        return pd.read_parquet(fichier)
-    df = telecharger()
-    df.to_parquet(fichier)
-    return df
-
-
 # %% 1 · Importer le CSV « à la française » (10 min) --------------------------------
 # data/entreprises_fr.csv vient d'un Excel en français. Trois options sont nécessaires.
 # TODO : complétez l'appel.
@@ -84,8 +74,14 @@ print(par_secteur.round(3))
 URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
 COLONNES = ["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]
 
-# TODO : utilisez charger("owid_co2", lambda: pd.read_csv(...)) avec usecols=COLONNES
-co2 = ...
+# Le cache : si la copie existe, on la relit ; sinon on télécharge et on l'enregistre.
+fichier = CACHE / "owid_co2.parquet"
+if fichier.exists():
+    co2 = pd.read_parquet(fichier)
+else:
+    # TODO : lisez URL_CO2 avec pd.read_csv, en ne gardant que usecols=COLONNES
+    co2 = ...
+    co2.to_parquet(fichier)
 
 # TODO : gardez les pays de PAYS, années 2015 et suivantes
 co2_sel = ...
@@ -94,16 +90,17 @@ assert set(co2_sel["iso_code"]) == set(PAYS)
 
 # %% 5 · Une API : Banque mondiale (15 min) -----------------------------------------
 # Indicateur EG.ELC.RNEW.ZS : part de l'électricité produite à partir de renouvelables (%).
-def renouvelables():
+fichier = CACHE / "wb_renouv_5pays.parquet"
+if fichier.exists():
+    elec = pd.read_parquet(fichier)
+else:
     url = "https://api.worldbank.org/v2/country/" + ";".join(PAYS) + "/indicator/EG.ELC.RNEW.ZS"
     # TODO : requests.get avec params format=json, date=2015:2023, per_page=500, timeout=30
     r = ...
     r.raise_for_status()
     # TODO : transformez r.json()[1] en DataFrame avec les colonnes iso3, annee, renouv_pct
-    return ...
-
-
-elec = charger("wb_renouv_5pays", renouvelables)
+    elec = ...
+    elec.to_parquet(fichier)
 print(elec.pivot(index="annee", columns="iso3", values="renouv_pct").round(1))
 # QUESTION : quelle est la dernière année disponible ? Notez-la dans la fiche de provenance.
 
@@ -123,8 +120,13 @@ print(rd)
 # A · yfinance : cours de clôture ajustés de TSLA, F, GM du 2020-01-01 au 2025-01-01,
 #     puis le rendement par année civile.
 # import yfinance as yf
-# prix = charger("cours_auto", lambda: yf.download(AUTO, start="2020-01-01", end="2025-01-01",
-#                                                  auto_adjust=True, progress=False)["Close"])
+# fichier = CACHE / "cours_auto.parquet"
+# if fichier.exists():
+#     prix = pd.read_parquet(fichier)
+# else:
+#     prix = yf.download(AUTO, start="2020-01-01", end="2025-01-01",
+#                        auto_adjust=True, progress=False)["Close"]
+#     prix.to_parquet(fichier)
 # print(prix.resample("YE").last().pct_change().dropna().round(2))
 
 # B · API SEC EDGAR : ventes annuelles de Ford (CIK 0000037996), comparées à entreprises.csv.

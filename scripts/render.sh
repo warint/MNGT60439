@@ -4,6 +4,7 @@
 #   scripts/render.sh          tout
 #   scripts/render.sh livre    le livre seulement
 #   scripts/render.sh 03       les trois jeux de diapositives de la séance 03
+#   scripts/render.sh 02       la séance 02, y compris les diapositives « Fondations » (ouverture)
 #   scripts/render.sh fiches   les fiches aide-mémoire Python (PDF) des treize séances
 #
 # Exige : .venv avec requirements.txt, le noyau Jupyter « mngt60439 », Quarto.
@@ -26,6 +27,7 @@ render_decks() {
       local kind
       case "$qmd" in
         *Pre-Seance*) kind="pre-seance" ;;
+        *Fondations*) kind="fondations" ;;
         *Cours*)      kind="cours" ;;
         *Pratique*)   kind="pratique" ;;
         *) continue ;;

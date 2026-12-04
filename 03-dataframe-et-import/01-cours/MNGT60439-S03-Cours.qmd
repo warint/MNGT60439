@@ -32,9 +32,8 @@ format:
 ```{python}
 #| include: false
 # Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
-import os, sys
+import os
 os.chdir("../..")
-sys.path.insert(0, "slides")
 import pandas as pd
 pd.set_option("display.max_columns", 12)
 pd.set_option("display.width", 140)
@@ -384,31 +383,28 @@ from pathlib import Path
 CACHE = Path("data/cache")
 CACHE.mkdir(parents=True, exist_ok=True)
 
-def charger(nom, telecharger):
-    """Relit data/cache/<nom>.parquet s'il existe ; sinon télécharge, enregistre, renvoie."""
-    fichier = CACHE / f"{nom}.parquet"
-    if fichier.exists():
-        return pd.read_parquet(fichier)
-    df = telecharger()
-    df.to_parquet(fichier)
-    return df
+URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
+fichier = CACHE / "owid_co2.parquet"
+if fichier.exists():                       # la copie existe : on la relit
+    co2 = pd.read_parquet(fichier)
+else:                                      # sinon : on télécharge, puis on garde une copie
+    co2 = pd.read_csv(URL_CO2, usecols=["country", "year", "iso_code",
+                                        "co2_per_capita", "share_global_co2"])
+    co2.to_parquet(fichier)
 ```
 
-`telecharger` est une **fonction** que l'on passe à `charger` ; elle ne s'exécute que si la
-copie locale manque. Pour forcer un nouveau téléchargement : effacez le fichier.
+`if fichier.exists()` décide : la première exécution télécharge, les suivantes relisent la
+copie. On répète ce motif pour chaque source. Pour forcer un nouveau téléchargement : effacez le
+fichier.
 
 ## Une URL se lit comme un fichier {.scrollable}
 
 ```{python}
-URL_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
-
-co2 = charger("owid_co2", lambda: pd.read_csv(
-    URL_CO2, usecols=["country", "year", "iso_code", "co2_per_capita", "share_global_co2"]))
 print(co2.shape)
 co2[co2["iso_code"].isin(["USA", "CAN", "CHN", "NOR", "POL"]) & (co2["year"] == 2023)]
 ```
 
-`lambda: …` écrit une petite fonction sans nom : « quand on t'appellera, lis ce fichier ».
+`pd.read_csv` accepte une adresse web comme un nom de fichier : `URL_CO2` ci-dessus.
 
 ::: {.muted}
 macOS, `CERTIFICATE_VERIFY_FAILED` : Applications → Python 3.x → `Install Certificates.command`
@@ -420,12 +416,14 @@ macOS, `CERTIFICATE_VERIFY_FAILED` : Applications → Python 3.x → `Install Ce
 ```{python}
 import yfinance as yf
 
-def cours():
+fichier = CACHE / "cours_auto.parquet"
+if fichier.exists():
+    prix = pd.read_parquet(fichier)
+else:
     brut = yf.download(["TSLA", "F", "GM"], start="2020-01-01", end="2025-01-01",
                        auto_adjust=True, progress=False)
-    return brut["Close"]            # cours de clôture ajustés (dividendes, fractionnements)
-
-prix = charger("cours_auto", cours)
+    prix = brut["Close"]            # cours de clôture ajustés (dividendes, fractionnements)
+    prix.to_parquet(fichier)
 prix.resample("YE").last().pct_change().dropna().round(2)
 ```
 
@@ -513,23 +511,25 @@ Pour un JSON très imbriqué : `pd.json_normalize(donnees[1])` aplatit les dicti
 ```{python}
 import time
 
-def banque_mondiale(indicateur, pays="all", dates="2015:2022"):
-    """Toutes les pages d'un indicateur de la Banque mondiale, dans un DataFrame."""
-    url = f"https://api.worldbank.org/v2/country/{pays}/indicator/{indicateur}"
+fichier = CACHE / "wb_renouv_tous.parquet"
+if fichier.exists():
+    tous = pd.read_parquet(fichier)
+else:
+    url = "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.RNEW.ZS"
     page, lignes = 1, []
     while True:
-        r = requests.get(url, params={"format": "json", "date": dates,
+        r = requests.get(url, params={"format": "json", "date": "2015:2022",
                                       "per_page": 1000, "page": page}, timeout=60)
         r.raise_for_status()                      # stoppe net si le statut n'est pas 200
         meta, obs = r.json()
         lignes += [{"iso3": o["countryiso3code"], "annee": int(o["date"]),
                     "valeur": o["value"]} for o in obs]
-        if page >= meta["pages"]:
-            return pd.DataFrame(lignes)
+        if page >= meta["pages"]:                 # la dernière page : on sort de la boucle
+            break
         page += 1
         time.sleep(0.2)                           # une pause entre deux requêtes
-
-tous = charger("wb_renouv_tous", lambda: banque_mondiale("EG.ELC.RNEW.ZS"))
+    tous = pd.DataFrame(lignes)
+    tous.to_parquet(fichier)
 print(tous.shape)
 ```
 
@@ -545,14 +545,16 @@ import os
 # On le lit dans une variable d'environnement, jamais écrit dans le code.
 ua = os.environ.get("SEC_USER_AGENT", "HEC Montreal MNGT60439 course")
 
-def faits_tesla():
+fichier = CACHE / "sec_tesla_ventes.parquet"
+if fichier.exists():
+    brut = pd.read_parquet(fichier)
+else:
     url = "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json"
     r = requests.get(url, headers={"User-Agent": ua}, timeout=60)
     r.raise_for_status()
     ventes = r.json()["facts"]["us-gaap"]["RevenueFromContractWithCustomerExcludingAssessedTax"]
-    return pd.DataFrame(ventes["units"]["USD"])
-
-brut = charger("sec_tesla_ventes", faits_tesla)
+    brut = pd.DataFrame(ventes["units"]["USD"])
+    brut.to_parquet(fichier)
 annuel = brut[brut["frame"].fillna("").str.fullmatch(r"CY\d{4}")]
 annuel.assign(ventes_G=annuel["val"] / 1e9)[["frame", "ventes_G", "form", "end"]].tail(4)
 ```
@@ -806,7 +808,7 @@ autres noms de colonnes). `db.list_tables(library="crsp")` dit ce que vous avez.
 | Règle | Ce que cela veut dire |
 |---|---|
 | **Filtrer dans la requête** | `WHERE` et la liste des colonnes d'abord ; jamais `SELECT *` sur `comp.funda` |
-| **Mettre en cache** | `charger("compustat_auto", lambda: db.raw_sql(...))` — une requête, une fois |
+| **Mettre en cache** | `funda = db.raw_sql(...)` puis `funda.to_parquet("data/cache/compustat_auto.parquet")` — une requête, une fois |
 | **Ne pas redistribuer** | Les données sont sous licence : **pas** dans un dépôt GitHub public, pas dans un travail remis. On remet le **code** qui les obtient |
 | **Citer** | la base, la table, la date d'extraction : « Compustat North America, `comp.funda`, via WRDS, consulté le … » |
 | **L'accès est personnel** | un compte par personne ; il se termine avec vos études |
@@ -845,7 +847,7 @@ aujourd'hui.
 | des lignes par condition | `df[(cond1) & (cond2)]`, `df.query("…")` |
 | un résumé par groupe | `df.groupby("g").agg(nom=("x", "median"))` |
 | un CSV « Excel français » | `pd.read_csv(f, sep=";", decimal=",", encoding="cp1252")` |
-| un fichier en ligne, une fois | `charger("nom", lambda: pd.read_csv(url, usecols=[...]))` |
+| un fichier en ligne, une fois | `if fichier.exists(): pd.read_parquet(fichier)`, sinon `pd.read_csv(url)` puis `.to_parquet(fichier)` |
 | interroger une API | `requests.get(url, params={...}, headers={...}, timeout=30)` |
 | vérifier, puis lire | `r.raise_for_status()` ; `r.json()` |
 | une clé, un courriel | `os.environ["MA_CLE"]` |

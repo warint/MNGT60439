@@ -9,7 +9,9 @@ bonne *par rapport à quoi*, plus de valeur *selon quelle mesure*, plus rentable
 dans quel secteur, à quel horizon* ?
 
 Ce livre accompagne le cours MNGT 60439, *Données et stratégie : enjeux locaux et mondiaux*, à
-HEC Montréal. Après un premier chapitre qui fait le pont avec les cadres de la stratégie, il
+HEC Montréal. Il s'ouvre sur un chapitre à lire avant la séance 2, « Avant de commencer », qui
+pose le vocabulaire : langage, objet, DataFrame, jeu de données, base de données, format de
+fichier. Après un chapitre qui fait le pont avec les cadres de la stratégie, il
 couvre les cinq séances qui donnent les outils : installer une plateforme de travail ; comprendre
 le tableau de données et importer des données depuis un fichier, une adresse web, un paquet, une
 API, la plateforme WRDS ou une base de données ; les transformer et les représenter, jusqu'au

@@ -1,0 +1,937 @@
+---
+title: "Avant Python : langage, objets et données"
+subtitle: "Comment on parle à un ordinateur, et de quoi sont faites les données"
+author: "Thierry Warin, PhD"
+institute: "HEC Montréal"
+lang: fr
+jupyter: mngt60439
+execute:
+  echo: true
+  warning: false
+filters:
+  - ../../slides/drop-comments.lua
+format:
+  revealjs:
+    theme: [default, ../../slides/economist.scss]
+    embed-resources: true
+    slide-number: c/t
+    slide-level: 2
+    history: false
+    transition: none
+    navigation-mode: linear
+    controls: true
+    progress: true
+    width: 1280
+    height: 760
+    margin: 0.06
+    smaller: true
+    code-overflow: scroll
+    footer: "MNGT 60439 · Séance 02 · Fondations · Thierry Warin, PhD · HEC Montréal"
+---
+
+```{python}
+#| include: false
+# Les exemples s'écrivent comme si on travaillait depuis la racine du dépôt.
+import os
+os.chdir("../..")
+import pandas as pd
+pd.set_option("display.width", 140)
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Rectangle
+plt.rcParams.update({                      # le style des diapositives, réglé à la main
+    "figure.dpi": 160, "savefig.dpi": 160,
+    "figure.facecolor": "#F7F6F3", "axes.facecolor": "#F7F6F3", "savefig.facecolor": "#F7F6F3",
+    "font.size": 9, "text.color": "#16181A",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.edgecolor": "#DEDCD6", "xtick.color": "#6E7275", "ytick.color": "#6E7275",
+    "legend.frameon": False,
+})
+ENCRE, BLEU, ROUGE, VERT, GRIS, OR, FOND = "#16181A", "#1C73C5", "#B4553A", "#2E7D5B", "#6E7275", "#B8860B", "#F7F6F3"
+```
+
+## Plan · La séance {.center}
+
+1. Parler à un ordinateur : qu'est-ce qu'un langage ?
+2. Comment Python est né
+3. La syntaxe en dix règles
+4. Tout est objet
+5. Le tableau de données
+6. Jeu de données, base de données, fichier
+7. Ce que contient vraiment un « fichier Excel »
+8. Où vit Python sur votre ordinateur
+
+::: {.muted}
+À lire avant la séance 2 : le chapitre [« Avant de commencer »](https://warint.github.io/MNGT60439/livre/avant-de-commencer.html)
+du livre du cours reprend toute cette séance, avec le code.
+:::
+
+# Parler à un ordinateur {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Une recette, mais exacte
+
+::::: columns
+
+:::: {.column width="50%"}
+
+### Ce que vous diriez à un collègue
+
+> « Fais-moi la moyenne des ventes par secteur, pour l'an dernier. »
+
+Il devine : quel fichier, quelle colonne, quelle année, quelle moyenne. Il comble les trous.
+
+::::
+
+:::: {.column width="50%"}
+
+### Ce que vous écrivez à Python
+
+```python
+ent = pd.read_csv("data/entreprises.csv")
+ent[ent["annee"] == 2023].groupby("secteur")["chiffre_affaires"].mean()
+```
+
+Rien n'est deviné. En échange : le même résultat, **à chaque fois**, sur 10 lignes ou sur 10
+millions.
+
+::::
+
+:::::
+
+::: {.step}
+Un langage de programmation est un langage **formel** : un vocabulaire et une **syntaxe** assez
+stricts pour qu'un programme traduise chaque phrase en instructions, sans ambiguïté. Le code
+*est* la méthode : c'est ce qui rend une analyse **reproductible**.
+:::
+
+## Ce qui se passe quand on exécute un script
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3
+fig, ax = plt.subplots(figsize=(10, 2.6))
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+etapes = [("1 · Le code source", "Vous écrivez du texte\ndans un fichier .py", BLEU),
+          ("2 · L'interpréteur", "Python lit ce texte,\nligne par ligne,\net vérifie la syntaxe", VERT),
+          ("3 · L'exécution", "L'ordinateur fait\nce que chaque ligne\ndemande", OR),
+          ("4 · Le résultat", "Un tableau, un graphique,\nun fichier — ou un\nmessage d'erreur", ROUGE)]
+for k, (titre, texte, coul) in enumerate(etapes):
+    x = 0.01 + k * 0.25
+    ax.add_patch(FancyBboxPatch((x, 0.08), 0.21, 0.62, boxstyle="round,pad=0.01,rounding_size=0.02",
+                                fc="white", ec=coul, lw=2))
+    ax.text(x + 0.105, 0.82, titre, ha="center", va="center", fontsize=11, fontweight="bold", color=coul)
+    ax.text(x + 0.105, 0.39, texte, ha="center", va="center", fontsize=9.5)
+    if k < 3:
+        ax.annotate("", xy=(x + 0.25, 0.39), xytext=(x + 0.215, 0.39),
+                    arrowprops=dict(arrowstyle="-|>", color=ENCRE, lw=1.6))
+plt.show()
+```
+
+::: {.step}
+L'**interpréteur** est le programme qui lit votre code et l'exécute. « Installer Python », c'est
+installer l'interpréteur : la commande `python`.
+:::
+
+## Des 0 et des 1 jusqu'à `pd.read_csv`
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.2
+niveaux = [
+    ("Électronique", "des transistors : courant ou pas de courant", "0 / 1", GRIS),
+    ("Langage machine", "des octets que le processeur exécute", "10111000 00000101 01111010 00000001 00000000", GRIS),
+    ("Assembleur (années 1950)", "un mot par instruction du processeur", "mov eax, 96773", OR),
+    ("C (1972)", "l'interpréteur Python est lui-même écrit en C", "int ventes = 96773;", ROUGE),
+    ("Python (1991)", "un langage lisible par un être humain", "ventes = 96_773", BLEU),
+    ("pandas, matplotlib… (paquets)", "du code Python écrit par d'autres, réutilisable", 'pd.read_csv("data/entreprises.csv")', VERT),
+]
+fig, ax = plt.subplots(figsize=(10, 3.9))
+ax.set_xlim(0, 1); ax.set_ylim(0, len(niveaux)); ax.axis("off")
+for k, (nom, sens, exemple, coul) in enumerate(niveaux):
+    ax.add_patch(FancyBboxPatch((0.08, k + 0.1), 0.9, 0.8, boxstyle="round,pad=0,rounding_size=0.05",
+                                fc="white", ec=coul, lw=1.8))
+    ax.text(0.10, k + 0.62, nom, fontsize=10.5, fontweight="bold", color=coul, va="center")
+    ax.text(0.10, k + 0.3, sens, fontsize=8.8, color=GRIS, va="center")
+    ax.text(0.96, k + 0.5, exemple, fontsize=9.5, family="monospace", va="center", ha="right")
+ax.annotate("", xy=(0.03, len(niveaux) - 0.1), xytext=(0.03, 0.1),
+            arrowprops=dict(arrowstyle="-|>", color=ENCRE, lw=1.5))
+ax.text(0.015, len(niveaux) / 2, "de plus en plus proche de l'être humain", rotation=90,
+        ha="center", va="center", fontsize=9)
+plt.show()
+```
+
+::: {.muted}
+La même idée à chaque étage : garder le nombre 96 773, les ventes de Tesla en 2023 (M$ US).
+Plus on monte, plus c'est lisible — et plus c'est lent. D'où pandas et NumPy, écrits en C sous le capot.
+:::
+
+## Impératif, objet, fonctionnel : trois façons d'écrire
+
+| Paradigme | L'idée | En Python |
+|---|---|---|
+| **Impératif** | Une suite d'ordres : fais ceci, puis cela | `total = 0` puis `for v in ventes: total = total + v` |
+| **Orienté objet** | Des objets qui portent des données et savent agir | `df.groupby("secteur").mean()` |
+| **Fonctionnel** | Des fonctions que l'on compose, sans rien modifier | `sum(v for v in ventes if v > 0)` |
+
+::: {.step}
+Python accepte les trois. Dans ce cours : des **scripts impératifs**, qui se lisent de haut en bas,
+et des **objets écrits par d'autres** (pandas, matplotlib), que l'on appelle.
+:::
+
+# Comment Python est né {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Soixante ans de langages, de formats et d'outils
+
+```{python}
+#| echo: false
+#| fig-width: 12
+#| fig-height: 5
+evenements = [
+    (1957, "FORTRAN\n(IBM)", "Langages"),
+    (1970, "Modèle\nrelationnel (Codd)", "Données"),
+    (1972, "Langage C\n(Bell Labs)", "Langages"),
+    (1974, "SQL\n(IBM)", "Données"),
+    (1979, "VisiCalc, premier\ntableur sur micro", "Tableurs"),
+    (1985, "Excel", "Tableurs"),
+    (1991, "Python 0.9\n(G. van Rossum)", "Langages"),
+    (1993, "R", "Langages"),
+    (2000, "SQLite", "Données"),
+    (2001, "JSON", "Données"),
+    (2003, "matplotlib", "Outils Python"),
+    (2006, "NumPy 1.0", "Outils Python"),
+    (2007, "Format .xlsx", "Tableurs"),
+    (2008, "pandas\nPython 3", "Outils Python"),
+    (2013, "Parquet", "Données"),
+    (2014, "Jupyter", "Outils Python"),
+    (2015, "VS Code", "Outils Python"),
+    (2022, "ChatGPT\n(modèles de langage)", "Langages"),
+]
+couleurs = {"Langages": BLEU, "Données": ROUGE, "Tableurs": OR, "Outils Python": VERT}
+hauteurs = [1.2, -1.2, 2.3, -2.3, 1.2, -1.2, 2.3, -2.3, 1.2, -1.2, 2.3, -2.3, 1.2, -3.4, 2.3, -2.3, 3.4, -1.2]
+decalages = {1970: -2.2, 2006: -1.8, 2013: -1.2}   # pousser une étiquette sur le côté
+fig, ax = plt.subplots(figsize=(12, 5))
+ax.axhline(0, color=ENCRE, lw=1.2, zorder=1)
+for k, (annee, nom, cat) in enumerate(evenements):
+    h = hauteurs[k]
+    ax.plot([annee, annee], [0, h], color=couleurs[cat], lw=1, zorder=1)
+    ax.plot(annee, 0, "o", color=couleurs[cat], ms=6, zorder=2)
+    ax.text(annee + decalages.get(annee, 0), h + (0.12 if h > 0 else -0.12), f"{annee}\n{nom}" if h > 0 else f"{nom}\n{annee}",
+            ha="center", va="bottom" if h > 0 else "top", fontsize=8.2, color=couleurs[cat],
+            fontweight="semibold")
+for k, (cat, coul) in enumerate(couleurs.items()):
+    ax.text(1953 + k * 9, 4.6, f"● {cat}", color=coul, fontsize=9.5, fontweight="bold")
+ax.set_xlim(1951, 2027); ax.set_ylim(-4.6, 4.9); ax.axis("off")
+plt.show()
+```
+
+## Un projet de vacances {.scrollable}
+
+::::: columns
+
+:::: {.column width="25%"}
+
+### Décembre 1989
+
+Guido van Rossum, chercheur au **CWI** d'Amsterdam, cherche à occuper la semaine de Noël. Il veut
+un langage aussi lisible qu'ABC, sur lequel il travaillait, mais que l'on puisse étendre.
+
+::::
+
+:::: {.column width="25%"}
+
+### Février 1991
+
+Première version publique : **Python 0.9**. Le nom vient des *Monty Python*, pas du serpent.
+
+::::
+
+:::: {.column width="25%"}
+
+### 2000 · 2008
+
+Python 2, puis **Python 3** (2008), qui rompt avec le passé pour corriger ses défauts. C'est la
+version que vous utiliserez.
+
+::::
+
+:::: {.column width="25%"}
+
+### Aujourd'hui
+
+En tête des classements de popularité des langages depuis le début des années 2020. Des centaines
+de milliers de paquets publiés sur **PyPI**.
+
+::::
+
+:::::
+
+::: {.step}
+Trois choix de départ expliquent ce succès : **la lisibilité d'abord** (l'indentation est
+obligatoire), **un petit noyau et beaucoup de paquets**, et **le logiciel libre** — gratuit, ouvert,
+refaisable par tous.
+:::
+
+## pandas : né d'un besoin d'analyste financier
+
+::::: columns
+
+:::: {.column width="55%"}
+
+- **2008** : Wes McKinney travaille chez AQR, un fonds d'investissement. Il lui manque, en Python,
+  un outil pour manipuler des séries financières aussi facilement qu'avec un tableur ou avec R.
+- Il écrit **pandas**, rendu public en **2009**.
+- Le nom vient de ***pan*el *da*ta** : les données de panel, entreprise × année — la séance 5.
+- Il s'appuie sur **NumPy** (2006) pour le calcul, et s'accompagne de **matplotlib** (2003) pour
+  les graphiques.
+
+::::
+
+:::: {.column width="45%"}
+
+```{python}
+import pandas as pd
+ent = pd.read_csv("data/entreprises.csv")
+ent.shape
+```
+
+```{python}
+ent.groupby("secteur")["entreprise"].nunique()
+```
+
+::::
+
+:::::
+
+## L'esprit du langage, selon le langage {.scrollable}
+
+```{python}
+import this
+```
+
+::: {.muted}
+*The Zen of Python* (Tim Peters). Retenez-en trois : *Readability counts* · *Explicit is better than
+implicit* · *Errors should never pass silently*.
+:::
+
+# La syntaxe en dix règles {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Règles 1 à 3 : instructions, noms, types {.scrollable}
+
+::::: columns
+
+:::: {.column width="50%"}
+
+**1 · Une instruction par ligne ; `#` commente**
+
+```{python}
+# Ventes de Tesla en 2023, M$ US
+print(96_773)       # les _ aident à lire
+```
+
+**2 · `=` donne un nom ; `==` compare**
+
+```{python}
+ventes = 96_773
+resultat = 14_974
+ventes == 96_773
+```
+
+::::
+
+:::: {.column width="50%"}
+
+**3 · Chaque valeur a un type**
+
+| Type | Ce que c'est | Exemple |
+|---|---|---|
+| `int` | entier | `2023` |
+| `float` | à virgule (un **point**) | `0.155` |
+| `str` | texte | `"Tesla"` |
+| `bool` | vrai / faux | `True` |
+| `None` | rien | `None` |
+
+```{python}
+type(ventes), type(resultat / ventes), type("Tesla")
+```
+
+::::
+
+:::::
+
+## Règles 4 à 6 : calculer, ranger, compter à partir de zéro {.scrollable}
+
+::::: columns
+
+:::: {.column width="50%"}
+
+**4 · L'arithmétique habituelle**
+
+```{python}
+marge = resultat / ventes
+round(marge * 100, 1)        # en %
+```
+
+**5 · Listes `[ ]` et dictionnaires `{ }`**
+
+```{python}
+constructeurs = ["Tesla", "Ford", "General Motors"]
+siege = {"Tesla": "Austin", "Ford": "Dearborn"}
+siege["Ford"]
+```
+
+::::
+
+:::: {.column width="50%"}
+
+**6 · On compte à partir de 0**
+
+```{python}
+constructeurs[0], constructeurs[-1]
+```
+
+```{python}
+constructeurs[0:2]           # 0 et 1, sans le 2
+```
+
+::: {.warn}
+`constructeurs[1]` est **Ford**, le deuxième élément. Cette règle produit la moitié des erreurs
+des premières semaines.
+:::
+
+::::
+
+:::::
+
+## Règles 7 à 10 : fonctions, méthodes, blocs, paquets {.scrollable}
+
+::::: columns
+
+:::: {.column width="50%"}
+
+**7 · Une fonction : `nom(arguments)`**
+
+```{python}
+len(constructeurs)
+```
+
+**8 · Une méthode : `objet.méthode()`**
+
+```{python}
+"Tesla".upper()
+```
+
+**10 · `import` va chercher un paquet**
+
+```{python}
+import pandas as pd          # pd : l'abréviation d'usage
+```
+
+::::
+
+:::: {.column width="50%"}
+
+**9 · `:` ouvre un bloc ; l'indentation le délimite**
+
+```{python}
+for nom in constructeurs:
+    if nom == "Tesla":
+        print(nom, "— électrique")
+    else:
+        print(nom, "— thermique et électrique")
+```
+
+::: {.step}
+Quatre espaces de décalage, toujours. L'indentation n'est pas décorative : c'est elle qui dit à
+Python où le bloc finit.
+:::
+
+::::
+
+:::::
+
+## Lire une erreur : de bas en haut {.scrollable}
+
+```{python}
+#| error: true
+ventes + " M$"
+```
+
+| Erreur | Ce qu'elle veut dire | Cause habituelle |
+|---|---|---|
+| `SyntaxError` | La phrase est mal écrite | parenthèse, guillemet ou `:` oublié |
+| `NameError` | Ce nom n'existe pas | faute de frappe, ligne pas encore exécutée |
+| `TypeError` | Opération impossible sur ce type | additionner du texte et un nombre |
+| `KeyError` | Cette colonne n'existe pas | `df["Ventes"]` au lieu de `df["ventes"]` |
+| `FileNotFoundError` | Fichier introuvable | le terminal n'est pas dans le bon dossier |
+| `ModuleNotFoundError` | Paquet absent | l'environnement `.venv` n'est pas activé |
+
+# Tout est objet {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Un nom désigne un objet
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.3
+objets = [("ventes", "96773", "int  (un nombre entier)", "ventes + 1   ventes / 1000", BLEU),
+          ("nom", "'Tesla'", "str  (une chaîne de caractères)", "nom.upper()   nom.lower()   len(nom)", VERT),
+          ("constructeurs", "['Tesla', 'Ford', 'GM']", "list  (une liste)", "constructeurs[0]   len(constructeurs)", OR),
+          ("auto", "un tableau de 45 lignes × 12 colonnes", "DataFrame  (pandas)", "auto.head()   auto.shape   auto.groupby(...)", ROUGE)]
+fig, ax = plt.subplots(figsize=(10, 3.8))
+ax.set_xlim(0, 1); ax.set_ylim(0, len(objets)); ax.axis("off")
+for k, (nom, valeur, typ, methodes, coul) in enumerate(reversed(objets)):
+    y = k + 0.5
+    ax.text(0.10, y, nom, ha="center", va="center", fontsize=11, family="monospace", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.4", fc=FOND, ec=ENCRE, lw=1))
+    ax.annotate("", xy=(0.25, y), xytext=(0.18, y), arrowprops=dict(arrowstyle="-|>", color=ENCRE, lw=1.4))
+    ax.add_patch(FancyBboxPatch((0.255, k + 0.08), 0.73, 0.84, boxstyle="round,pad=0,rounding_size=0.04",
+                                fc="white", ec=coul, lw=1.8))
+    ax.text(0.27, y + 0.2, valeur, fontsize=10.5, family="monospace", va="center")
+    ax.text(0.97, y + 0.2, typ, fontsize=9.5, color=coul, fontweight="bold", va="center", ha="right")
+    ax.text(0.27, y - 0.2, "ce qu'on peut en faire :  " + methodes, fontsize=8.8, color=GRIS, va="center",
+            family="monospace")
+ax.text(0.10, len(objets) - 0.02, "le NOM", ha="center", va="bottom", fontsize=9, color=GRIS, fontweight="bold")
+ax.text(0.6, len(objets) - 0.02, "l'OBJET : une valeur, un type, des méthodes", ha="center", va="bottom",
+        fontsize=9, color=GRIS, fontweight="bold")
+plt.show()
+```
+
+::: {.step}
+**Objet** = une valeur + un **type** + des **méthodes** : ce que la chose *est* et ce qu'on peut *en
+faire*. Première question devant une chose inconnue : `type(x)`.
+:::
+
+## Trois objets, trois types
+
+```{python}
+type(ent), type(ent["chiffre_affaires"]), type(ent["chiffre_affaires"].mean())
+```
+
+::::: columns
+
+:::: {.column width="33%"}
+
+### `DataFrame`
+
+Le tableau entier. Sait se résumer (`.describe()`), se trier (`.sort_values()`), se grouper
+(`.groupby()`).
+
+::::
+
+:::: {.column width="33%"}
+
+### `Series`
+
+Une colonne. Sait calculer sa moyenne (`.mean()`), compter ses valeurs (`.value_counts()`).
+
+::::
+
+:::: {.column width="33%"}
+
+### `float`
+
+Un nombre. Sait… être un nombre : on l'arrondit, on le compare, on l'affiche.
+
+::::
+
+:::::
+
+::: {.muted}
+Dans VS Code, tapez `ent.` : la liste des méthodes de l'objet apparaît.
+:::
+
+# Le tableau de données {background-color="#E3120B" style="color:#F7F4ED"}
+
+## L'anatomie d'un DataFrame
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.1
+ent = pd.read_csv("data/entreprises.csv")
+t = ent[(ent["annee"] == 2023) & ent["ticker"].isin(["TSLA", "F", "GM", "AAPL", "WMT"])]
+t = t[["entreprise", "secteur", "annee", "chiffre_affaires"]].reset_index(drop=True)
+colonnes = ["(index)"] + list(t.columns)
+types = [""] + [str(d) for d in t.dtypes]          # les vrais types, lus dans le tableau
+largeurs = [0.09, 0.2, 0.23, 0.1, 0.24]
+x0 = [0.06]
+for w in largeurs[:-1]:
+    x0.append(x0[-1] + w)
+fig, ax = plt.subplots(figsize=(10, 3.8))
+ax.set_xlim(0, 1.3); ax.set_ylim(-1.6, len(t) + 2.2); ax.axis("off")
+n = len(t)
+for j, (col, w, x) in enumerate(zip(colonnes, largeurs, x0)):
+    ax.add_patch(Rectangle((x, n), w, 1, fc="#E8E6E1", ec=ENCRE, lw=0.8))
+    ax.text(x + w / 2, n + 0.5, col, ha="center", va="center", fontsize=9, fontweight="bold",
+            family="monospace")
+    ax.text(x + w / 2, -0.45, types[j], ha="center", va="center", fontsize=8.5, color=GRIS, family="monospace")
+    for i in range(n):
+        y = n - 1 - i
+        valeur = i if j == 0 else t.iloc[i, j - 1]
+        if isinstance(valeur, float):
+            valeur = f"{valeur:,.0f}".replace(",", " ")
+        ax.add_patch(Rectangle((x, y), w, 1, fc="#EFEDE8" if j == 0 else "white", ec=GRIS, lw=0.5))
+        ax.text(x + w / 2, y + 0.5, str(valeur), ha="center", va="center", fontsize=8.8,
+                color=GRIS if j == 0 else ENCRE)
+# la colonne surlignée, la ligne surlignée, la cellule
+jcol = 4
+ax.add_patch(Rectangle((x0[jcol], -0.05), largeurs[jcol], n + 1.1, fill=False, ec=BLEU, lw=2.4))
+ax.add_patch(Rectangle((x0[1], 1), sum(largeurs[1:]), 1, fill=False, ec=VERT, lw=2.4))
+ax.add_patch(Rectangle((x0[2], 3), largeurs[2], 1, fill=False, ec=ROUGE, lw=2.4))
+ax.text(0.84, n + 1.5, "une COLONNE = une variable\n(une Series pandas)", color=BLEU, fontsize=9.5,
+        fontweight="bold", ha="center")
+ax.text(0.95, 1.5, "une LIGNE =\nune observation\n(une entreprise, une année)", color=VERT, fontsize=9.5,
+        fontweight="bold", va="center")
+ax.annotate("une VALEUR", xy=(x0[2] + largeurs[2] / 2, 4), xytext=(x0[2] + 0.1, n + 1.6), color=ROUGE,
+            fontsize=9.5, fontweight="bold", ha="center",
+            arrowprops=dict(arrowstyle="-|>", color=ROUGE, lw=1.2))
+ax.text(0.06 + 0.045, n + 1.5, "l'INDEX :\nle numéro\nde ligne", color=GRIS, fontsize=8.5, ha="center",
+        fontweight="bold")
+ax.text(0.0, -0.45, "dtype →", fontsize=8.5, color=GRIS, va="center")
+ax.text(0.06, -1.3, "Le type de chaque colonne (dtype) : str = du texte · int64 = des entiers · float64 = des nombres à virgule",
+        fontsize=8.5, color=GRIS)
+plt.show()
+```
+
+::: {.step}
+Première question de toute analyse : **qu'est-ce qu'une ligne ?** Ici, une entreprise **une année
+donnée** — c'est l'**unité d'observation**.
+:::
+
+## Rangé ou pas rangé ?
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.2
+ent9 = pd.read_csv("data/entreprises.csv")
+a9 = ent9[ent9["ticker"].isin(["TSLA", "F", "GM"]) & ent9["annee"].between(2021, 2023)]
+large9 = a9.pivot(index="entreprise", columns="annee", values="chiffre_affaires")
+long9 = a9[["entreprise", "annee", "chiffre_affaires"]].sort_values(["entreprise", "annee"])
+fig, ax = plt.subplots(figsize=(11, 4.2))
+ax.set_xlim(0, 1); ax.set_ylim(-0.6, 11.2); ax.axis("off")
+# à gauche : large
+ent_l = ["entreprise"] + [str(c) for c in large9.columns]
+for j, col in enumerate(ent_l):
+    x = 0.02 + j * 0.085 + (0.04 if j > 0 else 0)
+    w = 0.125 if j == 0 else 0.085
+    if j == 0:
+        x = 0.02
+    ax.add_patch(Rectangle((x, 8), w, 1, fc="#E8E6E1" if j == 0 else "#F3D9CF", ec=GRIS, lw=0.6))
+    ax.text(x + w / 2, 8.5, col, ha="center", va="center", fontsize=9, fontweight="bold")
+    for i, (nom, ligne) in enumerate(large9.iterrows()):
+        v = nom if j == 0 else f"{ligne.iloc[j - 1]:,.0f}".replace(",", " ")
+        ax.add_patch(Rectangle((x, 7 - i), w, 1, fc="white", ec=GRIS, lw=0.6))
+        ax.text(x + w / 2, 7.5 - i, v, ha="center", va="center", fontsize=8.8)
+ax.text(0.02, 10.2, "LARGE : l'année est cachée dans les en-têtes", fontsize=10.5, fontweight="bold", color=ROUGE)
+ax.text(0.02, 9.5, "(comme dans beaucoup de feuilles Excel)", fontsize=9, color=GRIS)
+ax.annotate("", xy=(0.56, 6.5), xytext=(0.44, 6.5), arrowprops=dict(arrowstyle="-|>", color=ENCRE, lw=2))
+ax.text(0.5, 7.0, ".melt()", ha="center", fontsize=10, family="monospace", fontweight="bold")
+ax.text(0.5, 5.6, ".pivot()  ←", ha="center", fontsize=8.5, family="monospace", color=GRIS)
+# à droite : long
+cols_r = ["entreprise", "annee", "chiffre_affaires"]
+largeurs_r = [0.15, 0.07, 0.15]
+for j, (col, w) in enumerate(zip(cols_r, largeurs_r)):
+    x = 0.6 + sum(largeurs_r[:j])
+    ax.add_patch(Rectangle((x, 9.4), w, 0.8, fc="#E8E6E1" if j != 1 else "#D7E6F4", ec=GRIS, lw=0.6))
+    ax.text(x + w / 2, 9.8, col, ha="center", va="center", fontsize=8.5, fontweight="bold")
+    for i, (_, ligne) in enumerate(long9.iterrows()):
+        v = ligne[col]
+        v = f"{v:,.0f}".replace(",", " ") if col == "chiffre_affaires" else str(v)
+        ax.add_patch(Rectangle((x, 8.6 - i * 0.9 - 0.1), w, 0.9, fc="white", ec=GRIS, lw=0.5))
+        ax.text(x + w / 2, 8.6 - i * 0.9 + 0.35, v, ha="center", va="center", fontsize=8)
+ax.text(0.6, 10.6, "RANGÉ (tidy) : une ligne = une entreprise, une année", fontsize=10.5, fontweight="bold", color=VERT)
+plt.show()
+```
+
+::: {.step}
+*Tidy data* (Wickham) : chaque variable est une colonne, chaque observation une ligne, chaque
+valeur une cellule. À gauche, l'année est une variable **déguisée en en-têtes**. La séance 4
+apprend à passer de l'un à l'autre.
+:::
+
+## Les mêmes choses, quatre vocabulaires {.scrollable}
+
+| Dans Excel | Dans pandas | En statistique | En SQL |
+|---|---|---|---|
+| un classeur (`.xlsx`) | plusieurs `DataFrame` | un jeu de données | une base de données |
+| une feuille | un `DataFrame` | un tableau de données | une table |
+| une ligne | une ligne (l'index) | une observation | un enregistrement |
+| une colonne | une colonne, une `Series` | une variable | un champ |
+| une cellule | une valeur | une valeur | une valeur |
+| le format de cellule | le `dtype` | le type de variable | `INTEGER`, `TEXT` |
+| une formule `=B2/C2` | `df["b"] / df["c"]` | — | `SELECT b / c` |
+| un filtre | `df[condition]` | un sous-échantillon | `WHERE` |
+| un tableau croisé dynamique | `groupby`, `pivot_table` | un tableau croisé | `GROUP BY` |
+| `RECHERCHEV` | `merge` | un appariement | `JOIN` |
+
+::: {.muted}
+La moitié des malentendus avec un collègue, une documentation ou un assistant d'IA vient de là.
+:::
+
+# Jeu de données, base de données, fichier {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Trois mots, trois choses
+
+::::: columns
+
+:::: {.column width="33%"}
+
+### Un jeu de données
+
+*dataset*
+
+Des données rassemblées pour un usage, **avec leur documentation** : qui, comment, quand, quelle
+unité, quelle licence.
+
+`data/` + `data/README.md`
+
+::::
+
+:::: {.column width="33%"}
+
+### Une base de données
+
+*database*
+
+Un **système** : des tables reliées par des clés, qui répond à des requêtes SQL, vérifie
+l'unicité, sert plusieurs personnes à la fois.
+
+SQLite, PostgreSQL, Oracle, WRDS
+
+::::
+
+:::: {.column width="33%"}
+
+### Un fichier
+
+*file*
+
+Des octets sur un disque, dans un **format**. Un contenant — ni un jeu de données, ni une base.
+
+`.csv`, `.xlsx`, `.json`, `.parquet`, `.db`
+
+::::
+
+:::::
+
+## Une base de données, de près
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.0
+fig, ax = plt.subplots(figsize=(10, 3.8))
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.add_patch(FancyBboxPatch((0.01, 0.02), 0.98, 0.9, boxstyle="round,pad=0,rounding_size=0.02",
+                            fc="white", ec=ENCRE, lw=2))
+ax.text(0.03, 0.86, "BASE DE DONNÉES  ·  data/strategie.db (SQLite) : des tables reliées, interrogées en SQL",
+        fontsize=10, fontweight="bold", va="center")
+tables = [("table entreprises", "480 lignes × 12 colonnes", 0.02, BLEU),
+          ("table pays", "une ligne par pays et par année", 0.365, VERT),
+          ("table secteurs", "une ligne par secteur", 0.71, OR)]
+for nom, desc, x, coul in tables:
+    ax.add_patch(FancyBboxPatch((x, 0.08), 0.27, 0.68, boxstyle="round,pad=0,rounding_size=0.02",
+                                fc=FOND, ec=coul, lw=1.8))
+    ax.text(x + 0.135, 0.71, nom, ha="center", fontsize=10, fontweight="bold", color=coul)
+    ax.text(x + 0.135, 0.655, desc, ha="center", fontsize=8.3, color=GRIS)
+    for i in range(5):
+        for j in range(4):
+            ax.add_patch(Rectangle((x + 0.015 + j * 0.06, 0.14 + i * 0.09), 0.06, 0.09,
+                                   fc="#E8E6E1" if i == 4 else "white", ec=GRIS, lw=0.5))
+ax.add_patch(Rectangle((0.02 + 0.015 + 2 * 0.06, 0.14), 0.06, 0.45, fill=False, ec=ROUGE, lw=2))
+ax.add_patch(Rectangle((0.02 + 0.015 + 2 * 0.06, 0.14 + 2 * 0.09), 0.06, 0.09, fc=ROUGE, alpha=0.5, ec=ROUGE))
+ax.text(0.155, 0.10, "une colonne (variable) · ■ une valeur", ha="center", fontsize=7.5, color=ROUGE)
+ax.annotate("", xy=(0.362, 0.42), xytext=(0.293, 0.42), arrowprops=dict(arrowstyle="<|-|>", color=ENCRE))
+ax.annotate("", xy=(0.707, 0.42), xytext=(0.638, 0.42), arrowprops=dict(arrowstyle="<|-|>", color=ENCRE))
+ax.text(0.3275, 0.47, "clé :\npays", ha="center", fontsize=7, color=ENCRE)
+ax.text(0.6725, 0.47, "clé :\nsecteur", ha="center", fontsize=7, color=ENCRE)
+plt.show()
+```
+
+::: {.warn}
+**Un classeur Excel n'est pas une base de données.** Doublons, nombres saisis comme du texte,
+dates écrites de trois façons : il accepte tout, sans le dire. Excellent pour **regarder** des
+données ; mauvais pour les **gérer**.
+:::
+
+# Ce que contient vraiment un « fichier Excel » {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Excel est un produit ; `.xlsx` est un format {.scrollable}
+
+```{python}
+import zipfile
+from pathlib import Path
+
+DOSSIER = Path("sorties/formats")
+DOSSIER.mkdir(parents=True, exist_ok=True)
+
+ent.head(3).to_excel(DOSSIER / "trois_lignes.xlsx", index=False)   # un « fichier Excel »…
+zipfile.ZipFile(DOSSIER / "trois_lignes.xlsx").namelist()          # … est une archive ZIP de fichiers XML
+```
+
+::: {.step}
+Le classeur, la feuille (`sheet1.xml`), les styles : du **texte balisé**, dans une archive. Le nom
+de marque cache un format public, que bien d'autres logiciels lisent et écrivent.
+:::
+
+## Produits et formats {.scrollable}
+
+| Produit (nom de marque) | Ce que c'est | Le fichier | En Python |
+|---|---|---|---|
+| Microsoft Excel | un tableur | `.xlsx` (zip de XML), `.xls` | `pd.read_excel` |
+| Google Sheets | un tableur en ligne | aucun : on exporte | `.csv`, puis `pd.read_csv` |
+| Apple Numbers, LibreOffice Calc | des tableurs | `.numbers`, `.ods` | exporter en `.csv` |
+| Microsoft Access | une base de bureau | `.accdb` | exporter les tables |
+| SQLite | une base dans un fichier | `.db` | `sqlite3`, `pd.read_sql` |
+| PostgreSQL, Oracle, WRDS | des serveurs de bases | aucun : un serveur | un connecteur, `pd.read_sql` |
+| Stata, SAS, SPSS | des logiciels de statistique | `.dta`, `.sas7bdat`, `.sav` | `pd.read_stata`, `read_sas`, `read_spss` |
+| Jupyter | un carnet de code | `.ipynb` (JSON) | VS Code l'ouvre |
+
+## Les formats de données {.scrollable}
+
+| Format | Texte ou binaire | Ce qu'il garde | Où on le trouve |
+|---|---|---|---|
+| **CSV** `.csv` | texte | des valeurs séparées par des virgules — **aucun type** | partout : l'échange universel |
+| **Excel** `.xlsx` | zip de XML | des feuilles, des formats, des formules | entreprises, annexes de rapports |
+| **JSON** `.json` | texte | des listes et dictionnaires imbriqués | les API web (séance 3) |
+| **HTML** `.html` | texte | une page web et ses balises | le *web scraping* (séance 6) |
+| **Parquet** `.parquet` | binaire, par colonnes | **les types**, compressés | les gros volumes, le cache du cours |
+| **SQLite** `.db` | binaire | des tables typées | `data/strategie.db` (séance 3) |
+
+```{python}
+print(Path("data/entreprises.csv").read_text(encoding="utf-8")[:250])   # un CSV n'est que du texte
+```
+
+## L'expérience : une même table, cinq formats {.scrollable}
+
+```{python}
+import sqlite3
+
+demo = pd.DataFrame({"entreprise": ["Tesla", "Ford", "General Motors"],
+                     "cik": ["0001318605", "0000037996", "0001467858"],     # du texte, pas un nombre
+                     "fin_exercice": pd.to_datetime(["2023-12-31"] * 3),   # une vraie date
+                     "ventes": [96_773.0, 176_191.0, 157_658.0]})
+
+demo.to_csv(DOSSIER / "demo.csv", index=False)
+demo.to_excel(DOSSIER / "demo.xlsx", index=False)
+demo.to_json(DOSSIER / "demo.json", orient="records", date_format="iso")
+demo.to_parquet(DOSSIER / "demo.parquet")
+with sqlite3.connect(DOSSIER / "demo.db") as con:
+    demo.to_sql("demo", con, if_exists="replace", index=False)
+
+with sqlite3.connect(DOSSIER / "demo.db") as con:
+    relus = {"CSV": pd.read_csv(DOSSIER / "demo.csv"),
+             "Excel": pd.read_excel(DOSSIER / "demo.xlsx"),
+             "JSON": pd.read_json(DOSSIER / "demo.json"),
+             "Parquet": pd.read_parquet(DOSSIER / "demo.parquet"),
+             "SQLite": pd.read_sql("SELECT * FROM demo", con)}
+
+lignes = []
+for format_, df in relus.items():
+    lignes.append({"format": format_, "cik de Ford relu": df["cik"].iloc[1],
+                   "type de la date relue": str(df["fin_exercice"].dtype)})
+pd.DataFrame(lignes)
+```
+
+::: {.warn}
+CSV, Excel et JSON ont transformé le CIK `0000037996` en **37996** : l'identifiant ne correspond
+plus à rien à la SEC. Seul **Parquet** garde tout, parce qu'il enregistre le **type** de chaque
+colonne. Le cours garde ses copies de travail en Parquet, et remet ses résultats en CSV.
+:::
+
+## Et la taille ?
+
+```{python}
+#| output-location: column
+#| fig-width: 6
+#| fig-height: 3.4
+ent.to_csv(DOSSIER / "entreprises.csv", index=False)
+ent.to_excel(DOSSIER / "entreprises.xlsx", index=False)
+ent.to_json(DOSSIER / "entreprises.json", orient="records")
+ent.to_parquet(DOSSIER / "entreprises.parquet")
+with sqlite3.connect(DOSSIER / "entreprises.db") as con:
+    ent.to_sql("entreprises", con, if_exists="replace", index=False)
+
+formats = ["JSON", "CSV", "SQLite", "Excel", "Parquet"]
+extensions = [".json", ".csv", ".db", ".xlsx", ".parquet"]
+tailles = [(DOSSIER / f"entreprises{e}").stat().st_size / 1024
+           for e in extensions]
+
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.barh(formats, tailles, color=[ROUGE, BLEU, OR, VERT, ENCRE])
+for y, t in enumerate(tailles):
+    ax.text(t + 1, y, f"{t:.0f} Ko", va="center")
+ax.invert_yaxis()
+ax.set_xlabel("Taille du fichier (Ko), 480 lignes × 12 colonnes")
+plt.show()
+```
+
+# Où vit Python sur votre ordinateur {background-color="#E3120B" style="color:#F7F4ED"}
+
+## Quatre couches, un environnement
+
+```{python}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.6
+couches = [("Python : le langage et l'interpréteur", "téléchargé sur python.org · la commande python", BLEU),
+           ("La bibliothèque standard", "livrée avec Python : pathlib, json, sqlite3, math, time…", VERT),
+           ("Les paquets (packages)", "installés avec pip depuis PyPI : pandas, numpy, matplotlib, statsmodels, requests…", OR),
+           ("Votre script .py", "import pandas as pd  ·  df = pd.read_csv(...)  ·  df.head()", ROUGE)]
+fig, ax = plt.subplots(figsize=(10, 3.3))
+ax.set_xlim(0, 1); ax.set_ylim(0, len(couches) + 0.3); ax.axis("off")
+ax.add_patch(FancyBboxPatch((0.005, 0.02), 0.99, len(couches) + 0.2, boxstyle="round,pad=0,rounding_size=0.03",
+                            fc="none", ec=GRIS, lw=1.2, ls="--"))
+ax.text(0.985, len(couches) + 0.05, ".venv : l'environnement virtuel du projet contient tout cela",
+        ha="right", va="center", fontsize=8.8, color=GRIS, style="italic")
+for k, (titre, desc, coul) in enumerate(couches):
+    ax.add_patch(FancyBboxPatch((0.03, k + 0.1), 0.94, 0.78, boxstyle="round,pad=0,rounding_size=0.04",
+                                fc="white", ec=coul, lw=1.8))
+    ax.text(0.05, k + 0.62, titre, fontsize=10.5, fontweight="bold", color=coul, va="center")
+    ax.text(0.05, k + 0.3, desc, fontsize=9, va="center", family="monospace" if k == 3 else None)
+plt.show()
+```
+
+::::: columns
+
+:::: {.column width="33%"}
+
+**Paquet, module, bibliothèque** : du code écrit par d'autres, que l'on importe. Un module est un
+fichier `.py` ; un paquet s'installe avec `pip`.
+
+::::
+
+:::: {.column width="33%"}
+
+**Environnement virtuel** : le dossier `.venv`, qui contient l'interpréteur et les paquets
+d'**un** projet, à leur version.
+
+::::
+
+:::: {.column width="33%"}
+
+**Script ou carnet** : un `.py` s'exécute de haut en bas, toujours dans le même ordre ; un
+`.ipynb`, dans l'ordre où l'on clique. Le cours travaille en scripts.
+
+::::
+
+:::::
+
+## À retenir {.scrollable}
+
+| | |
+|---|---|
+| **Un langage** | Formel et exact : il fait ce qui est écrit, et le refait à l'identique |
+| **Python** | 1989-1991, un pari sur la lisibilité ; libre et gratuit. **pandas** : 2008, *panel data* |
+| **La syntaxe** | `=` nomme · les types comptent · on compte à partir de 0 · `f(x)` · `x.méthode()` · `:` et indentation |
+| **Un objet** | Une valeur, un type, des méthodes. Première question : `type(x)` |
+| **Un tableau** | Une ligne = une observation, une colonne = une variable. *Qu'est-ce qu'une ligne ?* |
+| **Les mots** | *Excel* est un produit, `.xlsx` un format ; un classeur n'est pas une base de données |
+| **Le format** | Il décide de ce qui survit : les zéros d'un identifiant, le type d'une date |
+
+::: {.step}
+**Pour la séance 2** : lire le chapitre « Avant de commencer » du livre, puis faire les cinq étapes
+de la pré-séance 2 (installer Python, VS Code et l'environnement du cours).
+:::

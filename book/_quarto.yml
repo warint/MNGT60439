@@ -25,6 +25,9 @@ book:
     right: "Construit à partir du dépôt du cours"
   chapters:
     - index.qmd
+    - part: "Avant la séance 2"
+      chapters:
+        - avant-de-commencer.qmd
     - part: "Le cadre"
       chapters:
         - seance-01.qmd

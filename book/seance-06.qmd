@@ -4,10 +4,8 @@ title: "Web scraping et analyse de textes par LLM"
 
 ```{python}
 #| include: false
-import os, sys
+import os
 os.chdir("..")
-sys.path.insert(0, "slides")
-sys.path.insert(0, "06-scraping-et-textes/02-pratique")
 import json
 import re
 from io import StringIO
@@ -15,8 +13,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from bs4 import BeautifulSoup
-from plotstyle import setup, CL
-plt = setup()
+import matplotlib.pyplot as plt
+plt.rcParams.update({                      # le style des diapositives, réglé à la main
+    "figure.figsize": (7.2, 3.6), "figure.dpi": 160, "savefig.dpi": 160,
+    "figure.facecolor": "#F7F6F3", "axes.facecolor": "#F7F6F3", "savefig.facecolor": "#F7F6F3",
+    "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9, "legend.fontsize": 8,
+    "xtick.labelsize": 8, "ytick.labelsize": 8,
+    "axes.edgecolor": "#DEDCD6", "axes.labelcolor": "#16181A", "axes.titlecolor": "#16181A",
+    "text.color": "#16181A", "xtick.color": "#6E7275", "ytick.color": "#6E7275",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.color": "#DEDCD6", "grid.linewidth": 0.6,
+    "lines.linewidth": 2.0, "lines.markersize": 4, "legend.frameon": False,
+    "figure.autolayout": True,
+})
 plt.rcParams["figure.dpi"] = 160
 pd.set_option("display.max_colwidth", 60)
 pd.set_option("display.width", 100)
@@ -144,19 +153,18 @@ silencieusement faux.
 
 ### De la page au DataFrame
 
-On écrit une fonction par type de page. Elle reçoit du HTML et rend des lignes ; le téléchargement
-est ailleurs, ce qui permet de la tester sur une page enregistrée.
+Une compréhension de liste rend une ligne par vignette ; la liste de dictionnaires devient un
+DataFrame. Le code ne fait que lire du HTML : on le teste sur une page enregistrée, sans réseau.
 
 ```{python}
-def lire_vignettes(html: str) -> list[dict]:
-    """Une ligne par graphique de la page."""
-    soupe = BeautifulSoup(html, "lxml")
-    famille = soupe.select_one("h1").get_text(strip=True)
-    return [{"famille": famille,
-             "titre": v.select_one("h3").get_text(strip=True),
-             "resume": v.select_one("p").get_text(strip=True),
-             "url": v["href"]}
-            for v in soupe.select("a.card")]
+soupe = BeautifulSoup(html, "lxml")
+famille = soupe.select_one("h1").get_text(strip=True)
+lignes = [{"famille": famille,
+           "titre": v.select_one("h3").get_text(strip=True),
+           "resume": v.select_one("p").get_text(strip=True),
+           "url": v["href"]}
+          for v in soupe.select("a.card")]          # une ligne par graphique de la page
+pd.DataFrame(lignes).head(3)
 ```
 
 La plupart des sites répartissent leur contenu sur plusieurs pages dont les adresses suivent un
@@ -171,7 +179,13 @@ lignes = []
 for f in familles:
     # url = f"https://warint.github.io/pystatlas/fr/{f}/index.html"
     page = (PAGES / f"pystatlas_{f}.htm").read_text(encoding="utf-8")
-    lignes += lire_vignettes(page)
+    soupe = BeautifulSoup(page, "lxml")
+    famille = soupe.select_one("h1").get_text(strip=True)
+    for v in soupe.select("a.card"):
+        lignes.append({"famille": famille,
+                       "titre": v.select_one("h3").get_text(strip=True),
+                       "resume": v.select_one("p").get_text(strip=True),
+                       "url": v["href"]})
 
 galerie = pd.DataFrame(lignes)
 galerie.groupby("famille").size()
@@ -230,15 +244,17 @@ Reste à aller lentement, et à ne jamais demander deux fois la même page.
 #| eval: false
 import time
 
-def telecharger(url: str, fichier: Path) -> str:
-    """Rend le contenu de `url` ; le lit sur le disque s'il y est déjà."""
-    if fichier.exists():
-        return fichier.read_text(encoding="utf-8")
+url = "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+fichier = Path("data/cache/sec/10k_AAPL_2024.htm")
+if fichier.exists():                      # déjà téléchargée : on relit la copie
+    html = fichier.read_text(encoding="utf-8")
+else:
     reponse = requests.get(url, headers=ENTETES, timeout=60)
     reponse.raise_for_status()
-    fichier.write_text(reponse.text, encoding="utf-8")
+    html = reponse.text
+    fichier.parent.mkdir(parents=True, exist_ok=True)
+    fichier.write_text(html, encoding="utf-8")
     time.sleep(0.5)                       # deux requêtes par seconde au plus
-    return reponse.text
 ```
 
 Ce **cache** fait trois choses à la fois. Il ménage le site, puisque chaque page n'est demandée
@@ -249,8 +265,8 @@ relit les mêmes pages.
 ### Du rapport annuel aux paragraphes
 
 Le script `construire_corpus.py` de la séance applique ces gestes aux rapports 10-K des 32
-entreprises du cours : l'API pour trouver le rapport, `telecharger` pour l'obtenir, puis une
-fonction qui découpe le HTML en paragraphes — les blocs de texte sans bloc imbriqué, hors tableaux,
+entreprises du cours : l'API pour trouver le rapport, le cache ci-dessus pour l'obtenir, puis une
+boucle qui découpe le HTML en paragraphes — les blocs de texte sans bloc imbriqué, hors tableaux,
 entre 300 et 1 500 caractères. Un **dictionnaire** garde ensuite les paragraphes qui parlent du
 sujet.
 
@@ -316,7 +332,40 @@ pour le doute. C'est exactement ce que l'on remettrait à un·e assistant·e.
 
 ```{python}
 #| echo: false
-from classer_textes import CONSIGNES, SCHEMA
+# La consigne v2 et le schéma, recopiés de 06-scraping-et-textes/02-pratique/classer_textes.py
+CONSIGNES = {
+    # v2 : la même question, avec la définition du livre de codes et trois règles de décision.
+    "v2": (
+        "Tu codes des phrases tirées de rapports d'entreprises pour une recherche sur "
+        "l'écoblanchiment.\n\n"
+        "Définition. Une allégation environnementale est une phrase par laquelle l'entreprise "
+        "affirme ou laisse entendre que ses produits, ses services ou ses activités ont un effet "
+        "positif sur l'environnement, ou lui nuisent moins que ceux des concurrents ou que par le "
+        "passé.\n\n"
+        "Règles.\n"
+        "1. Mentionner un risque, une loi, une taxe ou un marché du carbone, sans dire ce que "
+        "l'entreprise fait de bien, n'est PAS une allégation.\n"
+        "2. Un résultat financier ou commercial, même dans un secteur « vert », n'est PAS une "
+        "allégation.\n"
+        "3. Dans le doute, réponds false.\n\n"
+        "Rends `raison` (une phrase : pourquoi), `allegation` (true ou false) et `extrait` : les "
+        "mots exacts de la phrase qui portent l'allégation, recopiés tels quels, sans les "
+        "traduire ; chaîne vide si `allegation` est false.\n\n"
+        "Phrase : {texte}"
+    ),
+}
+
+# Le schéma de sortie. L'ordre des champs compte : le modèle écrit de gauche à droite.
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "raison": {"type": "string"},
+        "allegation": {"type": "boolean"},
+        "extrait": {"type": "string"},
+    },
+    "required": ["raison", "allegation", "extrait"],
+    "additionalProperties": False,
+}
 print(CONSIGNES["v2"])
 ```
 
@@ -428,12 +477,10 @@ $$
 $$
 
 ```{python}
-def kappa(a, b):
-    po = (a == b).mean()
-    pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
-    return (po - pe) / (1 - pe)
-
-print(f"kappa = {kappa(v0['allegation'], v0['expert']):.2f}")
+a, b = v0["allegation"], v0["expert"]
+po = (a == b).mean()                                          # accord observé
+pe = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())    # accord du hasard
+print(f"kappa = {(po - pe) / (1 - pe):.2f}")
 ```
 
 Un kappa de 0 est l'accord du hasard ; l'usage parle d'accord modéré entre 0,4 et 0,6, substantiel
@@ -447,17 +494,16 @@ mais avec le schéma à trois champs : le modèle écrit sa raison avant son ver
 ajoute la définition et les règles. Et `v2` est aussi soumise à un second modèle.
 
 ```{python}
-def bilan(g):
-    return pd.Series({
-        "n": len(g),
-        "accord": (g["allegation"] == g["expert"]).mean(),
-        "kappa": kappa(g["allegation"], g["expert"]),
-        "part de oui": g["allegation"].mean(),
-        "faux positifs": ((g["allegation"] == 1) & (g["expert"] == 0)).sum(),
-        "faux négatifs": ((g["allegation"] == 0) & (g["expert"] == 1)).sum(),
-    })
-
-resultats = tout.groupby(["modele", "consigne"])[["allegation", "expert"]].apply(bilan).round(3)
+bilans = []
+for (modele, consigne), g in tout.groupby(["modele", "consigne"]):
+    po = (g["allegation"] == g["expert"]).mean()
+    pa, pb = g["allegation"].mean(), g["expert"].mean()
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    bilans.append({"modele": modele, "consigne": consigne, "n": len(g),
+                   "accord": po, "kappa": (po - pe) / (1 - pe), "part de oui": pa,
+                   "faux positifs": ((g["allegation"] == 1) & (g["expert"] == 0)).sum(),
+                   "faux négatifs": ((g["allegation"] == 0) & (g["expert"] == 1)).sum()})
+resultats = pd.DataFrame(bilans).set_index(["modele", "consigne"]).round(3)
 resultats
 ```
 
@@ -494,9 +540,12 @@ la même façon.
 ```{python}
 large = reponses.pivot(index="id", columns=["modele", "consigne"], values="allegation")
 a, b, c = large[("qwen3:4b", "v1")], large[("qwen3:4b", "v2")], large[("apertus-8b", "v2")]
-print(f"Même modèle, consigne v1 → v2 : {(a != b).sum()} phrases sur {len(large)} changent (kappa {kappa(a, b):.2f})")
-print(f"Même consigne v2, autre modèle : {(b != c).sum()} phrases sur {len(large)} changent (kappa {kappa(b, c):.2f})")
-print(f"Les deux mesures utilisables     : {(a != c).sum()} phrases sur {len(large)} diffèrent (kappa {kappa(a, c):.2f})")
+for etiquette, x, y in [("Même modèle, consigne v1 → v2 ", a, b),
+                        ("Même consigne v2, autre modèle", b, c),
+                        ("Les deux mesures utilisables  ", a, c)]:
+    po = (x == y).mean()
+    pe = x.mean() * y.mean() + (1 - x.mean()) * (1 - y.mean())
+    print(f"{etiquette} : {(x != y).sum()} phrases sur {len(large)} diffèrent (kappa {(po - pe) / (1 - pe):.2f})")
 ```
 
 Une mesure qui dépend à ce point de sa formulation se rapporte avec sa formulation. Elle impose
@@ -561,13 +610,13 @@ pour ce qu'il écrit. Le coût se calcule avant de lancer.
 jetons_lus = (len(CONSIGNES["v2"]) + phrases["texte"].str.len().mean()) / 4      # par phrase
 jetons_ecrits = 150                                                              # raison, verdict, extrait
 
-def cout(n_textes, prix_lu, prix_ecrit):
-    """En dollars ; prix par million de jetons."""
-    return n_textes * (jetons_lus * prix_lu + jetons_ecrits * prix_ecrit) / 1e6
+# Coût d'un texte, en dollars ; les prix sont donnés par million de jetons (lu, écrit)
+petit = (jetons_lus * 0.10 + jetons_ecrits * 0.50) / 1e6
+grand = (jetons_lus * 4 + jetons_ecrits * 20) / 1e6
 
 pd.DataFrame({
-    "265 phrases": [cout(265, 0.10, 0.50), cout(265, 4, 20)],
-    "100 000 paragraphes": [cout(100_000, 0.10, 0.50), cout(100_000, 4, 20)],
+    "265 phrases": [265 * petit, 265 * grand],
+    "100 000 paragraphes": [100_000 * petit, 100_000 * grand],
 }, index=["petit modèle hébergé (0,10 $ / 0,50 $)", "grand modèle hébergé (4 $ / 20 $)"]).round(2)
 ```
 
@@ -592,22 +641,20 @@ est une allégation ? La réponse dépend de l'instrument.
 #| fig-cap: "Part des 265 phrases codées « allégation environnementale », selon les experts et selon quatre mesures automatiques. Intervalles bootstrap à 95 %. Source : phrases et codage des experts, Stammbach et al. (2023) ; réponses des modèles, calculs du cours."
 rng = np.random.default_rng(60)
 
-def part_et_ic(x, tirages=2_000):
-    x = np.asarray(x)
-    b = rng.choice(x, (tirages, len(x))).mean(axis=1)
-    return x.mean(), *np.percentile(b, [2.5, 97.5])
-
 mesures = {"Experts": phrases["expert"]}
 for (m, c), g in tout.groupby(["modele", "consigne"]):
     mesures[f"{m} · {c}"] = g["allegation"]
 
 fig, ax = plt.subplots(figsize=(6.4, 3.4))
 for i, (nom, x) in enumerate(mesures.items()):
-    p, bas, haut = part_et_ic(x)
-    coul = CL.ink if nom == "Experts" else CL.accent
+    x = np.asarray(x)
+    tirages = rng.choice(x, (2_000, len(x))).mean(axis=1)   # 2 000 échantillons bootstrap
+    p = x.mean()
+    bas, haut = np.percentile(tirages, [2.5, 97.5])          # IC à 95 %
+    coul = "#16181A" if nom == "Experts" else "#1C73C5"
     ax.plot([100 * bas, 100 * haut], [i, i], color=coul, lw=2)
     ax.plot(100 * p, i, "o", color=coul, ms=7)
-ax.axvline(100 * phrases["expert"].mean(), color=CL.muted, ls="--", lw=1)
+ax.axvline(100 * phrases["expert"].mean(), color="#6E7275", ls="--", lw=1)
 ax.set_yticks(range(len(mesures)), list(mesures))
 ax.invert_yaxis()
 ax.set_xlabel("Part des phrases codées « allégation » (%)")

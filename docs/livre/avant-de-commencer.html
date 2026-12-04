@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Avant de commencer : langage, objets et données – Données et stratégie avec Python</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./seance-01.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-87cceeb0dc72897ec58809a022325911.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-654b0d63ec6aea178ec964394c84683d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./avant-de-commencer.html">Avant la séance 2</a></li><li class="breadcrumb-item"><a href="./avant-de-commencer.html">Avant de commencer : langage, objets et données</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Données et stratégie avec Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/warint/MNGT60439/tree/main/book/" title="Code source" class="quarto-navigation-tool px-1" aria-label="Code source"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Recherche"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Avant-propos</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Avant la séance 2</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./avant-de-commencer.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Avant de commencer : langage, objets et données</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Le cadre</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Python pour la stratégie</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Installer la plateforme</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le DataFrame et l’importation des données</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Manipuler et représenter les données ; le modèle de marché</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistiques et régression : du test t aux données de panel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./seance-06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Web scraping et analyse de textes par LLM</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Cas, coaching et travail individuel</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autres-seances.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Des outils aux questions : cas, coaching et travail individuel</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./installation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Installation pas à pas</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sources-de-donnees.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Sources de données</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./aide-memoire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Aide-mémoire Python</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#quest-ce-quun-langage-de-programmation" id="toc-quest-ce-quun-langage-de-programmation" class="nav-link active" data-scroll-target="#quest-ce-quun-langage-de-programmation">Qu’est-ce qu’un langage de programmation ?</a>
+  <ul class="collapse">
+  <li><a href="#des-0-et-des-1-jusquà-pd.read_csv" id="toc-des-0-et-des-1-jusquà-pd.read_csv" class="nav-link" data-scroll-target="#des-0-et-des-1-jusquà-pd.read_csv">Des 0 et des 1 jusqu’à <code>pd.read_csv</code></a></li>
+  </ul></li>
+  <li><a href="#doù-vient-python" id="toc-doù-vient-python" class="nav-link" data-scroll-target="#doù-vient-python">D’où vient Python ?</a></li>
+  <li><a href="#la-syntaxe-de-python-en-dix-règles" id="toc-la-syntaxe-de-python-en-dix-règles" class="nav-link" data-scroll-target="#la-syntaxe-de-python-en-dix-règles">La syntaxe de Python en dix règles</a>
+  <ul class="collapse">
+  <li><a href="#lire-un-message-derreur" id="toc-lire-un-message-derreur" class="nav-link" data-scroll-target="#lire-un-message-derreur">Lire un message d’erreur</a></li>
+  </ul></li>
+  <li><a href="#tout-est-objet" id="toc-tout-est-objet" class="nav-link" data-scroll-target="#tout-est-objet">Tout est objet</a></li>
+  <li><a href="#du-tableau-au-dataframe" id="toc-du-tableau-au-dataframe" class="nav-link" data-scroll-target="#du-tableau-au-dataframe">Du tableau au DataFrame</a>
+  <ul class="collapse">
+  <li><a href="#le-vocabulaire-dun-tableau-de-données" id="toc-le-vocabulaire-dun-tableau-de-données" class="nav-link" data-scroll-target="#le-vocabulaire-dun-tableau-de-données">Le vocabulaire d’un tableau de données</a></li>
+  <li><a href="#les-mêmes-choses-quatre-vocabulaires" id="toc-les-mêmes-choses-quatre-vocabulaires" class="nav-link" data-scroll-target="#les-mêmes-choses-quatre-vocabulaires">Les mêmes choses, quatre vocabulaires</a></li>
+  </ul></li>
+  <li><a href="#jeu-de-données-base-de-données-fichier-trois-choses-différentes" id="toc-jeu-de-données-base-de-données-fichier-trois-choses-différentes" class="nav-link" data-scroll-target="#jeu-de-données-base-de-données-fichier-trois-choses-différentes">Jeu de données, base de données, fichier : trois choses différentes</a></li>
+  <li><a href="#que-contient-vraiment-un-fichier-excel" id="toc-que-contient-vraiment-un-fichier-excel" class="nav-link" data-scroll-target="#que-contient-vraiment-un-fichier-excel">Que contient vraiment un « fichier Excel » ?</a>
+  <ul class="collapse">
+  <li><a href="#produits-et-formats" id="toc-produits-et-formats" class="nav-link" data-scroll-target="#produits-et-formats">Produits et formats</a></li>
+  <li><a href="#les-formats-de-données-que-vous-rencontrerez" id="toc-les-formats-de-données-que-vous-rencontrerez" class="nav-link" data-scroll-target="#les-formats-de-données-que-vous-rencontrerez">Les formats de données que vous rencontrerez</a></li>
+  <li><a href="#lexpérience-une-même-table-cinq-formats" id="toc-lexpérience-une-même-table-cinq-formats" class="nav-link" data-scroll-target="#lexpérience-une-même-table-cinq-formats">L’expérience : une même table, cinq formats</a></li>
+  </ul></li>
+  <li><a href="#où-vit-python-sur-votre-ordinateur" id="toc-où-vit-python-sur-votre-ordinateur" class="nav-link" data-scroll-target="#où-vit-python-sur-votre-ordinateur">Où vit Python sur votre ordinateur</a></li>
+  <li><a href="#petit-glossaire-françaisanglais" id="toc-petit-glossaire-françaisanglais" class="nav-link" data-scroll-target="#petit-glossaire-françaisanglais">Petit glossaire français–anglais</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir">À retenir</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/warint/MNGT60439/blob/main/book/avant-de-commencer.qmd" class="toc-action"><i class="bi bi-github"></i>Voir la source</a></li><li><a href="https://github.com/warint/MNGT60439/issues/new" class="toc-action"><i class="bi empty"></i>Faire part d'un problème</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./avant-de-commencer.html">Avant la séance 2</a></li><li class="breadcrumb-item"><a href="./avant-de-commencer.html">Avant de commencer : langage, objets et données</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Avant de commencer : langage, objets et données</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="step">
+<p><strong>À lire avant la séance 2.</strong> Ce chapitre ne demande aucune installation : lisez-le, regardez les schémas, et notez les mots qui vous résistent. Le code qu’il contient s’exécutera sur votre ordinateur dès la séance 2. Comptez une heure.</p>
+</div>
+<p>Vous allez passer cinq séances à écrire du Python. Avant d’écrire la première ligne, il vaut la peine de savoir <strong>ce que l’on fait</strong> quand on écrit du code, et <strong>de quoi sont faites</strong> les données que ce code va lire. La plupart des difficultés des premières semaines ne viennent pas de la programmation : elles viennent de mots que l’on croit connaître — <em>fichier Excel</em>, <em>base de données</em>, <em>dataset</em>, <em>tableau</em> — et qui désignent des choses différentes selon qui parle.</p>
+<p>Ce chapitre répond à six questions : qu’est-ce qu’un langage de programmation ? D’où vient Python ? Quelles sont ses règles d’écriture ? Qu’est-ce qu’un objet ? Qu’est-ce qu’un tableau de données, un jeu de données, une base de données ? Et que contient vraiment un « fichier Excel » ?</p>
+<section id="quest-ce-quun-langage-de-programmation" class="level2">
+<h2 class="anchored" data-anchor-id="quest-ce-quun-langage-de-programmation">Qu’est-ce qu’un langage de programmation ?</h2>
+<p>Un ordinateur ne comprend qu’une chose : des instructions élémentaires, codées en 0 et en 1, qu’un processeur exécute à raison de plusieurs milliards par seconde. Personne n’écrit plus ces instructions à la main. On écrit un <strong>texte</strong>, dans un langage conçu pour être lu par un être humain, et un programme traduit ce texte en instructions pour la machine.</p>
+<div class="definition">
+<p><span class="term">Langage de programmation</span> — un langage <strong>formel</strong> : un vocabulaire et des règles d’écriture (la <em>syntaxe</em>) assez strictes pour qu’un programme puisse traduire chaque phrase en instructions, sans ambiguïté. Le français tolère « les données est » ; Python ne tolère pas une parenthèse oubliée.</p>
+</div>
+<div class="definition">
+<p><span class="term">Interpréteur</span> — le programme qui lit votre code Python et l’exécute, ligne après ligne. Quand on dit « installer Python », on installe l’interpréteur : la commande <code>python</code>.</p>
+</div>
+<div id="f4b7bb80" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-3-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Ce qui se passe quand on exécute un script Python.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>La différence avec une langue naturelle tient en un mot : <strong>l’exactitude</strong>. Un collègue comprend « fais-moi la moyenne des ventes par secteur » ; Python veut savoir dans quel tableau, quelle colonne, quelle moyenne. En échange, il fait exactement ce qui est écrit, à chaque fois, sur dix lignes ou sur dix millions. C’est ce qui rend une analyse <strong>reproductible</strong> : le code <em>est</em> la méthode.</p>
+<section id="des-0-et-des-1-jusquà-pd.read_csv" class="level3">
+<h3 class="anchored" data-anchor-id="des-0-et-des-1-jusquà-pd.read_csv">Des 0 et des 1 jusqu’à <code>pd.read_csv</code></h3>
+<p>Les langages se sont empilés, chacun cachant les détails du précédent. Le schéma montre la même idée — mettre le nombre 96 773, les ventes de Tesla en 2023 en millions de dollars, quelque part en mémoire — à chaque étage.</p>
+<div id="40423144" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Chaque étage cache les détails de celui du dessous. Les exemples de droite expriment la même idée : garder le nombre 96 773.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Plus on monte, moins on écrit, et plus on lit facilement. Le prix à payer est la vitesse : une boucle en Python pur est des dizaines de fois plus lente qu’en C. C’est pourquoi les paquets de calcul — NumPy, pandas — sont écrits en C sous le capot : vous écrivez une ligne lisible, et c’est du code compilé qui fait le calcul.</p>
+<div class="muted">
+<p><strong>Et les « paradigmes » ?</strong> On classe les langages selon la façon dont on y organise le code : <em>impératif</em> (une suite d’ordres : fais ceci, puis cela), <em>orienté objet</em> (des objets qui ont des données et des méthodes), <em>fonctionnel</em> (des fonctions que l’on compose, sans modifier les données). Python accepte les trois. Dans ce cours, vous écrirez surtout de l’impératif — des scripts qui se lisent de haut en bas — en utilisant des objets écrits par d’autres.</p>
+</div>
+</section>
+</section>
+<section id="doù-vient-python" class="level2">
+<h2 class="anchored" data-anchor-id="doù-vient-python">D’où vient Python ?</h2>
+<div id="aa5b5f71" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Quelques dates de l’histoire des langages, des formats de données et des outils que vous utiliserez.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Python est né d’un projet de vacances. En décembre 1989, Guido van Rossum, chercheur au CWI d’Amsterdam, l’institut néerlandais de mathématiques et d’informatique, cherche à occuper la semaine de Noël. Il travaillait sur ABC, un langage d’enseignement élégant mais fermé ; il veut un langage aussi lisible, mais que l’on puisse étendre. La première version publique, la 0.9, paraît en février 1991. Le nom ne vient pas du serpent : van Rossum lisait alors les scénarios de <em>Monty Python’s Flying Circus</em>.</p>
+<p>Trois choix de départ expliquent pourquoi vous l’apprenez aujourd’hui :</p>
+<ol type="1">
+<li><strong>La lisibilité d’abord.</strong> L’indentation fait partie de la syntaxe : un bloc de code est décalé vers la droite, et ce décalage est obligatoire. Le code d’un autre se lit comme le sien.</li>
+<li><strong>Un petit noyau, beaucoup de paquets.</strong> Le langage reste simple ; tout le reste — lire un fichier Excel, estimer une régression, dessiner un graphique — vient de paquets que chacun peut publier. Il en existe aujourd’hui des centaines de milliers sur PyPI, le dépôt public.</li>
+<li><strong>Le logiciel libre.</strong> Python est gratuit, et son code est ouvert. Une analyse écrite en Python peut être relue et refaite par n’importe qui, sans licence.</li>
+</ol>
+<p>Pour les données, l’histoire décisive est plus récente. En 2008, Wes McKinney travaille dans un fonds d’investissement, AQR, et manque d’un outil pour manipuler des séries financières en Python aussi facilement qu’avec un tableur ou avec R. Il écrit <strong>pandas</strong>, rendu public en 2009. Le nom vient de <em>panel data</em>, les données de panel — entreprises × années — que vous estimerez à la séance 5. NumPy (2006) lui fournit le calcul sur des tableaux de nombres, matplotlib (2003) les graphiques. Depuis le début des années 2020, Python figure en tête des principaux classements de popularité des langages.</p>
+<p>L’esprit du langage tient en dix-neuf aphorismes, <em>The Zen of Python</em>, que l’interpréteur affiche lui-même :</p>
+<div id="bf825cc7" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> this</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>The Zen of Python, by Tim Peters
+
+Beautiful is better than ugly.
+Explicit is better than implicit.
+Simple is better than complex.
+Complex is better than complicated.
+Flat is better than nested.
+Sparse is better than dense.
+Readability counts.
+Special cases aren't special enough to break the rules.
+Although practicality beats purity.
+Errors should never pass silently.
+Unless explicitly silenced.
+In the face of ambiguity, refuse the temptation to guess.
+There should be one-- and preferably only one --obvious way to do it.
+Although that way may not be obvious at first unless you're Dutch.
+Now is better than never.
+Although never is often better than *right* now.
+If the implementation is hard to explain, it's a bad idea.
+If the implementation is easy to explain, it may be a good idea.
+Namespaces are one honking great idea -- let's do more of those!</code></pre>
+</div>
+</div>
+</section>
+<section id="la-syntaxe-de-python-en-dix-règles" class="level2">
+<h2 class="anchored" data-anchor-id="la-syntaxe-de-python-en-dix-règles">La syntaxe de Python en dix règles</h2>
+<p>Une <strong>syntaxe</strong>, ce sont les règles d’écriture. Celles de Python tiennent en dix règles ; chacune s’accompagne de quelques lignes que vous pourrez exécuter à la séance 2.</p>
+<p><strong>1. Une instruction par ligne ; <code>#</code> commence un commentaire.</strong> Python lit de haut en bas. Ce qui suit <code>#</code> est ignoré : c’est pour le lecteur humain.</p>
+<div id="7c8cdd84" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Les ventes de Tesla en 2023, en millions de dollars US</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">96_773</span>)          <span class="co"># les _ ne servent qu'à lire : 96_773 est le nombre 96773</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>96773</code></pre>
+</div>
+</div>
+<p><strong>2. <code>=</code> donne un nom à une valeur.</strong> Ce n’est pas l’égalité des mathématiques : <code>ventes = 96_773</code> se lit « <em>ventes</em> désigne désormais 96 773 ». Pour comparer, on écrit <code>==</code>.</p>
+<div id="155c4371" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ventes <span class="op">=</span> <span class="dv">96_773</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>resultat <span class="op">=</span> <span class="dv">14_974</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ventes <span class="op">==</span> <span class="dv">96_773</span>       <span class="co"># une comparaison : vrai ou faux</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p><strong>3. Chaque valeur a un type.</strong> Les cinq types de base :</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Ce que c’est</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int</code></td>
+<td>un nombre entier</td>
+<td><code>2023</code></td>
+</tr>
+<tr class="even">
+<td><code>float</code></td>
+<td>un nombre à virgule (avec un <strong>point</strong>)</td>
+<td><code>0.155</code></td>
+</tr>
+<tr class="odd">
+<td><code>str</code></td>
+<td>du texte, entre guillemets</td>
+<td><code>"Tesla"</code></td>
+</tr>
+<tr class="even">
+<td><code>bool</code></td>
+<td>vrai ou faux</td>
+<td><code>True</code>, <code>False</code></td>
+</tr>
+<tr class="odd">
+<td><code>NoneType</code></td>
+<td>l’absence de valeur</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+<div id="fcf9d498" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(ventes), <span class="bu">type</span>(resultat <span class="op">/</span> ventes), <span class="bu">type</span>(<span class="st">"Tesla"</span>), <span class="bu">type</span>(ventes <span class="op">&gt;</span> <span class="dv">0</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<pre><code>(int, float, str, bool)</code></pre>
+</div>
+</div>
+<p><strong>4. Les opérations suivent les règles de l’arithmétique.</strong> <code>+ - * /</code>, <code>**</code> pour la puissance, les parenthèses d’abord.</p>
+<div id="f11eca97" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>marge <span class="op">=</span> resultat <span class="op">/</span> ventes</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(marge <span class="op">*</span> <span class="dv">100</span>, <span class="dv">1</span>)                <span class="co"># en pourcentage, arrondi à une décimale</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<pre><code>15.5</code></pre>
+</div>
+</div>
+<p><strong>5. Les collections rangent plusieurs valeurs.</strong> Une <strong>liste</strong> <code>[...]</code> garde un ordre ; un <strong>dictionnaire</strong> <code>{clé: valeur}</code> associe des étiquettes à des valeurs.</p>
+<div id="c48502e4" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>constructeurs <span class="op">=</span> [<span class="st">"Tesla"</span>, <span class="st">"Ford"</span>, <span class="st">"General Motors"</span>]</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>siege <span class="op">=</span> {<span class="st">"Tesla"</span>: <span class="st">"Austin"</span>, <span class="st">"Ford"</span>: <span class="st">"Dearborn"</span>, <span class="st">"General Motors"</span>: <span class="st">"Detroit"</span>}</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>siege[<span class="st">"Ford"</span>]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<pre><code>'Dearborn'</code></pre>
+</div>
+</div>
+<p><strong>6. On compte à partir de zéro.</strong> Le premier élément d’une liste est <code>[0]</code> ; <code>[0:2]</code> prend les éléments 0 et 1, sans le 2.</p>
+<div id="848425d8" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>constructeurs[<span class="dv">0</span>], constructeurs[<span class="op">-</span><span class="dv">1</span>], constructeurs[<span class="dv">0</span>:<span class="dv">2</span>]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>('Tesla', 'General Motors', ['Tesla', 'Ford'])</code></pre>
+</div>
+</div>
+<p><strong>7. Une fonction s’appelle avec des parenthèses.</strong> <code>nom(arguments)</code> : <code>print(x)</code>, <code>len(x)</code>, <code>round(x, 2)</code>. Sans parenthèses, la fonction n’est pas exécutée.</p>
+<div id="f24299f9" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(constructeurs)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>3</code></pre>
+</div>
+</div>
+<p><strong>8. Une méthode s’appelle avec un point.</strong> <code>objet.méthode()</code> : une fonction qui appartient à un type d’objet. Un texte sait se mettre en majuscules ; une liste sait s’allonger.</p>
+<div id="a2cb3da0" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">"Tesla"</span>.upper()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<pre><code>'TESLA'</code></pre>
+</div>
+</div>
+<p><strong>9. Un deux-points ouvre un bloc ; l’indentation le délimite.</strong> Les lignes décalées de quatre espaces appartiennent au bloc. C’est la règle qui surprend le plus — et celle qui rend Python lisible.</p>
+<div id="05689fa5" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom <span class="kw">in</span> constructeurs:</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nom <span class="op">==</span> <span class="st">"Tesla"</span>:</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(nom, <span class="st">"— électrique"</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(nom, <span class="st">"— thermique et électrique"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tesla — électrique
+Ford — thermique et électrique
+General Motors — thermique et électrique</code></pre>
+</div>
+</div>
+<p><strong>10. <code>import</code> va chercher un paquet.</strong> Une fois importé, on appelle ses fonctions avec le nom du paquet, souvent abrégé : <code>pd</code> pour pandas, <code>plt</code> pour matplotlib.</p>
+<div id="c9852aa9" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>pd.read_csv(<span class="st">"data/entreprises.csv"</span>).shape          <span class="co"># (lignes, colonnes)</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<pre><code>(480, 12)</code></pre>
+</div>
+</div>
+<section id="lire-un-message-derreur" class="level3">
+<h3 class="anchored" data-anchor-id="lire-un-message-derreur">Lire un message d’erreur</h3>
+<p>Une erreur n’est pas un échec : c’est Python qui dit <strong>où</strong> et <strong>pourquoi</strong> il s’est arrêté. Il faut lire le message <strong>de bas en haut</strong> : la dernière ligne donne le type d’erreur et sa cause.</p>
+<div id="243ceae1" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>ventes <span class="op">+</span> <span class="st">" M$"</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-error">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">TypeError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[16]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> ventes + <span class="ansi-yellow-fg">" M$"</span>
+
+<span class="ansi-red-fg">TypeError</span>: unsupported operand type(s) for +: 'int' and 'str'</pre>
+</div>
+</div>
+</div>
+<p><code>TypeError</code> : on a additionné un nombre (<code>int</code>) et un texte (<code>str</code>). Python refuse de deviner. Les erreurs que vous verrez le plus souvent :</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Erreur</th>
+<th>Ce qu’elle veut dire</th>
+<th>Cause habituelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SyntaxError</code></td>
+<td>La phrase est mal écrite</td>
+<td>parenthèse ou guillemet oublié, <code>:</code> manquant</td>
+</tr>
+<tr class="even">
+<td><code>IndentationError</code></td>
+<td>Le décalage est incohérent</td>
+<td>un mélange d’espaces, un bloc mal aligné</td>
+</tr>
+<tr class="odd">
+<td><code>NameError</code></td>
+<td>Ce nom n’existe pas</td>
+<td>une faute de frappe, une cellule pas encore exécutée</td>
+</tr>
+<tr class="even">
+<td><code>TypeError</code></td>
+<td>Opération impossible sur ce type</td>
+<td>additionner du texte et un nombre</td>
+</tr>
+<tr class="odd">
+<td><code>KeyError</code></td>
+<td>Cette clé, ou cette colonne, n’existe pas</td>
+<td><code>df["Ventes"]</code> au lieu de <code>df["ventes"]</code></td>
+</tr>
+<tr class="even">
+<td><code>FileNotFoundError</code></td>
+<td>Le fichier est introuvable</td>
+<td>le terminal n’est pas dans le bon dossier</td>
+</tr>
+<tr class="odd">
+<td><code>ModuleNotFoundError</code></td>
+<td>Le paquet n’est pas installé</td>
+<td>l’environnement <code>.venv</code> n’est pas activé</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="tout-est-objet" class="level2">
+<h2 class="anchored" data-anchor-id="tout-est-objet">Tout est objet</h2>
+<p>En Python, chaque valeur est un <strong>objet</strong>, et un nom n’est qu’une étiquette collée sur un objet.</p>
+<div class="definition">
+<p><span class="term">Objet</span> — une valeur, avec son <strong>type</strong> et ses <strong>méthodes</strong> : ce que l’objet <em>est</em> et ce qu’on peut <em>en faire</em>. Le nombre 96 773 est un objet de type <code>int</code> ; le texte <code>"Tesla"</code>, un objet de type <code>str</code>, qui sait se mettre en majuscules ; un tableau de données, un objet de type <code>DataFrame</code>, qui sait se résumer, se trier, se grouper.</p>
+</div>
+<div id="1804ceb9" class="cell" data-execution_count="17">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Un nom désigne un objet. L’objet porte une valeur, un type, et ce qu’on peut en faire.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Cette idée a une conséquence pratique : pour savoir ce qu’on peut faire avec une chose, on demande son type, puis on cherche ses méthodes. <code>type(x)</code> dit ce qu’est <code>x</code> ; dans VS Code, taper <code>x.</code> affiche la liste de ses méthodes.</p>
+<div id="48eaca90" class="cell" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>ent <span class="op">=</span> pd.read_csv(<span class="st">"data/entreprises.csv"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(ent), <span class="bu">type</span>(ent[<span class="st">"chiffre_affaires"</span>]), <span class="bu">type</span>(ent[<span class="st">"chiffre_affaires"</span>].mean())</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<pre><code>(pandas.DataFrame, pandas.Series, numpy.float64)</code></pre>
+</div>
+</div>
+<p>Le tableau est un <code>DataFrame</code> ; une de ses colonnes, une <code>Series</code> ; la moyenne de cette colonne, un simple nombre. Trois objets, trois types, trois listes de méthodes.</p>
+</section>
+<section id="du-tableau-au-dataframe" class="level2">
+<h2 class="anchored" data-anchor-id="du-tableau-au-dataframe">Du tableau au DataFrame</h2>
+<section id="le-vocabulaire-dun-tableau-de-données" class="level3">
+<h3 class="anchored" data-anchor-id="le-vocabulaire-dun-tableau-de-données">Le vocabulaire d’un tableau de données</h3>
+<p>Un <strong>tableau de données</strong> range des observations en lignes et des variables en colonnes. C’est la forme de presque toutes les données du cours, et la forme qu’attendent pandas, les modèles statistiques et les graphiques.</p>
+<div id="dbd49720" class="cell" data-execution_count="19">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-20-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>L’anatomie d’un DataFrame, sur cinq lignes de data/entreprises.csv.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="definition">
+<p><span class="term">Observation</span> — une ligne : ce que l’on décrit. Ici, une entreprise <strong>une année donnée</strong>. Avant toute analyse, demandez-vous : <em>qu’est-ce qu’une ligne ?</em> La réponse s’appelle l’<strong>unité d’observation</strong>.</p>
+</div>
+<div class="definition">
+<p><span class="term">Variable</span> — une colonne : une caractéristique mesurée pour chaque observation, toujours dans la même unité. <code>chiffre_affaires</code> est en millions de dollars US courants, sur toutes les lignes.</p>
+</div>
+<p>Un tableau bien rangé obéit à trois règles, que Hadley Wickham a appelées <em>tidy data</em> : chaque variable est une colonne, chaque observation une ligne, chaque valeur une cellule. Une feuille Excel où les années sont en colonnes (2021, 2022, 2023…) n’est <strong>pas</strong> rangée : l’année y est une variable déguisée en en-têtes. La séance 4 apprend à la remettre en ordre.</p>
+<div id="91ca3ce0" class="cell" data-execution_count="20">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Les mêmes neuf chiffres d’affaires (millions de dollars US), rangés de deux façons. Source : data/entreprises.csv.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="les-mêmes-choses-quatre-vocabulaires" class="level3">
+<h3 class="anchored" data-anchor-id="les-mêmes-choses-quatre-vocabulaires">Les mêmes choses, quatre vocabulaires</h3>
+<p>Le tableur, pandas, la statistique et les bases de données parlent des mêmes objets avec des mots différents. La moitié des malentendus avec un collègue, un assistant d’IA ou une documentation vient de là.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dans Excel</th>
+<th>Dans pandas</th>
+<th>En statistique</th>
+<th>En SQL (base de données)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>un classeur (<code>.xlsx</code>)</td>
+<td>plusieurs <code>DataFrame</code></td>
+<td>un jeu de données</td>
+<td>une base de données</td>
+</tr>
+<tr class="even">
+<td>une feuille</td>
+<td>un <code>DataFrame</code></td>
+<td>un tableau de données</td>
+<td>une table</td>
+</tr>
+<tr class="odd">
+<td>une ligne</td>
+<td>une ligne (repérée par l’index)</td>
+<td>une observation</td>
+<td>un enregistrement</td>
+</tr>
+<tr class="even">
+<td>une colonne</td>
+<td>une colonne, une <code>Series</code></td>
+<td>une variable</td>
+<td>un champ</td>
+</tr>
+<tr class="odd">
+<td>une cellule</td>
+<td>une valeur</td>
+<td>une valeur, une modalité</td>
+<td>une valeur</td>
+</tr>
+<tr class="even">
+<td>le format de cellule</td>
+<td>le <code>dtype</code></td>
+<td>le type de variable</td>
+<td>le type (<code>INTEGER</code>, <code>TEXT</code>)</td>
+</tr>
+<tr class="odd">
+<td>une formule <code>=B2/C2</code></td>
+<td><code>df["b"] / df["c"]</code></td>
+<td>—</td>
+<td><code>SELECT b / c</code></td>
+</tr>
+<tr class="even">
+<td>un filtre</td>
+<td><code>df[condition]</code></td>
+<td>un sous-échantillon</td>
+<td><code>WHERE</code></td>
+</tr>
+<tr class="odd">
+<td>un tableau croisé dynamique</td>
+<td><code>groupby</code>, <code>pivot_table</code></td>
+<td>un tableau croisé</td>
+<td><code>GROUP BY</code></td>
+</tr>
+<tr class="even">
+<td><code>RECHERCHEV</code></td>
+<td><code>merge</code></td>
+<td>un appariement</td>
+<td><code>JOIN</code></td>
+</tr>
+<tr class="odd">
+<td>une macro VBA</td>
+<td>un script <code>.py</code></td>
+<td>—</td>
+<td>une procédure</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="jeu-de-données-base-de-données-fichier-trois-choses-différentes" class="level2">
+<h2 class="anchored" data-anchor-id="jeu-de-données-base-de-données-fichier-trois-choses-différentes">Jeu de données, base de données, fichier : trois choses différentes</h2>
+<p>Trois mots que l’on emploie l’un pour l’autre, à tort.</p>
+<div class="definition">
+<p><span class="term">Jeu de données (<em>dataset</em>)</span> — un ensemble de données rassemblées pour un usage, avec sa documentation : qui l’a produit, comment, quand, dans quelle unité, sous quelle licence. Les données du cours sont un jeu de données : quatre fichiers dans <code>data/</code>, décrits par <code>data/README.md</code>.</p>
+</div>
+<div class="definition">
+<p><span class="term">Base de données (<em>database</em>)</span> — un <strong>système</strong> qui stocke des tables reliées entre elles par des clés et qui répond à des requêtes, en général écrites en SQL. Une base sait garantir qu’un identifiant est unique, que deux personnes peuvent écrire en même temps, qu’une requête sur cent millions de lignes revient en une seconde. Exemples : SQLite (dans un seul fichier), PostgreSQL, Oracle, et la plateforme WRDS que vous utiliserez à la séance 3.</p>
+</div>
+<div class="definition">
+<p><span class="term">Fichier</span> — des octets enregistrés sur un disque, dans un <strong>format</strong>. Un fichier n’est ni un jeu de données ni une base : c’est un contenant.</p>
+</div>
+<div id="c68fb46d" class="cell" data-execution_count="21">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-22-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Une base de données contient des tables, reliées par des clés ; une table contient des colonnes ; une colonne contient des valeurs.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="warn">
+<p><strong>Un classeur Excel n’est pas une base de données.</strong> Il ne vérifie rien : deux lignes identiques, un nombre saisi comme du texte, une date écrite de trois façons, une colonne déplacée par erreur — le classeur accepte tout, sans le dire. C’est un excellent outil pour <strong>regarder</strong> des données, et un mauvais outil pour les <strong>gérer</strong>.</p>
+</div>
+</section>
+<section id="que-contient-vraiment-un-fichier-excel" class="level2">
+<h2 class="anchored" data-anchor-id="que-contient-vraiment-un-fichier-excel">Que contient vraiment un « fichier Excel » ?</h2>
+<p><em>Excel</em> est un <strong>produit</strong> : le tableur de Microsoft, lancé en 1985. Le fichier qu’il enregistre est dans un <strong>format</strong> : <code>.xlsx</code> depuis 2007 (<code>.xls</code> avant). Ce format est public, et il réserve une surprise : un fichier <code>.xlsx</code> est une archive ZIP qui contient des fichiers XML, c’est-à-dire du texte balisé. Python peut l’ouvrir comme n’importe quelle archive.</p>
+<div id="60d5ac31" class="cell" data-execution_count="22">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> zipfile</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>DOSSIER <span class="op">=</span> Path(<span class="st">"sorties/formats"</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>DOSSIER.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>ent.head(<span class="dv">3</span>).to_excel(DOSSIER <span class="op">/</span> <span class="st">"trois_lignes.xlsx"</span>, index<span class="op">=</span><span class="va">False</span>)   <span class="co"># un « fichier Excel »</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>zipfile.ZipFile(DOSSIER <span class="op">/</span> <span class="st">"trois_lignes.xlsx"</span>).namelist()          <span class="co"># ... est une archive ZIP</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<pre><code>['docProps/app.xml',
+ 'docProps/core.xml',
+ 'xl/theme/theme1.xml',
+ 'xl/worksheets/sheet1.xml',
+ 'xl/styles.xml',
+ '_rels/.rels',
+ 'xl/workbook.xml',
+ 'xl/_rels/workbook.xml.rels',
+ '[Content_Types].xml']</code></pre>
+</div>
+</div>
+<p>Le classeur, la feuille (<code>sheet1.xml</code>), les styles, le thème : chacun est un fichier texte dans l’archive. Le nom de marque — <em>un fichier Excel</em> — cache un format ouvert, que bien d’autres logiciels lisent et écrivent.</p>
+<section id="produits-et-formats" class="level3">
+<h3 class="anchored" data-anchor-id="produits-et-formats">Produits et formats</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Produit (le nom de marque)</th>
+<th>Ce que c’est</th>
+<th>Le fichier qu’il produit</th>
+<th>Pour le lire en Python</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Microsoft Excel</td>
+<td>un tableur</td>
+<td><code>.xlsx</code> (zip de XML), <code>.xls</code> (ancien, binaire)</td>
+<td><code>pd.read_excel</code> (paquet <code>openpyxl</code>)</td>
+</tr>
+<tr class="even">
+<td>Google Sheets</td>
+<td>un tableur en ligne</td>
+<td>aucun : on exporte en <code>.csv</code> ou <code>.xlsx</code></td>
+<td>exporter, puis <code>pd.read_csv</code></td>
+</tr>
+<tr class="odd">
+<td>Apple Numbers</td>
+<td>un tableur</td>
+<td><code>.numbers</code></td>
+<td>exporter en <code>.csv</code> d’abord</td>
+</tr>
+<tr class="even">
+<td>LibreOffice Calc</td>
+<td>un tableur libre</td>
+<td><code>.ods</code></td>
+<td>exporter en <code>.csv</code> ou <code>.xlsx</code></td>
+</tr>
+<tr class="odd">
+<td>Microsoft Access</td>
+<td>une base de données de bureau</td>
+<td><code>.accdb</code></td>
+<td>exporter les tables</td>
+</tr>
+<tr class="even">
+<td>SQLite</td>
+<td>une base de données dans un fichier</td>
+<td><code>.db</code>, <code>.sqlite</code></td>
+<td><code>sqlite3</code> et <code>pd.read_sql</code></td>
+</tr>
+<tr class="odd">
+<td>PostgreSQL, Oracle, WRDS</td>
+<td>des serveurs de bases de données</td>
+<td>aucun : on interroge un serveur</td>
+<td>un connecteur et <code>pd.read_sql</code></td>
+</tr>
+<tr class="even">
+<td>Stata, SAS, SPSS</td>
+<td>des logiciels de statistique</td>
+<td><code>.dta</code>, <code>.sas7bdat</code>, <code>.sav</code></td>
+<td><code>pd.read_stata</code>, <code>pd.read_sas</code>, <code>pd.read_spss</code></td>
+</tr>
+<tr class="odd">
+<td>Jupyter</td>
+<td>un carnet de code et de résultats</td>
+<td><code>.ipynb</code> (du JSON)</td>
+<td>VS Code l’ouvre directement</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="les-formats-de-données-que-vous-rencontrerez" class="level3">
+<h3 class="anchored" data-anchor-id="les-formats-de-données-que-vous-rencontrerez">Les formats de données que vous rencontrerez</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Extension</th>
+<th>Texte ou binaire</th>
+<th>Ce qu’il garde</th>
+<th>Où on le trouve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV (<em>comma-separated values</em>)</td>
+<td><code>.csv</code></td>
+<td>texte</td>
+<td>des valeurs séparées par des virgules ; <strong>aucun type</strong></td>
+<td>partout : c’est le format d’échange universel</td>
+</tr>
+<tr class="even">
+<td>Excel</td>
+<td><code>.xlsx</code></td>
+<td>zip de XML</td>
+<td>plusieurs feuilles, des formats, des formules</td>
+<td>les entreprises, les annexes de rapports</td>
+</tr>
+<tr class="odd">
+<td>JSON</td>
+<td><code>.json</code></td>
+<td>texte</td>
+<td>des listes et des dictionnaires imbriqués</td>
+<td>les API web (séance 3)</td>
+</tr>
+<tr class="even">
+<td>HTML</td>
+<td><code>.html</code></td>
+<td>texte</td>
+<td>une page web, avec ses balises</td>
+<td>le <em>web scraping</em> (séance 6)</td>
+</tr>
+<tr class="odd">
+<td>Parquet</td>
+<td><code>.parquet</code></td>
+<td>binaire, par colonnes</td>
+<td><strong>les types</strong>, compressés</td>
+<td>les gros volumes, le cache du cours</td>
+</tr>
+<tr class="even">
+<td>SQLite</td>
+<td><code>.db</code></td>
+<td>binaire</td>
+<td>des tables et leurs types</td>
+<td><code>data/strategie.db</code> (séance 3)</td>
+</tr>
+</tbody>
+</table>
+<p>Un CSV n’est que du texte : ouvrez-le dans n’importe quel éditeur et vous le lirez.</p>
+<div id="5cdbf566" class="cell" data-execution_count="23">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((Path(<span class="st">"data/entreprises.csv"</span>).read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>))[:<span class="dv">330</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ticker,entreprise,cik,secteur,pays_siege,annee,chiffre_affaires,resultat_net,actifs_totaux,capitaux_propres,rd,investissements
+TSLA,Tesla,1318605,Automobile,USA,2010,116.7,-154.3,386.1,207.0,93.0,40.2
+TSLA,Tesla,1318605,Automobile,USA,2011,204.2,-254.4,713.4,224.0,209.0,184.2
+TSLA,Tesla,1318605,Automobile,USA,2012,413.3,-396.2,1</code></pre>
+</div>
+</div>
+</section>
+<section id="lexpérience-une-même-table-cinq-formats" class="level3">
+<h3 class="anchored" data-anchor-id="lexpérience-une-même-table-cinq-formats">L’expérience : une même table, cinq formats</h3>
+<p>Le choix du format n’est pas une question de goût. Prenons trois entreprises, avec un identifiant SEC (le CIK, qui commence par des zéros), une date et un chiffre d’affaires, enregistrons-les dans cinq formats, et relisons-les.</p>
+<div id="060d26c6" class="cell" data-execution_count="24">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>demo <span class="op">=</span> pd.DataFrame({<span class="st">"entreprise"</span>: [<span class="st">"Tesla"</span>, <span class="st">"Ford"</span>, <span class="st">"General Motors"</span>],</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"cik"</span>: [<span class="st">"0001318605"</span>, <span class="st">"0000037996"</span>, <span class="st">"0001467858"</span>],     <span class="co"># du texte, pas un nombre</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"fin_exercice"</span>: pd.to_datetime([<span class="st">"2023-12-31"</span>] <span class="op">*</span> <span class="dv">3</span>),   <span class="co"># une vraie date</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"ventes"</span>: [<span class="fl">96_773.0</span>, <span class="fl">176_191.0</span>, <span class="fl">157_658.0</span>]})</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>demo.to_csv(DOSSIER <span class="op">/</span> <span class="st">"demo.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>demo.to_excel(DOSSIER <span class="op">/</span> <span class="st">"demo.xlsx"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>demo.to_json(DOSSIER <span class="op">/</span> <span class="st">"demo.json"</span>, orient<span class="op">=</span><span class="st">"records"</span>, date_format<span class="op">=</span><span class="st">"iso"</span>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>demo.to_parquet(DOSSIER <span class="op">/</span> <span class="st">"demo.parquet"</span>)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> sqlite3.<span class="ex">connect</span>(DOSSIER <span class="op">/</span> <span class="st">"demo.db"</span>) <span class="im">as</span> con:</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>    demo.to_sql(<span class="st">"demo"</span>, con, if_exists<span class="op">=</span><span class="st">"replace"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> sqlite3.<span class="ex">connect</span>(DOSSIER <span class="op">/</span> <span class="st">"demo.db"</span>) <span class="im">as</span> con:</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>    relus <span class="op">=</span> {<span class="st">"CSV"</span>: pd.read_csv(DOSSIER <span class="op">/</span> <span class="st">"demo.csv"</span>),</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Excel"</span>: pd.read_excel(DOSSIER <span class="op">/</span> <span class="st">"demo.xlsx"</span>),</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>             <span class="st">"JSON"</span>: pd.read_json(DOSSIER <span class="op">/</span> <span class="st">"demo.json"</span>),</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Parquet"</span>: pd.read_parquet(DOSSIER <span class="op">/</span> <span class="st">"demo.parquet"</span>),</span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>             <span class="st">"SQLite"</span>: pd.read_sql(<span class="st">"SELECT * FROM demo"</span>, con)}</span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>lignes <span class="op">=</span> []</span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> format_, df <span class="kw">in</span> relus.items():</span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>    lignes.append({<span class="st">"format"</span>: format_,</span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"cik de Ford relu"</span>: df[<span class="st">"cik"</span>].iloc[<span class="dv">1</span>],</span>
+<span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"type de la date relue"</span>: <span class="bu">str</span>(df[<span class="st">"fin_exercice"</span>].dtype)})</span>
+<span id="cb30-27"><a href="#cb30-27" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(lignes)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">format</th>
+<th data-quarto-table-cell-role="th">cik de Ford relu</th>
+<th data-quarto-table-cell-role="th">type de la date relue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>CSV</td>
+<td>37996</td>
+<td>str</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>Excel</td>
+<td>37996</td>
+<td>datetime64[us]</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>JSON</td>
+<td>37996</td>
+<td>str</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>Parquet</td>
+<td>0000037996</td>
+<td>datetime64[us]</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>SQLite</td>
+<td>0000037996</td>
+<td>str</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Le CSV, Excel et JSON ont transformé le CIK <code>0000037996</code> en nombre 37996 : les zéros de tête ont disparu, et l’identifiant ne correspond plus à rien à la SEC. Le CSV, JSON et SQLite ont rendu la date sous forme de texte. Seul Parquet a tout conservé, parce qu’il enregistre le <strong>type</strong> de chaque colonne avec les valeurs. C’est pourquoi le cours garde ses copies de travail en Parquet et remet ses résultats en CSV, lisible par tous — en précisant les types à la lecture quand il le faut (<code>pd.read_csv(..., dtype={"cik": str})</code>).</p>
+<p>La taille compte aussi. La table complète des 32 entreprises, 480 lignes, dans les cinq formats :</p>
+<div id="710c44e2" class="cell" data-execution_count="25">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>ent.to_csv(DOSSIER <span class="op">/</span> <span class="st">"entreprises.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>ent.to_excel(DOSSIER <span class="op">/</span> <span class="st">"entreprises.xlsx"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>ent.to_json(DOSSIER <span class="op">/</span> <span class="st">"entreprises.json"</span>, orient<span class="op">=</span><span class="st">"records"</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>ent.to_parquet(DOSSIER <span class="op">/</span> <span class="st">"entreprises.parquet"</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> sqlite3.<span class="ex">connect</span>(DOSSIER <span class="op">/</span> <span class="st">"entreprises.db"</span>) <span class="im">as</span> con:</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    ent.to_sql(<span class="st">"entreprises"</span>, con, if_exists<span class="op">=</span><span class="st">"replace"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>formats <span class="op">=</span> [<span class="st">"JSON"</span>, <span class="st">"CSV"</span>, <span class="st">"SQLite"</span>, <span class="st">"Excel"</span>, <span class="st">"Parquet"</span>]</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>extensions <span class="op">=</span> [<span class="st">".json"</span>, <span class="st">".csv"</span>, <span class="st">".db"</span>, <span class="st">".xlsx"</span>, <span class="st">".parquet"</span>]</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>tailles <span class="op">=</span> [(DOSSIER <span class="op">/</span> <span class="ss">f"entreprises</span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">"</span>).stat().st_size <span class="op">/</span> <span class="dv">1024</span> <span class="cf">for</span> e <span class="kw">in</span> extensions]</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">2.6</span>))</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>ax.barh(formats, tailles, color<span class="op">=</span>[ROUGE, BLEU, OR, VERT, ENCRE])</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y, t <span class="kw">in</span> <span class="bu">enumerate</span>(tailles):</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>    ax.text(t <span class="op">+</span> <span class="dv">1</span>, y, <span class="ss">f"</span><span class="sc">{</span>t<span class="sc">:.0f}</span><span class="ss"> Ko"</span>, va<span class="op">=</span><span class="st">"center"</span>)</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>ax.invert_yaxis()</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Taille du fichier (Ko)"</span>)</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"x"</span>, color<span class="op">=</span><span class="st">"#DEDCD6"</span>)</span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-26-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>La même table de 480 lignes et 12 colonnes, enregistrée dans cinq formats. Calcul fait au moment de construire ce livre.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>JSON répète le nom de chaque colonne sur chaque ligne : c’est le plus lourd. Parquet compresse chaque colonne séparément : c’est le plus léger, et l’écart grandit avec le volume.</p>
+</section>
+</section>
+<section id="où-vit-python-sur-votre-ordinateur" class="level2">
+<h2 class="anchored" data-anchor-id="où-vit-python-sur-votre-ordinateur">Où vit Python sur votre ordinateur</h2>
+<p>Il reste quatre mots à distinguer avant la séance 2, parce que la plupart des problèmes d’installation viennent de leur confusion.</p>
+<div id="0c54e6b0" class="cell" data-execution_count="26">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="avant-de-commencer_files/figure-html/cell-27-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Les couches de votre poste de travail : le langage, sa bibliothèque standard, les paquets installés, et votre script, le tout dans un environnement virtuel.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="definition">
+<p><span class="term">Paquet (<em>package</em>), module, bibliothèque</span> — du code Python écrit par d’autres, que l’on importe. Un <strong>module</strong> est un fichier <code>.py</code> ; un <strong>paquet</strong>, un dossier de modules que l’on installe avec <code>pip</code> ; une <strong>bibliothèque</strong>, le mot courant pour l’un ou l’autre. La <strong>bibliothèque standard</strong> est livrée avec Python ; pandas, elle, s’installe.</p>
+</div>
+<div class="definition">
+<p><span class="term">Environnement virtuel</span> — un dossier, <code>.venv</code>, qui contient un interpréteur et les paquets d’<strong>un</strong> projet, à leur version. Deux projets, deux environnements : ce qui s’installe pour l’un ne casse pas l’autre.</p>
+</div>
+<div class="definition">
+<p><span class="term">Script et carnet (<em>notebook</em>)</span> — un <strong>script</strong> <code>.py</code> est un fichier texte qui s’exécute de haut en bas, toujours dans le même ordre. Un <strong>carnet</strong> <code>.ipynb</code> (Jupyter) mêle du code, du texte et des résultats en cellules, que l’on peut exécuter dans n’importe quel ordre — ce qui est commode pour explorer, et dangereux pour reproduire. Le cours travaille en scripts, découpés en cellules <code># %%</code> que VS Code sait exécuter une à une.</p>
+</div>
+</section>
+<section id="petit-glossaire-françaisanglais" class="level2">
+<h2 class="anchored" data-anchor-id="petit-glossaire-françaisanglais">Petit glossaire français–anglais</h2>
+<p>La documentation, les messages d’erreur et les assistants d’IA parlent anglais. Les mots du chapitre, dans les deux langues :</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Français</th>
+<th>Anglais</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>langage de programmation</td>
+<td>programming language</td>
+</tr>
+<tr class="even">
+<td>interpréteur</td>
+<td>interpreter</td>
+</tr>
+<tr class="odd">
+<td>variable (en Python : un nom)</td>
+<td>variable, name</td>
+</tr>
+<tr class="even">
+<td>chaîne de caractères</td>
+<td>string (<code>str</code>)</td>
+</tr>
+<tr class="odd">
+<td>nombre entier, à virgule</td>
+<td>integer (<code>int</code>), float (<code>float</code>)</td>
+</tr>
+<tr class="even">
+<td>booléen</td>
+<td>boolean (<code>bool</code>)</td>
+</tr>
+<tr class="odd">
+<td>liste, dictionnaire</td>
+<td>list, dictionary (<code>dict</code>)</td>
+</tr>
+<tr class="even">
+<td>fonction, méthode, argument</td>
+<td>function, method, argument</td>
+</tr>
+<tr class="odd">
+<td>boucle, condition</td>
+<td>loop (<code>for</code>), condition (<code>if</code>)</td>
+</tr>
+<tr class="even">
+<td>paquet, bibliothèque</td>
+<td>package, library</td>
+</tr>
+<tr class="odd">
+<td>environnement virtuel</td>
+<td>virtual environment</td>
+</tr>
+<tr class="even">
+<td>tableau de données</td>
+<td>data frame, table</td>
+</tr>
+<tr class="odd">
+<td>jeu de données</td>
+<td>dataset</td>
+</tr>
+<tr class="even">
+<td>base de données</td>
+<td>database</td>
+</tr>
+<tr class="odd">
+<td>observation, variable</td>
+<td>observation (row), variable (column)</td>
+</tr>
+<tr class="even">
+<td>valeur manquante</td>
+<td>missing value (<code>NaN</code>, <code>None</code>)</td>
+</tr>
+<tr class="odd">
+<td>requête</td>
+<td>query</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="à-retenir" class="level2">
+<h2 class="anchored" data-anchor-id="à-retenir">À retenir</h2>
+<ul>
+<li>Un langage de programmation est un langage <strong>exact</strong> : il fait ce qui est écrit, rien d’autre, et le refait à l’identique. C’est ce qui rend une analyse reproductible.</li>
+<li>Python est né en 1989-1991 d’un pari sur la <strong>lisibilité</strong> ; pandas, en 2008, d’un besoin d’analyste financier. Les deux sont libres et gratuits.</li>
+<li>Dix règles de syntaxe suffisent pour commencer : <code>=</code> nomme, les types comptent, on compte à partir de zéro, les fonctions ont des parenthèses, les méthodes un point, les blocs un deux-points et une indentation.</li>
+<li>Tout est <strong>objet</strong> : une valeur, un type, des méthodes. <code>type(x)</code> est la première question.</li>
+<li>Une ligne est une <strong>observation</strong>, une colonne une <strong>variable</strong>. <em>Qu’est-ce qu’une ligne ?</em> est la première question de toute analyse.</li>
+<li><em>Excel</em> est un produit, <code>.xlsx</code> un format, une feuille une table ; un classeur n’est pas une base de données. Le <strong>format</strong> décide de ce qui survit à l’enregistrement : les zéros d’un identifiant, le type d’une date.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Avant-propos">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Avant-propos</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./seance-01.html" class="pagination-link" aria-label="La stratégie avant les données">
+        <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">La stratégie avant les données</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>MNGT 60439 · HEC Montréal</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/warint/MNGT60439/blob/main/book/avant-de-commencer.qmd" class="toc-action"><i class="bi bi-github"></i>Voir la source</a></li><li><a href="https://github.com/warint/MNGT60439/issues/new" class="toc-action"><i class="bi empty"></i>Faire part d'un problème</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Construit à partir du dépôt du cours</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

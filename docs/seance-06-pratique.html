@@ -1144,12 +1144,13 @@ Thierry Warin, PhD
 </section>
 <section id="collecter-20-min" class="slide level2 scrollable">
 <h2>1 · Collecter — 20 min</h2>
-<p>Cinq pages de la galerie PyStatlas, enregistrées telles que téléchargées. Complétez <code>lire_vignettes</code> :</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a><span class="kw">def</span> lire_vignettes(html: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">dict</span>]:</span>
-<span id="cb3-2"><a href></a>    soupe <span class="op">=</span> BeautifulSoup(html, <span class="st">&quot;lxml&quot;</span>)</span>
-<span id="cb3-3"><a href></a>    famille <span class="op">=</span> ...</span>
-<span id="cb3-4"><a href></a>    <span class="cf">return</span> [{<span class="st">&quot;famille&quot;</span>: famille, <span class="st">&quot;titre&quot;</span>: ..., <span class="st">&quot;resume&quot;</span>: ..., <span class="st">&quot;url&quot;</span>: ...}</span>
-<span id="cb3-5"><a href></a>            <span class="cf">for</span> v <span class="kw">in</span> soupe.select(...)]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Cinq pages de la galerie PyStatlas, enregistrées telles que téléchargées. Complétez la boucle :</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href></a>lignes <span class="op">=</span> []</span>
+<span id="cb3-2"><a href></a><span class="cf">for</span> f <span class="kw">in</span> FAMILLES:</span>
+<span id="cb3-3"><a href></a>    soupe <span class="op">=</span> BeautifulSoup((PAGES <span class="op">/</span> <span class="ss">f&quot;pystatlas_</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss">.htm&quot;</span>).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>), <span class="st">&quot;lxml&quot;</span>)</span>
+<span id="cb3-4"><a href></a>    famille <span class="op">=</span> ...</span>
+<span id="cb3-5"><a href></a>    <span class="cf">for</span> v <span class="kw">in</span> soupe.select(...):</span>
+<span id="cb3-6"><a href></a>        lignes.append({<span class="st">&quot;famille&quot;</span>: famille, <span class="st">&quot;titre&quot;</span>: ..., <span class="st">&quot;resume&quot;</span>: ..., <span class="st">&quot;url&quot;</span>: ...})</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="tight">
 <ol type="1">
 <li>Lisez <code>pystatlas_robots.txt</code> avec <code>RobotFileParser</code> : le site autorise-t-il les robots ?</li>
@@ -1202,8 +1203,7 @@ Thierry Warin, PhD
 <section id="utiliser-15-min" class="slide level2 scrollable">
 <h2>4 · Utiliser — 15 min</h2>
 <p>La question de stratégie : <strong>quelle part de ce que les entreprises disent de l’environnement est une allégation ?</strong> La réponse dépend de qui mesure.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a><span class="kw">def</span> part_et_ic(x, tirages<span class="op">=</span><span class="dv">2_000</span>):</span>
-<span id="cb5-2"><a href></a>    ...     <span class="co"># la part de 1, et son intervalle bootstrap à 95 % (séance 5)</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Pour chaque mesure : la part de 1, et son intervalle bootstrap à 95 % (séance 5) — <code>rng.choice(x, (2_000, len(x))).mean(axis=1)</code>, puis <code>np.percentile(..., [2.5, 97.5])</code>.</p>
 <p>Une figure, <code>sorties/s06_accord.png</code> : un point et son intervalle par mesure — experts, chaque modèle sous chaque consigne —, et une ligne verticale à la part des experts.</p>
 <div class="step">
 <p>L’intervalle bootstrap dit l’incertitude d’<strong>échantillonnage</strong>. Il ne dit rien de l’erreur de <strong>mesure</strong> : une mesure fausse a un intervalle étroit autour d’une valeur fausse.</p>

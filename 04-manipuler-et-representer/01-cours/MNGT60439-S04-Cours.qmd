@@ -296,7 +296,16 @@ Quatre jeux de onze points : mêmes moyennes, même variance, même corrélation
 #| fig-width: 11
 #| fig-height: 3.3
 import matplotlib.pyplot as plt
-plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")   # le style de la galerie
+plt.rcParams.update({                      # le style de la galerie PyStatlas, réglé à la main
+    "figure.figsize": (8, 5), "figure.dpi": 110, "figure.constrained_layout.use": True,
+    "font.size": 11, "axes.titlesize": 13, "axes.titleweight": "semibold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#C7C7CC",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#E5E5EA",
+    "xtick.major.size": 0, "ytick.major.size": 0, "xtick.color": "#6E6E73", "ytick.color": "#6E6E73",
+    "legend.frameon": False, "lines.linewidth": 2,
+    "axes.prop_cycle": plt.cycler(color=["#007AFF", "#FF9500", "#34C759", "#FF3B30", "#AF52DE", "#8E8E93"]),
+    "savefig.dpi": 200, "savefig.bbox": "tight",
+})
 BLEU, ORANGE, VERT, ROUGE, GRIS = "#007AFF", "#FF9500", "#34C759", "#FF3B30", "#8E8E93"
 
 x  = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
@@ -380,8 +389,8 @@ ax.text(0, 1.02, f"n = {len(x)} · skewness = {skew:.2f} · ...",        #    so
         transform=ax.transAxes, fontsize=9.5, color="#6E6E73")
 ```
 
-`fig` est la page, `ax` le système d'axes où l'on dessine. Une ligne règle le style de toutes
-vos figures : `plt.style.use("04-manipuler-et-representer/pystatlas.mplstyle")`.
+`fig` est la page, `ax` le système d'axes où l'on dessine. Un dictionnaire règle le style de toutes
+vos figures : `plt.rcParams.update({"axes.spines.top": False, "axes.grid": True, ...})`.
 
 ## La méthode : trouver, copier, remplacer, réécrire
 
@@ -492,17 +501,18 @@ précédente » de 2010 pour la suivante. Dans un panel, on décale **toujours p
 from pathlib import Path
 import yfinance as yf
 
-def cours(ticker, debut="2021-06-01", fin="2023-12-31"):
-    """Cours de clôture ajustés, mis en cache dans data/cache/ au premier appel."""
-    fichier = Path("data/cache") / f"{ticker}.parquet"
-    if not fichier.exists():
-        fichier.parent.mkdir(parents=True, exist_ok=True)
-        d = yf.download(ticker, start=debut, end=fin, progress=False, auto_adjust=True)
-        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
-        d.to_parquet(fichier)
-    return pd.read_parquet(fichier)["Close"]
+CACHE = Path("data/cache")
+CACHE.mkdir(parents=True, exist_ok=True)
 
-prix = pd.DataFrame({t: cours(t) for t in ["MSFT", "PFE", "AMZN", "SPY"]})
+prix = {}
+for ticker in ["MSFT", "PFE", "AMZN", "SPY"]:
+    fichier = CACHE / f"{ticker}.parquet"
+    if not fichier.exists():                       # premier passage : télécharger, garder une copie
+        d = yf.download(ticker, start="2021-06-01", end="2023-12-31", progress=False, auto_adjust=True)
+        d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]   # aplatir les colonnes
+        d.to_parquet(fichier)
+    prix[ticker] = pd.read_parquet(fichier)["Close"]   # cours de clôture ajustés
+prix = pd.DataFrame(prix)
 rendements = prix.pct_change().dropna()            # r_t = P_t / P_{t-1} - 1
 (rendements.describe().loc[["mean", "std", "min", "max"]] * 100).round(2)
 ```
@@ -629,31 +639,33 @@ $$AR_{i,t} = R_{i,t} - (\hat\alpha_i + \hat\beta_i R_{m,t}), \qquad RAC_i(-5, +5
 Le jour de l'annonce, Microsoft perd 2,4 % — mais le marché perd 1,8 % : l'essentiel de la
 baisse était **attendu**. Le rendement anormal du jour 0 n'est que de −0,4 %.
 
-## Une fonction, pour le refaire sans se tromper
+## Une boucle, pour le refaire sans se tromper {.scrollable}
 
 ```{python}
-def modele_marche(ticker, annonce, estimation=(-130, -11), evenement=(-5, 5)):
-    """Rendements anormaux autour d'une annonce : modèle de marché et version naïve."""
-    r = rendements[[ticker, "SPY"]]
-    i = r.index.searchsorted(pd.Timestamp(annonce))      # jour de Bourse de l'annonce, ou le suivant
-    est = r.iloc[i + estimation[0] : i + estimation[1] + 1]
-    beta, alpha = np.polyfit(est["SPY"], est[ticker], 1)
-    w = r.iloc[i + evenement[0] : i + evenement[1] + 1].copy()
-    w["jour"] = range(evenement[0], evenement[1] + 1)
-    w["anormal"] = w[ticker] - (alpha + beta * w["SPY"])
-    w["rac"] = w["anormal"].cumsum()
-    w["rac_naif"] = (w[ticker] - w["SPY"]).cumsum()      # α = 0, β = 1
-    sigma = (est[ticker] - alpha - beta * est["SPY"]).std(ddof=2)
-    return w.assign(ticker=ticker, beta=beta, sigma=sigma)
-
+ESTIMATION, EVENEMENT = (-130, -11), (-5, 5)            # fixées une fois, AVANT de regarder
 annonces = {"Microsoft · Activision": ("MSFT", "2022-01-18"),
             "Pfizer · Seagen": ("PFE", "2023-03-13"),
             "Amazon · One Medical": ("AMZN", "2022-07-21")}
-etudes = pd.concat([modele_marche(t, d).assign(operation=nom) for nom, (t, d) in annonces.items()])
+
+fenetres = []
+for nom, (ticker, annonce) in annonces.items():
+    r = rendements[[ticker, "SPY"]]
+    j = r.index.searchsorted(pd.Timestamp(annonce))      # jour de Bourse de l'annonce, ou le suivant
+    e = r.iloc[j + ESTIMATION[0] : j + ESTIMATION[1] + 1]
+    b, a = np.polyfit(e["SPY"], e[ticker], 1)            # bêta, alpha
+    f = r.iloc[j + EVENEMENT[0] : j + EVENEMENT[1] + 1].copy()
+    f["jour"] = range(EVENEMENT[0], EVENEMENT[1] + 1)
+    f["anormal"] = f[ticker] - (a + b * f["SPY"])
+    f["rac"] = f["anormal"].cumsum()
+    f["rac_naif"] = (f[ticker] - f["SPY"]).cumsum()      # α = 0, β = 1
+    f["sigma"] = (e[ticker] - a - b * e["SPY"]).std(ddof=2)
+    fenetres.append(f.assign(ticker=ticker, beta=b, operation=nom))
+etudes = pd.concat(fenetres)                             # les trois fenêtres, empilées
 ```
 
-Les fenêtres sont des **arguments par défaut**, écrits une fois : on ne les ajuste pas
-opération par opération. `pd.concat` empile les trois fenêtres en un seul tableau rangé.
+Les fenêtres sont des **constantes**, écrites une fois en haut : on ne les ajuste pas
+opération par opération. La boucle refait les mêmes étapes pour chaque annonce ; `pd.concat`
+empile les trois fenêtres en un seul tableau rangé.
 
 ## Naïf ou modèle de marché : cela change-t-il la réponse ?
 

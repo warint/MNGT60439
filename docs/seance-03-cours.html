@@ -1167,7 +1167,7 @@ Thierry Warin, PhD
 </section>
 <section id="le-fichier-de-départ" class="slide level2">
 <h2>Le fichier de départ</h2>
-<div id="bbf4a0e6" class="cell" data-execution_count="2">
+<div id="ae17d382" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href></a></span>
 <span id="cb1-3"><a href></a>entreprises <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises.csv&quot;</span>)</span>
@@ -1295,7 +1295,7 @@ text-align: right;
 </section>
 <section id="des-series-côte-à-côte-chacune-avec-son-type" class="slide level2">
 <h2>Des Series côte à côte, chacune avec son type</h2>
-<div id="1c888357" class="cell" data-execution_count="3">
+<div id="2ad94bf4" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href></a>ventes <span class="op">=</span> entreprises[<span class="st">&quot;chiffre_affaires&quot;</span>]</span>
 <span id="cb2-2"><a href></a><span class="bu">print</span>(<span class="bu">type</span>(entreprises).<span class="va">__name__</span>, <span class="st">&quot;→&quot;</span>, <span class="bu">type</span>(ventes).<span class="va">__name__</span>)</span>
 <span id="cb2-3"><a href></a>entreprises.dtypes</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1326,7 +1326,7 @@ dtype: object</code></pre>
 </section>
 <section id="regarder-avant-de-calculer-shape-info" class="slide level2">
 <h2>Regarder avant de calculer : <code>shape</code>, <code>info</code></h2>
-<div id="ad1fc68f" class="cell" data-execution_count="4">
+<div id="97ac8ba5" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href></a><span class="bu">print</span>(entreprises.shape)       <span class="co"># (lignes, colonnes)</span></span>
 <span id="cb5-2"><a href></a>entreprises.info()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1361,7 +1361,7 @@ memory usage: 58.2 KB</code></pre>
 </section>
 <section id="colonnes-et-lignes-.loc-et-.iloc" class="slide level2">
 <h2>Colonnes : <code>[ ]</code> et <code>[[ ]]</code> · lignes : <code>.loc</code> et <code>.iloc</code></h2>
-<div id="4cd4cbe0" class="cell" data-execution_count="5">
+<div id="f8836b4b" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href></a>une <span class="op">=</span> entreprises[<span class="st">&quot;entreprise&quot;</span>]                                        <span class="co"># une Series</span></span>
 <span id="cb7-2"><a href></a>plusieurs <span class="op">=</span> entreprises[[<span class="st">&quot;entreprise&quot;</span>, <span class="st">&quot;annee&quot;</span>, <span class="st">&quot;chiffre_affaires&quot;</span>]]   <span class="co"># un DataFrame</span></span>
 <span id="cb7-3"><a href></a><span class="bu">print</span>(<span class="bu">type</span>(une).<span class="va">__name__</span>, une.shape, <span class="st">&quot;|&quot;</span>, <span class="bu">type</span>(plusieurs).<span class="va">__name__</span>, plusieurs.shape)</span>
@@ -1454,7 +1454,7 @@ text-align: right;
 </section>
 <section id="filtrer-un-masque-booléen" class="slide level2">
 <h2>Filtrer : un masque booléen</h2>
-<div id="dc15591d" class="cell" data-execution_count="6">
+<div id="e1091d4c" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href></a>masque <span class="op">=</span> entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> <span class="dv">2023</span></span>
 <span id="cb9-2"><a href></a><span class="bu">print</span>(masque.<span class="bu">sum</span>(), <span class="st">&quot;lignes sont vraies&quot;</span>)</span>
 <span id="cb9-3"><a href></a></span>
@@ -1522,7 +1522,7 @@ text-align: right;
 </section>
 <section id="isin-between-query" class="slide level2">
 <h2><code>isin</code>, <code>between</code>, <code>query</code></h2>
-<div id="8f868194" class="cell" data-execution_count="7">
+<div id="3d8dab74" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href></a>auto_energie <span class="op">=</span> entreprises[</span>
 <span id="cb11-2"><a href></a>    entreprises[<span class="st">&quot;secteur&quot;</span>].isin([<span class="st">&quot;Automobile&quot;</span>, <span class="st">&quot;Énergie&quot;</span>])</span>
 <span id="cb11-3"><a href></a>    <span class="op">&amp;</span> entreprises[<span class="st">&quot;annee&quot;</span>].between(<span class="dv">2022</span>, <span class="dv">2023</span>)          <span class="co"># les deux bornes sont incluses</span></span>
@@ -1582,7 +1582,7 @@ text-align: right;
 </section>
 <section id="trier-et-classer-nlargest" class="slide level2">
 <h2>Trier et classer : <code>nlargest</code></h2>
-<div id="d9621464" class="cell" data-execution_count="8">
+<div id="a7dceed1" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href></a>a23 <span class="op">=</span> entreprises[entreprises[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>]</span>
 <span id="cb13-2"><a href></a>a23.nlargest(<span class="dv">5</span>, <span class="st">&quot;chiffre_affaires&quot;</span>)[[<span class="st">&quot;entreprise&quot;</span>, <span class="st">&quot;secteur&quot;</span>, <span class="st">&quot;chiffre_affaires&quot;</span>, <span class="st">&quot;resultat_net&quot;</span>]]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
@@ -1660,7 +1660,7 @@ text-align: right;
 </section>
 <section id="quatre-ratios-une-ligne-chacun" class="slide level2">
 <h2>Quatre ratios, une ligne chacun</h2>
-<div id="763c2c3a" class="cell" data-execution_count="9">
+<div id="a8570cbe" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href></a>df <span class="op">=</span> entreprises.copy()</span>
 <span id="cb14-2"><a href></a>df[<span class="st">&quot;marge_nette&quot;</span>] <span class="op">=</span> df[<span class="st">&quot;resultat_net&quot;</span>] <span class="op">/</span> df[<span class="st">&quot;chiffre_affaires&quot;</span>]</span>
 <span id="cb14-3"><a href></a>df[<span class="st">&quot;roa&quot;</span>] <span class="op">=</span> df[<span class="st">&quot;resultat_net&quot;</span>] <span class="op">/</span> df[<span class="st">&quot;actifs_totaux&quot;</span>]</span>
@@ -1744,7 +1744,7 @@ text-align: right;
 </section>
 <section id="le-classement-change-avec-la-mesure" class="slide level2">
 <h2>Le classement change avec la mesure</h2>
-<div id="a860f024" class="cell" data-execution_count="10">
+<div id="9ab04759" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href></a>a23 <span class="op">=</span> df[df[<span class="st">&quot;annee&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>]</span>
 <span id="cb15-2"><a href></a>cols <span class="op">=</span> [<span class="st">&quot;entreprise&quot;</span>, <span class="st">&quot;marge_nette&quot;</span>, <span class="st">&quot;roa&quot;</span>]</span>
 <span id="cb15-3"><a href></a><span class="bu">print</span>(a23.nlargest(<span class="dv">5</span>, <span class="st">&quot;marge_nette&quot;</span>)[cols].<span class="bu">round</span>(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
@@ -1769,7 +1769,7 @@ Johnson &amp; Johnson        0.413 0.210
 </section>
 <section id="un-ratio-peut-mentir-le-roe" class="slide level2">
 <h2>Un ratio peut mentir : le ROE</h2>
-<div id="5c3076c1" class="cell" data-execution_count="11">
+<div id="09c52f99" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href></a>a23[a23[<span class="st">&quot;capitaux_propres&quot;</span>] <span class="op">&lt;</span> <span class="dv">0</span>][[<span class="st">&quot;entreprise&quot;</span>, <span class="st">&quot;resultat_net&quot;</span>, <span class="st">&quot;capitaux_propres&quot;</span>, <span class="st">&quot;roe&quot;</span>]]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="11">
 <div>
@@ -1829,7 +1829,7 @@ text-align: right;
 </section>
 <section id="pandas-3-une-sélection-est-une-copie" class="slide level2">
 <h2>pandas 3 : une sélection est une copie</h2>
-<div id="c213ed12" class="cell" data-execution_count="12">
+<div id="22d739de" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href></a>tesla <span class="op">=</span> entreprises[entreprises[<span class="st">&quot;ticker&quot;</span>] <span class="op">==</span> <span class="st">&quot;TSLA&quot;</span>]</span>
 <span id="cb18-2"><a href></a>tesla[<span class="st">&quot;chiffre_affaires&quot;</span>] <span class="op">=</span> <span class="dv">0</span>              <span class="co"># modifie la sélection…</span></span>
 <span id="cb18-3"><a href></a><span class="bu">print</span>(entreprises.loc[entreprises[<span class="st">&quot;ticker&quot;</span>] <span class="op">==</span> <span class="st">&quot;TSLA&quot;</span>, <span class="st">&quot;chiffre_affaires&quot;</span>].head(<span class="dv">3</span>).tolist())</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1849,7 +1849,7 @@ text-align: right;
 </section>
 <section id="groupby-découper-appliquer-combiner" class="slide level2">
 <h2><code>groupby</code> : découper, appliquer, combiner</h2>
-<div id="fa97ae8e" class="cell" data-execution_count="13">
+<div id="40720739" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href></a>(a23.groupby(<span class="st">&quot;secteur&quot;</span>)</span>
 <span id="cb20-2"><a href></a>    .agg(n<span class="op">=</span>(<span class="st">&quot;ticker&quot;</span>, <span class="st">&quot;count&quot;</span>),</span>
 <span id="cb20-3"><a href></a>         ventes_totales<span class="op">=</span>(<span class="st">&quot;chiffre_affaires&quot;</span>, <span class="st">&quot;sum&quot;</span>),</span>
@@ -1964,7 +1964,7 @@ text-align: right;
 </section>
 <section id="les-valeurs-manquantes-une-absence-qui-a-un-sens" class="slide level2">
 <h2>Les valeurs manquantes : une absence qui a un sens</h2>
-<div id="5918ad4d" class="cell" data-execution_count="14">
+<div id="52ee3164" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href></a>(entreprises.groupby(<span class="st">&quot;secteur&quot;</span>)[<span class="st">&quot;rd&quot;</span>]</span>
 <span id="cb21-2"><a href></a>    .<span class="bu">apply</span>(<span class="kw">lambda</span> s: s.isna().mean())</span>
 <span id="cb21-3"><a href></a>    .sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
@@ -2059,7 +2059,7 @@ Name: rd, dtype: float64</code></pre>
 <section id="le-même-fichier-à-la-française" class="slide level2 scrollable">
 <h2>Le même fichier, « à la française »</h2>
 <p>Excel en français enregistre un CSV avec <strong><code>;</code></strong> entre les colonnes, <strong><code>,</code></strong> pour la décimale, et un encodage Windows. Ouvrons <code>data/entreprises_fr.csv</code> comme si de rien n’était :</p>
-<div id="1a5b8ab2" class="cell" data-execution_count="15">
+<div id="9660dfca" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href></a>mal <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/entreprises_fr.csv&quot;</span>, encoding<span class="op">=</span><span class="st">&quot;cp1252&quot;</span>)</span>
 <span id="cb23-2"><a href></a><span class="bu">print</span>(mal.shape)</span>
 <span id="cb23-3"><a href></a>mal.head(<span class="dv">2</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -2123,7 +2123,7 @@ text-align: right;
 </section>
 <section id="les-trois-options-qui-règlent-tout" class="slide level2 scrollable">
 <h2>Les trois options qui règlent tout</h2>
-<div id="af6f4ce8" class="cell" data-execution_count="16">
+<div id="a157441d" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href></a>bon <span class="op">=</span> pd.read_csv(</span>
 <span id="cb25-2"><a href></a>    <span class="st">&quot;data/entreprises_fr.csv&quot;</span>,</span>
 <span id="cb25-3"><a href></a>    sep<span class="op">=</span><span class="st">&quot;;&quot;</span>,            <span class="co"># séparateur de colonnes</span></span>
@@ -2165,32 +2165,28 @@ text-align: right;
 <section id="une-règle-avant-daller-en-ligne-télécharger-une-fois" class="slide level2 scrollable">
 <h2>Une règle avant d’aller en ligne : télécharger une fois</h2>
 <p>Le réseau de la salle est lent, les serveurs changent leurs fichiers, et certains limitent le nombre de requêtes. On télécharge <strong>une fois</strong>, on garde une copie, on relit la copie.</p>
-<div id="2c55c56a" class="cell" data-execution_count="17">
+<div id="1f67ee4a" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb27-2"><a href></a></span>
 <span id="cb27-3"><a href></a>CACHE <span class="op">=</span> Path(<span class="st">&quot;data/cache&quot;</span>)</span>
 <span id="cb27-4"><a href></a>CACHE.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb27-5"><a href></a></span>
-<span id="cb27-6"><a href></a><span class="kw">def</span> charger(nom, telecharger):</span>
-<span id="cb27-7"><a href></a>    <span class="co">&quot;&quot;&quot;Relit data/cache/&lt;nom&gt;.parquet s&#39;il existe ; sinon télécharge, enregistre, renvoie.&quot;&quot;&quot;</span></span>
-<span id="cb27-8"><a href></a>    fichier <span class="op">=</span> CACHE <span class="op">/</span> <span class="ss">f&quot;</span><span class="sc">{</span>nom<span class="sc">}</span><span class="ss">.parquet&quot;</span></span>
-<span id="cb27-9"><a href></a>    <span class="cf">if</span> fichier.exists():</span>
-<span id="cb27-10"><a href></a>        <span class="cf">return</span> pd.read_parquet(fichier)</span>
-<span id="cb27-11"><a href></a>    df <span class="op">=</span> telecharger()</span>
-<span id="cb27-12"><a href></a>    df.to_parquet(fichier)</span>
-<span id="cb27-13"><a href></a>    <span class="cf">return</span> df</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb27-6"><a href></a>URL_CO2 <span class="op">=</span> <span class="st">&quot;https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv&quot;</span></span>
+<span id="cb27-7"><a href></a>fichier <span class="op">=</span> CACHE <span class="op">/</span> <span class="st">&quot;owid_co2.parquet&quot;</span></span>
+<span id="cb27-8"><a href></a><span class="cf">if</span> fichier.exists():                       <span class="co"># la copie existe : on la relit</span></span>
+<span id="cb27-9"><a href></a>    co2 <span class="op">=</span> pd.read_parquet(fichier)</span>
+<span id="cb27-10"><a href></a><span class="cf">else</span>:                                      <span class="co"># sinon : on télécharge, puis on garde une copie</span></span>
+<span id="cb27-11"><a href></a>    co2 <span class="op">=</span> pd.read_csv(URL_CO2, usecols<span class="op">=</span>[<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;iso_code&quot;</span>,</span>
+<span id="cb27-12"><a href></a>                                        <span class="st">&quot;co2_per_capita&quot;</span>, <span class="st">&quot;share_global_co2&quot;</span>])</span>
+<span id="cb27-13"><a href></a>    co2.to_parquet(fichier)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p><code>telecharger</code> est une <strong>fonction</strong> que l’on passe à <code>charger</code> ; elle ne s’exécute que si la copie locale manque. Pour forcer un nouveau téléchargement : effacez le fichier.</p>
+<p><code>if fichier.exists()</code> décide : la première exécution télécharge, les suivantes relisent la copie. On répète ce motif pour chaque source. Pour forcer un nouveau téléchargement : effacez le fichier.</p>
 </section>
 <section id="une-url-se-lit-comme-un-fichier" class="slide level2 scrollable">
 <h2>Une URL se lit comme un fichier</h2>
-<div id="55623891" class="cell" data-execution_count="18">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href></a>URL_CO2 <span class="op">=</span> <span class="st">&quot;https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv&quot;</span></span>
-<span id="cb28-2"><a href></a></span>
-<span id="cb28-3"><a href></a>co2 <span class="op">=</span> charger(<span class="st">&quot;owid_co2&quot;</span>, <span class="kw">lambda</span>: pd.read_csv(</span>
-<span id="cb28-4"><a href></a>    URL_CO2, usecols<span class="op">=</span>[<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;iso_code&quot;</span>, <span class="st">&quot;co2_per_capita&quot;</span>, <span class="st">&quot;share_global_co2&quot;</span>]))</span>
-<span id="cb28-5"><a href></a><span class="bu">print</span>(co2.shape)</span>
-<span id="cb28-6"><a href></a>co2[co2[<span class="st">&quot;iso_code&quot;</span>].isin([<span class="st">&quot;USA&quot;</span>, <span class="st">&quot;CAN&quot;</span>, <span class="st">&quot;CHN&quot;</span>, <span class="st">&quot;NOR&quot;</span>, <span class="st">&quot;POL&quot;</span>]) <span class="op">&amp;</span> (co2[<span class="st">&quot;year&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>)]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="19a47172" class="cell" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href></a><span class="bu">print</span>(co2.shape)</span>
+<span id="cb28-2"><a href></a>co2[co2[<span class="st">&quot;iso_code&quot;</span>].isin([<span class="st">&quot;USA&quot;</span>, <span class="st">&quot;CAN&quot;</span>, <span class="st">&quot;CHN&quot;</span>, <span class="st">&quot;NOR&quot;</span>, <span class="st">&quot;POL&quot;</span>]) <span class="op">&amp;</span> (co2[<span class="st">&quot;year&quot;</span>] <span class="op">==</span> <span class="dv">2023</span>)]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>(50411, 5)</code></pre>
 </div>
@@ -2266,23 +2262,25 @@ text-align: right;
 </div>
 </div>
 </div>
-<p><code>lambda: …</code> écrit une petite fonction sans nom : « quand on t’appellera, lis ce fichier ».</p>
+<p><code>pd.read_csv</code> accepte une adresse web comme un nom de fichier : <code>URL_CO2</code> ci-dessus.</p>
 <div class="muted">
 <p>macOS, <code>CERTIFICATE_VERIFY_FAILED</code> : Applications → Python 3.x → <code>Install Certificates.command</code> (pré-séance). Les tableaux <strong>dans</strong> une page web : séance 6, avec le <em>web scraping</em>.</p>
 </div>
 </section>
 <section id="les-paquets-qui-parlent-aux-sources" class="slide level2 scrollable">
 <h2>Les paquets qui parlent aux sources</h2>
-<div id="36cdc354" class="cell" data-execution_count="19">
+<div id="569f6d43" class="cell" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href></a><span class="im">import</span> yfinance <span class="im">as</span> yf</span>
 <span id="cb30-2"><a href></a></span>
-<span id="cb30-3"><a href></a><span class="kw">def</span> cours():</span>
-<span id="cb30-4"><a href></a>    brut <span class="op">=</span> yf.download([<span class="st">&quot;TSLA&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;GM&quot;</span>], start<span class="op">=</span><span class="st">&quot;2020-01-01&quot;</span>, end<span class="op">=</span><span class="st">&quot;2025-01-01&quot;</span>,</span>
-<span id="cb30-5"><a href></a>                       auto_adjust<span class="op">=</span><span class="va">True</span>, progress<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb30-6"><a href></a>    <span class="cf">return</span> brut[<span class="st">&quot;Close&quot;</span>]            <span class="co"># cours de clôture ajustés (dividendes, fractionnements)</span></span>
-<span id="cb30-7"><a href></a></span>
-<span id="cb30-8"><a href></a>prix <span class="op">=</span> charger(<span class="st">&quot;cours_auto&quot;</span>, cours)</span>
-<span id="cb30-9"><a href></a>prix.resample(<span class="st">&quot;YE&quot;</span>).last().pct_change().dropna().<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb30-3"><a href></a>fichier <span class="op">=</span> CACHE <span class="op">/</span> <span class="st">&quot;cours_auto.parquet&quot;</span></span>
+<span id="cb30-4"><a href></a><span class="cf">if</span> fichier.exists():</span>
+<span id="cb30-5"><a href></a>    prix <span class="op">=</span> pd.read_parquet(fichier)</span>
+<span id="cb30-6"><a href></a><span class="cf">else</span>:</span>
+<span id="cb30-7"><a href></a>    brut <span class="op">=</span> yf.download([<span class="st">&quot;TSLA&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;GM&quot;</span>], start<span class="op">=</span><span class="st">&quot;2020-01-01&quot;</span>, end<span class="op">=</span><span class="st">&quot;2025-01-01&quot;</span>,</span>
+<span id="cb30-8"><a href></a>                       auto_adjust<span class="op">=</span><span class="va">True</span>, progress<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb30-9"><a href></a>    prix <span class="op">=</span> brut[<span class="st">&quot;Close&quot;</span>]            <span class="co"># cours de clôture ajustés (dividendes, fractionnements)</span></span>
+<span id="cb30-10"><a href></a>    prix.to_parquet(fichier)</span>
+<span id="cb30-11"><a href></a>prix.resample(<span class="st">&quot;YE&quot;</span>).last().pct_change().dropna().<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="19">
 <div>
 <style scoped>
@@ -2398,7 +2396,7 @@ text-align: right;
 </section>
 <section id="requests.get-la-requête" class="slide level2 scrollable">
 <h2><code>requests.get</code> : la requête</h2>
-<div id="83f108be" class="cell" data-execution_count="20">
+<div id="71cee497" class="cell" data-execution_count="20">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href></a><span class="im">import</span> requests</span>
 <span id="cb32-2"><a href></a></span>
 <span id="cb32-3"><a href></a>url <span class="op">=</span> <span class="st">&quot;https://api.worldbank.org/v2/country/CAN;USA;CHN;NOR;POL/indicator/EG.ELC.RNEW.ZS&quot;</span></span>
@@ -2420,7 +2418,7 @@ https://api.worldbank.org/v2/country/CAN;USA;CHN;NOR;POL/indicator/EG.ELC.RNEW.Z
 </section>
 <section id="lire-le-json" class="slide level2 scrollable">
 <h2>Lire le JSON</h2>
-<div id="b6addbdc" class="cell" data-execution_count="21">
+<div id="bfad849b" class="cell" data-execution_count="21">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href></a>donnees <span class="op">=</span> reponse.json()</span>
 <span id="cb34-2"><a href></a><span class="bu">print</span>(<span class="bu">type</span>(donnees), <span class="bu">len</span>(donnees))</span>
 <span id="cb34-3"><a href></a><span class="bu">print</span>(donnees[<span class="dv">0</span>])                 <span class="co"># l&#39;en-tête : pages, total</span></span>
@@ -2445,7 +2443,7 @@ https://api.worldbank.org/v2/country/CAN;USA;CHN;NOR;POL/indicator/EG.ELC.RNEW.Z
 </section>
 <section id="du-json-au-dataframe" class="slide level2 scrollable">
 <h2>Du JSON au DataFrame</h2>
-<div id="75b7042e" class="cell" data-execution_count="22">
+<div id="942f8f49" class="cell" data-execution_count="22">
 <div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href></a>lignes <span class="op">=</span> [</span>
 <span id="cb37-2"><a href></a>    {<span class="st">&quot;iso3&quot;</span>: obs[<span class="st">&quot;countryiso3code&quot;</span>], <span class="st">&quot;annee&quot;</span>: <span class="bu">int</span>(obs[<span class="st">&quot;date&quot;</span>]), <span class="st">&quot;renouv_pct&quot;</span>: obs[<span class="st">&quot;value&quot;</span>]}</span>
 <span id="cb37-3"><a href></a>    <span class="cf">for</span> obs <span class="kw">in</span> donnees[<span class="dv">1</span>]</span>
@@ -2531,27 +2529,29 @@ text-align: right;
 </section>
 <section id="la-pagination-et-la-politesse" class="slide level2 scrollable">
 <h2>La pagination, et la politesse</h2>
-<div id="89a64aeb" class="cell" data-execution_count="23">
+<div id="eef92030" class="cell" data-execution_count="23">
 <div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href></a><span class="im">import</span> time</span>
 <span id="cb38-2"><a href></a></span>
-<span id="cb38-3"><a href></a><span class="kw">def</span> banque_mondiale(indicateur, pays<span class="op">=</span><span class="st">&quot;all&quot;</span>, dates<span class="op">=</span><span class="st">&quot;2015:2022&quot;</span>):</span>
-<span id="cb38-4"><a href></a>    <span class="co">&quot;&quot;&quot;Toutes les pages d&#39;un indicateur de la Banque mondiale, dans un DataFrame.&quot;&quot;&quot;</span></span>
-<span id="cb38-5"><a href></a>    url <span class="op">=</span> <span class="ss">f&quot;https://api.worldbank.org/v2/country/</span><span class="sc">{</span>pays<span class="sc">}</span><span class="ss">/indicator/</span><span class="sc">{</span>indicateur<span class="sc">}</span><span class="ss">&quot;</span></span>
-<span id="cb38-6"><a href></a>    page, lignes <span class="op">=</span> <span class="dv">1</span>, []</span>
-<span id="cb38-7"><a href></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
-<span id="cb38-8"><a href></a>        r <span class="op">=</span> requests.get(url, params<span class="op">=</span>{<span class="st">&quot;format&quot;</span>: <span class="st">&quot;json&quot;</span>, <span class="st">&quot;date&quot;</span>: dates,</span>
-<span id="cb38-9"><a href></a>                                      <span class="st">&quot;per_page&quot;</span>: <span class="dv">1000</span>, <span class="st">&quot;page&quot;</span>: page}, timeout<span class="op">=</span><span class="dv">60</span>)</span>
-<span id="cb38-10"><a href></a>        r.raise_for_status()                      <span class="co"># stoppe net si le statut n&#39;est pas 200</span></span>
-<span id="cb38-11"><a href></a>        meta, obs <span class="op">=</span> r.json()</span>
-<span id="cb38-12"><a href></a>        lignes <span class="op">+=</span> [{<span class="st">&quot;iso3&quot;</span>: o[<span class="st">&quot;countryiso3code&quot;</span>], <span class="st">&quot;annee&quot;</span>: <span class="bu">int</span>(o[<span class="st">&quot;date&quot;</span>]),</span>
-<span id="cb38-13"><a href></a>                    <span class="st">&quot;valeur&quot;</span>: o[<span class="st">&quot;value&quot;</span>]} <span class="cf">for</span> o <span class="kw">in</span> obs]</span>
-<span id="cb38-14"><a href></a>        <span class="cf">if</span> page <span class="op">&gt;=</span> meta[<span class="st">&quot;pages&quot;</span>]:</span>
-<span id="cb38-15"><a href></a>            <span class="cf">return</span> pd.DataFrame(lignes)</span>
-<span id="cb38-16"><a href></a>        page <span class="op">+=</span> <span class="dv">1</span></span>
-<span id="cb38-17"><a href></a>        time.sleep(<span class="fl">0.2</span>)                           <span class="co"># une pause entre deux requêtes</span></span>
-<span id="cb38-18"><a href></a></span>
-<span id="cb38-19"><a href></a>tous <span class="op">=</span> charger(<span class="st">&quot;wb_renouv_tous&quot;</span>, <span class="kw">lambda</span>: banque_mondiale(<span class="st">&quot;EG.ELC.RNEW.ZS&quot;</span>))</span>
-<span id="cb38-20"><a href></a><span class="bu">print</span>(tous.shape)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb38-3"><a href></a>fichier <span class="op">=</span> CACHE <span class="op">/</span> <span class="st">&quot;wb_renouv_tous.parquet&quot;</span></span>
+<span id="cb38-4"><a href></a><span class="cf">if</span> fichier.exists():</span>
+<span id="cb38-5"><a href></a>    tous <span class="op">=</span> pd.read_parquet(fichier)</span>
+<span id="cb38-6"><a href></a><span class="cf">else</span>:</span>
+<span id="cb38-7"><a href></a>    url <span class="op">=</span> <span class="st">&quot;https://api.worldbank.org/v2/country/all/indicator/EG.ELC.RNEW.ZS&quot;</span></span>
+<span id="cb38-8"><a href></a>    page, lignes <span class="op">=</span> <span class="dv">1</span>, []</span>
+<span id="cb38-9"><a href></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb38-10"><a href></a>        r <span class="op">=</span> requests.get(url, params<span class="op">=</span>{<span class="st">&quot;format&quot;</span>: <span class="st">&quot;json&quot;</span>, <span class="st">&quot;date&quot;</span>: <span class="st">&quot;2015:2022&quot;</span>,</span>
+<span id="cb38-11"><a href></a>                                      <span class="st">&quot;per_page&quot;</span>: <span class="dv">1000</span>, <span class="st">&quot;page&quot;</span>: page}, timeout<span class="op">=</span><span class="dv">60</span>)</span>
+<span id="cb38-12"><a href></a>        r.raise_for_status()                      <span class="co"># stoppe net si le statut n&#39;est pas 200</span></span>
+<span id="cb38-13"><a href></a>        meta, obs <span class="op">=</span> r.json()</span>
+<span id="cb38-14"><a href></a>        lignes <span class="op">+=</span> [{<span class="st">&quot;iso3&quot;</span>: o[<span class="st">&quot;countryiso3code&quot;</span>], <span class="st">&quot;annee&quot;</span>: <span class="bu">int</span>(o[<span class="st">&quot;date&quot;</span>]),</span>
+<span id="cb38-15"><a href></a>                    <span class="st">&quot;valeur&quot;</span>: o[<span class="st">&quot;value&quot;</span>]} <span class="cf">for</span> o <span class="kw">in</span> obs]</span>
+<span id="cb38-16"><a href></a>        <span class="cf">if</span> page <span class="op">&gt;=</span> meta[<span class="st">&quot;pages&quot;</span>]:                 <span class="co"># la dernière page : on sort de la boucle</span></span>
+<span id="cb38-17"><a href></a>            <span class="cf">break</span></span>
+<span id="cb38-18"><a href></a>        page <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb38-19"><a href></a>        time.sleep(<span class="fl">0.2</span>)                           <span class="co"># une pause entre deux requêtes</span></span>
+<span id="cb38-20"><a href></a>    tous <span class="op">=</span> pd.DataFrame(lignes)</span>
+<span id="cb38-21"><a href></a>    tous.to_parquet(fichier)</span>
+<span id="cb38-22"><a href></a><span class="bu">print</span>(tous.shape)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>(2128, 3)</code></pre>
 </div>
@@ -2560,23 +2560,25 @@ text-align: right;
 </section>
 <section id="les-en-têtes-sidentifier-auprès-de-la-sec" class="slide level2 scrollable">
 <h2>Les en-têtes : s’identifier auprès de la SEC</h2>
-<div id="c9fb5003" class="cell" data-execution_count="24">
+<div id="bd58c5a1" class="cell" data-execution_count="24">
 <div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href></a><span class="im">import</span> os</span>
 <span id="cb40-2"><a href></a></span>
 <span id="cb40-3"><a href></a><span class="co"># La SEC exige un User-Agent qui vous identifie : « Prénom Nom courriel ».</span></span>
 <span id="cb40-4"><a href></a><span class="co"># On le lit dans une variable d&#39;environnement, jamais écrit dans le code.</span></span>
 <span id="cb40-5"><a href></a>ua <span class="op">=</span> os.environ.get(<span class="st">&quot;SEC_USER_AGENT&quot;</span>, <span class="st">&quot;HEC Montreal MNGT60439 course&quot;</span>)</span>
 <span id="cb40-6"><a href></a></span>
-<span id="cb40-7"><a href></a><span class="kw">def</span> faits_tesla():</span>
-<span id="cb40-8"><a href></a>    url <span class="op">=</span> <span class="st">&quot;https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json&quot;</span></span>
-<span id="cb40-9"><a href></a>    r <span class="op">=</span> requests.get(url, headers<span class="op">=</span>{<span class="st">&quot;User-Agent&quot;</span>: ua}, timeout<span class="op">=</span><span class="dv">60</span>)</span>
-<span id="cb40-10"><a href></a>    r.raise_for_status()</span>
-<span id="cb40-11"><a href></a>    ventes <span class="op">=</span> r.json()[<span class="st">&quot;facts&quot;</span>][<span class="st">&quot;us-gaap&quot;</span>][<span class="st">&quot;RevenueFromContractWithCustomerExcludingAssessedTax&quot;</span>]</span>
-<span id="cb40-12"><a href></a>    <span class="cf">return</span> pd.DataFrame(ventes[<span class="st">&quot;units&quot;</span>][<span class="st">&quot;USD&quot;</span>])</span>
-<span id="cb40-13"><a href></a></span>
-<span id="cb40-14"><a href></a>brut <span class="op">=</span> charger(<span class="st">&quot;sec_tesla_ventes&quot;</span>, faits_tesla)</span>
-<span id="cb40-15"><a href></a>annuel <span class="op">=</span> brut[brut[<span class="st">&quot;frame&quot;</span>].fillna(<span class="st">&quot;&quot;</span>).<span class="bu">str</span>.fullmatch(<span class="vs">r&quot;CY</span><span class="dv">\d</span><span class="op">{4}</span><span class="vs">&quot;</span>)]</span>
-<span id="cb40-16"><a href></a>annuel.assign(ventes_G<span class="op">=</span>annuel[<span class="st">&quot;val&quot;</span>] <span class="op">/</span> <span class="fl">1e9</span>)[[<span class="st">&quot;frame&quot;</span>, <span class="st">&quot;ventes_G&quot;</span>, <span class="st">&quot;form&quot;</span>, <span class="st">&quot;end&quot;</span>]].tail(<span class="dv">4</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb40-7"><a href></a>fichier <span class="op">=</span> CACHE <span class="op">/</span> <span class="st">&quot;sec_tesla_ventes.parquet&quot;</span></span>
+<span id="cb40-8"><a href></a><span class="cf">if</span> fichier.exists():</span>
+<span id="cb40-9"><a href></a>    brut <span class="op">=</span> pd.read_parquet(fichier)</span>
+<span id="cb40-10"><a href></a><span class="cf">else</span>:</span>
+<span id="cb40-11"><a href></a>    url <span class="op">=</span> <span class="st">&quot;https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json&quot;</span></span>
+<span id="cb40-12"><a href></a>    r <span class="op">=</span> requests.get(url, headers<span class="op">=</span>{<span class="st">&quot;User-Agent&quot;</span>: ua}, timeout<span class="op">=</span><span class="dv">60</span>)</span>
+<span id="cb40-13"><a href></a>    r.raise_for_status()</span>
+<span id="cb40-14"><a href></a>    ventes <span class="op">=</span> r.json()[<span class="st">&quot;facts&quot;</span>][<span class="st">&quot;us-gaap&quot;</span>][<span class="st">&quot;RevenueFromContractWithCustomerExcludingAssessedTax&quot;</span>]</span>
+<span id="cb40-15"><a href></a>    brut <span class="op">=</span> pd.DataFrame(ventes[<span class="st">&quot;units&quot;</span>][<span class="st">&quot;USD&quot;</span>])</span>
+<span id="cb40-16"><a href></a>    brut.to_parquet(fichier)</span>
+<span id="cb40-17"><a href></a>annuel <span class="op">=</span> brut[brut[<span class="st">&quot;frame&quot;</span>].fillna(<span class="st">&quot;&quot;</span>).<span class="bu">str</span>.fullmatch(<span class="vs">r&quot;CY</span><span class="dv">\d</span><span class="op">{4}</span><span class="vs">&quot;</span>)]</span>
+<span id="cb40-18"><a href></a>annuel.assign(ventes_G<span class="op">=</span>annuel[<span class="st">&quot;val&quot;</span>] <span class="op">/</span> <span class="fl">1e9</span>)[[<span class="st">&quot;frame&quot;</span>, <span class="st">&quot;ventes_G&quot;</span>, <span class="st">&quot;form&quot;</span>, <span class="st">&quot;end&quot;</span>]].tail(<span class="dv">4</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
 <div>
 <style scoped>
@@ -2710,7 +2712,7 @@ text-align: right;
 </section>
 <section id="une-clé-dapi-ne-sécrit-jamais-dans-le-code" class="slide level2 scrollable">
 <h2>Une clé d’API ne s’écrit jamais dans le code</h2>
-<div id="b1803230" class="cell" data-execution_count="25">
+<div id="32af2d25" class="cell" data-execution_count="25">
 <div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href></a><span class="im">import</span> os, requests</span>
 <span id="cb41-2"><a href></a></span>
 <span id="cb41-3"><a href></a>cle <span class="op">=</span> os.environ[<span class="st">&quot;FRED_API_KEY&quot;</span>]          <span class="co"># définie dans le terminal, pas ici</span></span>
@@ -2732,7 +2734,7 @@ text-align: right;
 </section>
 <section id="select-from-where-sur-sqlite" class="slide level2 scrollable">
 <h2><code>SELECT … FROM … WHERE</code> sur SQLite</h2>
-<div id="2ce284e6" class="cell" data-execution_count="26">
+<div id="2261b5e7" class="cell" data-execution_count="26">
 <div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href></a><span class="im">import</span> sqlite3</span>
 <span id="cb43-2"><a href></a></span>
 <span id="cb43-3"><a href></a>con <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">&quot;data/strategie.db&quot;</span>)</span>
@@ -2824,7 +2826,7 @@ text-align: right;
 </section>
 <section id="group-by-et-join-agréger-et-relier-dans-la-base" class="slide level2 scrollable">
 <h2><code>GROUP BY</code> et <code>JOIN</code> : agréger et relier dans la base</h2>
-<div id="d878e5bc" class="cell" data-execution_count="27">
+<div id="9885b8f4" class="cell" data-execution_count="27">
 <div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href></a>pd.read_sql(<span class="st">&quot;&quot;&quot;</span></span>
 <span id="cb44-2"><a href></a><span class="st">SELECT e.secteur,</span></span>
 <span id="cb44-3"><a href></a><span class="st">       COUNT(DISTINCT e.ticker)                                      AS n,</span></span>
@@ -2907,7 +2909,7 @@ text-align: right;
 </section>
 <section id="duckdb-du-sql-directement-sur-un-fichier" class="slide level2 scrollable">
 <h2>DuckDB : du SQL directement sur un fichier</h2>
-<div id="29c0e33d" class="cell" data-execution_count="29">
+<div id="3fbea540" class="cell" data-execution_count="29">
 <div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href></a><span class="im">import</span> duckdb</span>
 <span id="cb45-2"><a href></a></span>
 <span id="cb45-3"><a href></a>duckdb.sql(<span class="st">&quot;&quot;&quot;</span></span>
@@ -3045,7 +3047,7 @@ text-align: right;
 </section>
 <section id="se-connecter-et-ranger-son-mot-de-passe" class="slide level2 scrollable">
 <h2>Se connecter, et ranger son mot de passe</h2>
-<div id="e21eaeb1" class="cell" data-execution_count="30">
+<div id="4f91f756" class="cell" data-execution_count="30">
 <div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href></a><span class="im">import</span> wrds</span>
 <span id="cb47-2"><a href></a></span>
 <span id="cb47-3"><a href></a>db <span class="op">=</span> wrds.Connection(wrds_username<span class="op">=</span><span class="st">&quot;votre_identifiant&quot;</span>)   <span class="co"># demande le mot de passe</span></span>
@@ -3062,7 +3064,7 @@ text-align: right;
 </section>
 <section id="explorer-bibliothèques-tables-colonnes" class="slide level2 scrollable">
 <h2>Explorer : bibliothèques, tables, colonnes</h2>
-<div id="a16e4948" class="cell" data-execution_count="31">
+<div id="002f1043" class="cell" data-execution_count="31">
 <div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href></a>db.list_libraries()                     <span class="co"># les bases (« schémas ») auxquelles HEC est abonnée</span></span>
 <span id="cb48-2"><a href></a>db.list_tables(library<span class="op">=</span><span class="st">&quot;comp&quot;</span>)          <span class="co"># les tables de Compustat</span></span>
 <span id="cb48-3"><a href></a>db.describe_table(library<span class="op">=</span><span class="st">&quot;comp&quot;</span>, table<span class="op">=</span><span class="st">&quot;funda&quot;</span>)     <span class="co"># colonnes, types, descriptions</span></span>
@@ -3111,7 +3113,7 @@ text-align: right;
 </section>
 <section id="compustat-comp.funda" class="slide level2 scrollable">
 <h2>Compustat : <code>comp.funda</code></h2>
-<div id="170cc080" class="cell" data-execution_count="32">
+<div id="723c0633" class="cell" data-execution_count="32">
 <div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href></a>funda <span class="op">=</span> db.raw_sql(<span class="st">&quot;&quot;&quot;</span></span>
 <span id="cb49-2"><a href></a><span class="st">    SELECT gvkey, tic, conm, fyear, datadate,</span></span>
 <span id="cb49-3"><a href></a><span class="st">           sale, ni, at, ceq, xrd</span></span>
@@ -3159,7 +3161,7 @@ text-align: right;
 </section>
 <section id="crsp-les-rendements" class="slide level2 scrollable">
 <h2>CRSP : les rendements</h2>
-<div id="dbd08c79" class="cell" data-execution_count="33">
+<div id="e8eadb24" class="cell" data-execution_count="33">
 <div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href></a>msf <span class="op">=</span> db.raw_sql(<span class="st">&quot;&quot;&quot;</span></span>
 <span id="cb50-2"><a href></a><span class="st">    SELECT a.permno, b.ticker, a.date, a.ret, a.prc, a.shrout</span></span>
 <span id="cb50-3"><a href></a><span class="st">    FROM crsp.msf AS a</span></span>
@@ -3198,7 +3200,7 @@ text-align: right;
 </tr>
 <tr class="even">
 <td><strong>Mettre en cache</strong></td>
-<td><code>charger(&quot;compustat_auto&quot;, lambda: db.raw_sql(...))</code> — une requête, une fois</td>
+<td><code>funda = db.raw_sql(...)</code> puis <code>funda.to_parquet(&quot;data/cache/compustat_auto.parquet&quot;)</code> — une requête, une fois</td>
 </tr>
 <tr class="odd">
 <td><strong>Ne pas redistribuer</strong></td>
@@ -3324,7 +3326,7 @@ text-align: right;
 </tr>
 <tr class="odd">
 <td>un fichier en ligne, une fois</td>
-<td><code>charger(&quot;nom&quot;, lambda: pd.read_csv(url, usecols=[...]))</code></td>
+<td><code>if fichier.exists(): pd.read_parquet(fichier)</code>, sinon <code>pd.read_csv(url)</code> puis <code>.to_parquet(fichier)</code></td>
 </tr>
 <tr class="even">
 <td>interroger une API</td>

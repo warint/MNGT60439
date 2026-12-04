@@ -3,6 +3,18 @@
 > **[Ouvrir les diapositives](https://warint.github.io/MNGT60439/seance-02-cours.html)** · source :
 > [`MNGT60439-S02-Cours.qmd`](MNGT60439-S02-Cours.qmd)
 
+## Ouverture : Fondations
+
+> **[Diapositives « Fondations »](https://warint.github.io/MNGT60439/seance-02-fondations.html)** · source :
+> [`MNGT60439-S02-Fondations.qmd`](MNGT60439-S02-Fondations.qmd)
+
+Ce qu'est un langage et comment Python est né ; dix règles de syntaxe ; les objets ; l'anatomie
+d'un DataFrame ; jeu de données, base de données, fichier ; Excel (le produit) et `.xlsx` (le
+format) ; une même table écrite en cinq formats. C'est la reprise en classe du chapitre
+[« Avant de commencer »](https://warint.github.io/MNGT60439/livre/avant-de-commencer.html), lu en pré-séance.
+
+## Le cours
+
 | Partie | Contenu |
 |---|---|
 | 1 | Une manchette à vérifier : « Tesla est vraiment bonne pour l'environnement » |

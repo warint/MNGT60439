@@ -20,7 +20,7 @@ fait venir les données d'un CSV, d'une URL, d'une API, d'une base SQL et de WRD
 | 3 | Sélectionner, filtrer, trier | `[]`, `[[ ]]`, `.loc`, `.iloc`, masques, `isin`, `between`, `query`, `nlargest` | 12 min |
 | 4 | Créer des colonnes ; le ROE qui ment ; pandas 3 | division de colonnes, copie à l'écriture | 10 min |
 | 5 | Résumer par groupe ; les manquants | `groupby().agg()`, `isna` | 8 min |
-| 6 | CSV, URL, cache, paquets | `read_csv` (`sep`, `decimal`, `encoding`, `usecols`), `charger`, `yfinance` | 12 min |
+| 6 | CSV, URL, cache, paquets | `read_csv` (`sep`, `decimal`, `encoding`, `usecols`), le cache `if fichier.exists()`, `yfinance` | 12 min |
 | 7 | Interroger une API | `requests.get`, `params`, `headers`, statut, JSON, pagination, limites de débit, clés | 15 min |
 | 8 | SQL | `sqlite3`, `pd.read_sql`, `GROUP BY`, `JOIN`, `params`, DuckDB | 8 min |
 | 9 | **WRDS** | `wrds.Connection`, `.pgpass`, `list_libraries`, `describe_table`, `raw_sql` ; `comp.funda`, `crsp.msf` | 12 min |

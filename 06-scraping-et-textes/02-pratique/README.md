@@ -13,7 +13,7 @@ les pages et les réponses des modèles sont dans [`donnees/`](donnees/README.md
 
 | Minutes | Étape |
 |---|---|
-| 00–20 | **Collecter** : écrire `lire_vignettes`, boucler sur cinq pages, obtenir un DataFrame ; lire `robots.txt` |
+| 00–20 | **Collecter** : compléter la boucle BeautifulSoup sur cinq pages, obtenir un DataFrame ; lire `robots.txt` |
 | 20–40 | **Coder à la main** : 30 phrases par équipe, chaque membre séparément ; accord et kappa **entre vous**, puis avec les experts |
 | 40–60 | **Comparer à la machine** : accord, kappa et tableau croisé pour chaque modèle et chaque consigne ; lire dix désaccords ; vérifier les extraits |
 | 60–75 | **Utiliser** : la part d'allégations selon chaque mesure, avec son intervalle bootstrap → `sorties/s06_accord.png` |
