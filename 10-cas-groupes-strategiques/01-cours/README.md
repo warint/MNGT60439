@@ -2,13 +2,14 @@
 
 > ✏️ **À compléter par l'enseignant·e.**
 
-**Question :** Dans quel groupe stratégique se situe mon entreprise ? Qui sont mes véritables concurrents ?
+**Question :** Qui sont les véritables concurrents ? Dans un secteur, qui concurrence qui ?
 
 | Partie | Contenu |
 |---|---|
-| 1 | La notion de groupe stratégique |
-| 2 | Classification d'entreprises d'une industrie ou d'un pays (analyse de grappes) |
-| 3 | Choisir les dimensions qui définissent la concurrence |
+| 1 | Le modèle des cinq forces de Porter suppose que la rentabilité est déterminée par des contraintes propres au secteur : tester cette supposition |
+| 2 | Les groupes stratégiques : dans un même secteur, toutes les entreprises ne se concurrencent pas (Ferrari ne concurrence pas Hyundai ou Jeep) ; analyser un secteur pour identifier ses groupes |
+
+**Données :** Compustat – *Company Data* et Compustat – *Segment Sales*.
 
 *Diapositives : à déposer dans ce dossier (PowerPoint, PDF ou Quarto).*
 

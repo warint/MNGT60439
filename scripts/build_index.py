@@ -23,7 +23,7 @@ SEANCES = [
     ("08", "Fusions-acquisitions : acheter chez soi ou à l'étranger ?", "Quelle prime faut-il s'attendre à payer, et comment les actionnaires risquent-ils de réagir ?", "Marie-Ann Betschinger"),
     ("09", "Les alliances", "Qui s'allie avec qui, pour faire quoi et sous quelle forme — participation au capital ou simple contrat ?", "Marie-Ann Betschinger"),
     ("10", "Groupes stratégiques", "Qui sont mes véritables concurrents ?", "Russell Fralich"),
-    ("11", "Rémunération des dirigeants", "Les incitatifs de long terme poussent-ils à la R-D ?", "Russell Fralich"),
+    ("11", "Rémunération des dirigeants", "La rémunération des dirigeants influence-t-elle les choix stratégiques et la performance ?", "Russell Fralich"),
     ("12", "Coaching : le travail individuel", "Vos résultats disent-ils ce que vous croyez ?", "RF, MAB, TW"),
     ("13", "Présentez votre travail en 200 secondes", "Votre question, votre résultat et ses limites, sans diapositives", "RF, MAB, TW"),
 ]

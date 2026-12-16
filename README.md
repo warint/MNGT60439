@@ -37,8 +37,8 @@ autovérification), un **cours** (~90 min) et une **pratique** (~90 min).
 | 07 | [Coaching : la proposition](07-coaching-proposition/README.md) | Votre question tient-elle debout, et votre plan est-il réalisable ? | Les trois | Tables de dix |
 | 08 | [Fusions-acquisitions : acheter chez soi ou à l'étranger ?](08-cas-fusions-acquisitions/README.md) | Quelle prime faut-il s'attendre à payer, et comment les actionnaires risquent-ils de réagir ? | Marie-Ann Betschinger | Cas + partie appliquée |
 | 09 | [Les alliances](09-cas-alliances/README.md) | Qui s'allie avec qui, pour faire quoi et sous quelle forme — participation au capital ou simple contrat ? | Marie-Ann Betschinger | Partie appliquée |
-| 10 | [Groupes stratégiques](10-cas-groupes-strategiques/README.md) | Qui sont mes véritables concurrents ? | Russell Fralich | Article + cas |
-| 11 | [Rémunération des dirigeants](11-cas-remuneration-dirigeants/README.md) | Les incitatifs de long terme poussent-ils à la R-D ? | Russell Fralich | Article + cas |
+| 10 | [Groupes stratégiques](10-cas-groupes-strategiques/README.md) | Qui sont mes véritables concurrents ? | Russell Fralich | Partie appliquée |
+| 11 | [Rémunération des dirigeants](11-cas-remuneration-dirigeants/README.md) | La rémunération des dirigeants influence-t-elle les choix stratégiques et la performance ? | Russell Fralich | Partie appliquée |
 | 12 | [Coaching : le travail individuel](12-coaching-travail-individuel/README.md) | Vos résultats disent-ils ce que vous croyez ? | Les trois | Coaching |
 | 13 | [Présentez votre travail en 200 secondes](13-presentations-orales/README.md) | Votre question, votre résultat et ses limites, sans diapositives | Les trois | Oraux |
 

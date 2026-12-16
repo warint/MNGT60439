@@ -4,9 +4,9 @@
 
 | | Avant le cours | Durée |
 |---|---|---|
-| **1** | Lire le **cas** : *titre, collection (Harvard Business Publishing, Ivey Publishing…), numéro de produit* | 60–90 min |
-| **2** | Lire l'**article** de recherche associé | 45–60 min |
-| **3** | Répondre aux questions de préparation | 30 min |
+| **1** | Répondre aux questions de préparation | 30 min |
+
+Il n'y a **pas de lecture obligatoire**. Lecture supplémentaire : [README de la séance](../README.md#lectures).
 
 ### Questions de préparation
 
@@ -14,8 +14,8 @@
 2. *…*
 3. *…*
 
-### Données ou ressources complémentaires (facultatif)
+### Données
 
-*Dépôts de données, rapports, bases (p. ex. Harvard Dataverse, ICPSR, rapports annuels, SEC EDGAR).*
+Compustat – North America – *Fundamentals Annual* et Execucomp – *Annual Compensation*.
 
 [← Retour à la séance 11](../README.md)

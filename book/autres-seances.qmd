@@ -17,8 +17,8 @@ déjà faire.
 | 07 · Coaching : la proposition | Votre question tient-elle debout, et votre plan est-il réalisable ? | Tables de dix, un·e enseignant·e par table | Tout, et d'abord l'importation (chapitre 3) |
 | 08 · Fusions-acquisitions : acheter chez soi ou à l'étranger ? | Quelle prime faut-il s'attendre à payer, et comment les actionnaires risquent-ils de réagir ? | Prime payée ; étude d'événement sur un échantillon [@mackinlay1997] ; test du RAC moyen ; régression | Modèle de marché et rendements anormaux (chapitre 4) ; tests et régression (chapitre 5) |
 | 09 · Les alliances | Qui s'allie avec qui, pour faire quoi et sous quelle forme — participation au capital ou simple contrat ? | Description de bases d'annonces ; participation au capital ou contrat | Importer, regrouper, représenter (chapitres 3 à 5) |
-| 10 · Groupes stratégiques | Qui sont mes véritables concurrents ? | Analyse de grappes | Écart à la moyenne du secteur (chapitre 4) |
-| 11 · Rémunération des dirigeants | Les incitatifs de long terme poussent-ils à la R-D ? | Panel : effets fixes et aléatoires ; endogénéité | Panel et effets fixes (chapitre 5) |
+| 10 · Groupes stratégiques | Qui sont mes véritables concurrents ? | Test de l'hypothèse des cinq forces ; analyse de grappes | Écart à la moyenne du secteur (chapitre 4) |
+| 11 · Rémunération des dirigeants | La rémunération des dirigeants influence-t-elle les choix stratégiques et la performance ? | Panel : effets fixes et aléatoires ; endogénéité | Panel et effets fixes (chapitre 5) |
 | 12 · Coaching : le travail individuel | Vos résultats disent-ils ce que vous croyez ? | Coaching | Tout |
 | 13 · Présentez votre travail en 200 secondes | Votre question, votre résultat et ses limites, sans diapositives | — | Tout |
 

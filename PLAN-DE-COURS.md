@@ -62,8 +62,8 @@ Le cours se déroule en quatre temps :
 | 07 | Coaching : la proposition | RF, MAB, TW | Tables de dix étudiant·es, un·e enseignant·e par table | — |
 | 08 | Fusions-acquisitions : acheter chez soi ou à l'étranger ? Primes payées et création de valeur pour les actionnaires | MAB | Prime payée et étude d'événement sur un échantillon (SDC/LSEG, CRSP) ; test du RAC moyen ; régression | Moeller et Schlingemann (2005) |
 | 09 | Les alliances | MAB | Description de bases d'annonces (SDC/LSEG, *Capital IQ – Key Developments*) ; participation au capital ou contrat | — |
-| 10 | Groupes stratégiques | RF | Analyse de grappes | *à compléter* |
-| 11 | Rémunération des dirigeants et R-D | RF | Panel : effets fixes et aléatoires ; endogénéité | *à compléter* |
+| 10 | Groupes stratégiques : qui sont mes véritables concurrents ? | RF | Test de l'hypothèse des cinq forces ; analyse de grappes (Compustat – *Company Data*, *Segment Sales*) | Whittington et al., ch. 4 et 13 |
+| 11 | Rémunération des dirigeants et décisions stratégiques | RF | Panel de PDG américains (Compustat – *Fundamentals Annual*, Execucomp) : effets fixes et aléatoires ; endogénéité | — |
 | 12 | Coaching : le travail individuel | RF, MAB, TW | Résultats, méthode ; préparation de l'oral | — |
 | 13 | Présentez votre travail en 200 secondes | RF, MAB, TW | 200 secondes par personne, sans diapositives | — |
 
@@ -110,7 +110,10 @@ individuel, oui (fichier de code). L'accès à WRDS passe par l'abonnement de HE
 - Eccles, R. G., Lanes, K. L. et Wilson, T. C. (1999). Are You Paying Too Much for That Acquisition? *Harvard Business Review*, 77(4). <https://hbsp.harvard.edu/tu/b4fb13cc>
 - Ertug, G., Cuypers, I. R. P., Dow, D. et Edman, J. (2024). The Effect of Nationalism on Governance Choices in Cross-Border Collaborations. *Journal of Management*, 50(7), 2597–2640. <https://doi.org/10.1177/01492063231172757>
 - Fieberg, C., Lopatta, K., Tammen, T. et Tideman, S. A. (2021). Political affinity and investors' response to the acquisition premium in cross-border M&A transactions — A moderation analysis. *Strategic Management Journal*, 42(13), 2477–2492. <https://doi.org/10.1002/smj.3325>
+- Fiegenbaum, A. et Thomas, H. (1990). Strategic groups and performance: The U.S. insurance industry, 1970–84. *Strategic Management Journal*, 11(3), 197–215. <https://doi.org/10.1002/smj.4250110303>
+- Fralich, R. et Bitektine, A. (2020). “Invincibles” and “invisibles”: CEO status and the ‘Matthew effect’ in strategic decision-making. *Long Range Planning*, 53, 101887. <https://doi.org/10.1016/j.lrp.2019.05.007>
 - Kengelbach, J. et al. (2023). *Bold Moves for Dealmakers in Volatile Markets*. 2023 M&A Report. Boston Consulting Group.
+- Ketchen, D. J. et Shook, C. L. (1996). The application of cluster analysis in strategic management research: An analysis and critique. *Strategic Management Journal*, 17(6), 441–458. <https://doi.org/10.1002/(SICI)1097-0266(199606)17:6%3C441::AID-SMJ819%3E3.0.CO;2-G>
 - MacKinlay, A. C. (1997). Event Studies in Economics and Finance. *Journal of Economic Literature*, 35(1), 13–39.
 - McKinney, W. (2010). Data Structures for Statistical Computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61. <https://doi.org/10.25080/Majora-92bf1922-00a>
 - McKinney, W. (2022). *Python for Data Analysis* (3ᵉ éd.). O'Reilly. Accès libre : <https://wesmckinney.com/book/>
@@ -120,6 +123,6 @@ individuel, oui (fichier de code). L'accès à WRDS passe par l'abonnement de HE
 - Porter, M. E. (2008). The Five Competitive Forces That Shape Strategy. *Harvard Business Review*, 86(1), 78–93.
 - Teodorescu, M. (2017). *Machine Learning Methods for Strategy Research*. Harvard Business School Research Paper No. 18-011.
 - Wasserstein, R. L. et Lazar, N. A. (2016). The ASA Statement on p-Values. *The American Statistician*, 70(2), 129–133. <https://doi.org/10.1080/00031305.2016.1154108>
-- Whittington, R. et al. *Stratégique*. Pearson. Chapitre sur les fusions, acquisitions et partenariats.
+- Whittington, R. et al. *Stratégique*. Pearson. Chapitre 4 : L'analyse de l'industrie ; chapitre 13 : L'évaluation des stratégies ; chapitre sur les fusions, acquisitions et partenariats.
 - Wickham, H. (2014). Tidy Data. *Journal of Statistical Software*, 59(10), 1–23. <https://doi.org/10.18637/jss.v059.i10>
 - Wiedemann, M., zu Knyphausen-Aufseß, D. et Ippendorf, N. (2025). Revisiting Shimizu et al. (2004): What do we know and what should we know about cross-border mergers and acquisitions? *Review of Managerial Science*, 19(8), 2373–2421. <https://doi.org/10.1007/s11846-024-00813-6>

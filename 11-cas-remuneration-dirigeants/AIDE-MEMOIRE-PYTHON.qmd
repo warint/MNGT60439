@@ -525,8 +525,9 @@ variable produite contient une erreur de mesure : dites-le quand vous l'utilisez
 
 ## Obtenir les données de la séance : rémunération et R-D
 
-La question — les incitatifs de long terme poussent-ils à la R-D ? — demande un panel
-entreprise × année qui réunit la rémunération du dirigeant et la R-D de l'entreprise.
+La question — la rémunération des dirigeants influence-t-elle les choix stratégiques et la
+performance ? — demande un panel entreprise × année qui réunit la rémunération du dirigeant
+(Execucomp) et les comptes de l'entreprise (Compustat). L'exemple porte sur un de ces choix, la R-D.
 
 ### La rémunération : ExecuComp, par WRDS
 
