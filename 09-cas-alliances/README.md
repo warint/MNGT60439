@@ -1,6 +1,6 @@
-# Séance 09 — Les alliances : ce que font les entreprises, et comment on les perçoit
+# Séance 09 — Les alliances
 
-> **Avec qui s'allier, sous quelle forme — et qu'en pensent ceux qui regardent ?**
+> **Qui s'allie avec qui, pour faire quoi et sous quelle forme — participation au capital ou simple contrat ?**
 
 > 📄 **[Aide-mémoire Python de la séance](https://warint.github.io/MNGT60439/aide-memoire-09.pdf)** (PDF) — source : [`AIDE-MEMOIRE-PYTHON.qmd`](AIDE-MEMOIRE-PYTHON.qmd)
 
@@ -10,75 +10,59 @@ MNGT 60439 — Données et stratégie : enjeux locaux et mondiaux
 
 ---
 
-## Les deux cas
+## Le sujet
 
-**Partie 1 — Ce que les entreprises font.** Avec sa
-[Stratégie québécoise pour la valorisation des minéraux critiques et stratégiques 2025-2031](https://www.quebec.ca/gouvernement/ministeres-organismes/ressources-naturelles-forets/publications/strategie-quebecoise-valorisation-mineraux-critiques-strategiques),
-le gouvernement veut faire du Québec une plaque tournante des minéraux critiques et
-stratégiques et, pour cela, renforcer les partenariats étrangers (orientation 4). Mais **avec
-qui s'allier, et sous quelle forme** ? L'échec de Northvolt invite à la prudence. Avant de
-répondre, il faut regarder ce qui s'est passé dans le monde : les alliances annoncées dans les
-batteries et les minéraux critiques.
-
-**Partie 2 — Comment les alliances sont perçues.** Louis Vuitton × Supreme (2017) : une maison
-de luxe s'allie à une marque de rue pour gagner en jeunesse et en créativité, au risque de
-diluer son héritage et son exclusivité. **Le public y voit-il de l'innovation ou une perte
-d'authenticité, et qu'est-ce qui fait pencher la balance ?** La perception se lit dans des
-commentaires en ligne (archives Reddit), extraits à l'avance.
-
-> Contenu à confirmer par l'enseignante : le choix des cas dépend des données disponibles
-> (nombre d'alliances dans SDC), et la partie 2 suppose la séance 6.
+Les alliances internationales : **qui s'allie avec qui, pour faire quoi et sous quelle forme ?**
+Quand une entreprise devrait-elle prendre une **participation au capital** plutôt que de
+collaborer **par simple contrat** ?
 
 ## Objectifs
 
 À la fin de la séance, vous saurez :
 
-- décrire, à partir d'une base d'annonces d'alliances, **qui s'allie avec qui**, à quelle étape
-  de la chaîne de valeur, sous quelle forme et à quel moment ;
+- décrire, à partir d'une base d'annonces d'alliances, **qui s'allie avec qui**, pour quelle
+  activité et sous quelle forme ;
+- comparer les alliances avec participation au capital et les alliances contractuelles, et dire
+  dans quelles situations chaque forme est la plus fréquente ;
 - tirer d'un graphique **un constat et son implication**, et repérer un constat qui surprend ;
-- dire ce qu'une base d'annonces permet de retenir et ce qu'on ne doit pas en conclure — SDC
-  enregistre des annonces, pas des résultats, et sa couverture est inégale — et quelles
-  données il faudrait assembler ensuite ;
-- classer les mêmes textes de deux façons, par un **dictionnaire de mots** puis par un **modèle
-  de langage**, comparer les résultats et analyser les désaccords ;
-- nommer d'autres façons d'évaluer une alliance, les données qu'elles demandent, et ce que les
-  données ne révèlent pas.
+- dire ce qu'une base d'annonces permet de retenir et ce qu'on ne doit pas en conclure : elle
+  enregistre des annonces, pas des résultats, et sa couverture est inégale.
 
 ## Thèmes
 
-- Les alliances comme choix stratégique : partenaire, forme, étape de la chaîne de valeur, moment
-- Les bases de données : SDC/LSEG (alliances et coentreprises), *Key Developments* de Capital IQ ; leurs limites et les alternatives
-- Les tendances mondiales dans les batteries et les minéraux critiques
-- La perception d'une alliance par le texte : dictionnaire et IA générative
+- Les alliances internationales comme choix stratégique : partenaire, activité, forme
+- La forme de l'alliance : participation au capital ou contrat
+- Les bases de données : SDC/LSEG ; *Capital IQ – Key Developments* (S&P Global Market Intelligence) ; leurs limites
 
 ## Déroulement
 
 | Temps | Quand | Quoi | Où |
 |---|---|---|---|
-| **Pré-séance** | Avant le cours | Lire la Stratégie québécoise (orientation 4) et le cas ; préparer les questions | [`00-pre-seance/`](00-pre-seance/README.md) |
-| **Partie 1** (~90 min) | En classe | Ce que les entreprises font : les alliances dans les batteries et les minéraux critiques | [`01-cours/`](01-cours/README.md) |
-| **Partie 2** (~90 min) | En classe | Comment les alliances sont perçues : Louis Vuitton × Supreme | [`02-pratique/`](02-pratique/README.md) |
+| **Pré-séance** | Avant le cours | Préparer les questions ; lectures supplémentaires au choix | [`00-pre-seance/`](00-pre-seance/README.md) |
+| **Cours** (~90 min) | En classe | Les alliances internationales : qui, pour faire quoi, sous quelle forme ; les bases de données | [`01-cours/`](01-cours/README.md) |
+| **Pratique** (~90 min) | En classe | Participation au capital ou contrat : partie appliquée, en équipes de trois ; présentations ; débat | [`02-pratique/`](02-pratique/README.md) |
 
 ## Présentation de cas pratique
 
-À la fin de la partie 1, chaque **équipe de trois** présente en **deux minutes** ses trois
+En fin de pratique, chaque **équipe de trois** présente en **deux minutes** ses trois
 diapositives — « un graphique, un constat et son implication » —, dont un **constat surprise**
 obligatoire, et les prochaines étapes.
 Note de 3 (correct), 4 (très bon) ou 5 (excellent) ; les six meilleures notes de la session
 comptent pour 30 % — voir [`EVALUATION.md`](../EVALUATION.md).
 
-## Références clés
+## Lectures
 
-- Gouvernement du Québec (2025). *Stratégie québécoise pour la valorisation des minéraux critiques et stratégiques 2025-2031*.
-- *Article de recherche sur les alliances — à compléter.*
+**Obligatoire** : aucune.
+
+**Supplémentaires**
+
+- Whittington, R. et al. *Stratégique*. Pearson. Chapitre sur les fusions, acquisitions et partenariats.
+- Ertug, G., Cuypers, I. R. P., Dow, D. et Edman, J. (2024). The Effect of Nationalism on Governance Choices in Cross-Border Collaborations. *Journal of Management*, 50(7), 2597–2640. <https://doi.org/10.1177/01492063231172757>
 
 ## Lien avec les séances Python
 
-La partie 1 applique les outils des séances 03 à 05 — importer un fichier exporté d'une base,
-regrouper, compter, représenter (galerie PyStatlas) — et prolonge le cas Tesla des séances
-précédentes. La partie 2 reprend la séance 06 : un dictionnaire, puis la fonction
-`classer(texte)`, et la comparaison des deux mesures. Les émissions de carbone et les
-allégations environnementales, déjà traitées aux séances 03 et 06, ne sont pas reprises ici.
+La séance applique les outils des séances 03 à 05 : importer un fichier exporté d'une base,
+regrouper, compter, représenter (galerie PyStatlas), puis comparer des groupes.
 
 ---
 

@@ -100,7 +100,7 @@ _n_oui = int(_t["expert"].sum())
 ### La stratégie
 
 - Ce qu'une entreprise **écrit** — rapport annuel, communiqué, site web — est une trace de sa stratégie
-- Séparer l'entreprise qui **parle** d'environnement de celle qui **affirme** quelque chose : la même démarche — dictionnaire, puis modèle de langage — servira au cas sur les alliances (séance 9)
+- Séparer l'entreprise qui **parle** d'environnement de celle qui **affirme** quelque chose : la même démarche — dictionnaire, puis modèle de langage — peut servir à votre travail individuel
 
 ::::
 
@@ -147,7 +147,7 @@ la lecture de milliers de phrases à une machine ?**
 
 ::: {.muted}
 Savoir si celles qui affirment le plus sont celles qui polluent le moins est une autre question.
-Aujourd'hui, on construit la mesure ; la séance 9 la réutilisera sur d'autres textes.
+Aujourd'hui, on construit la mesure ; vous pourrez la réutiliser sur d'autres textes.
 :::
 
 ## Deux problèmes, deux moitiés de séance {.scrollable}

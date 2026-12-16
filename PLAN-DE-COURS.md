@@ -60,8 +60,8 @@ Le cours se déroule en quatre temps :
 | 05 | Statistiques et régression | TW | Intervalles de confiance, tests, corrélation, MCO ; **données de panel et effets fixes** | Wasserstein et Lazar (2016) ; Miller et Bamberger (2016) |
 | 06 | Web scraping et analyse de textes par LLM | TW | `requests`, BeautifulSoup, règles d'accès ; classer et extraire avec un modèle de langage ; valider | *voir le chapitre 6 du livre* |
 | 07 | Coaching : la proposition | RF, MAB, TW | Tables de dix étudiant·es, un·e enseignant·e par table | — |
-| 08 | Fusions-acquisitions : acheter au pays ou à l'étranger ? | MAB | Étude d'événement sur un échantillon (SDC/LSEG, CRSP) ; test du RAC moyen ; régression ; prix payé | MacKinlay (1997) ; *à compléter* |
-| 09 | Les alliances : ce que font les entreprises, comment on les perçoit | MAB | Description d'une base d'annonces (SDC/LSEG) ; classement de textes par dictionnaire et par LLM | Gouvernement du Québec (2025) ; *à compléter* |
+| 08 | Fusions-acquisitions : acheter chez soi ou à l'étranger ? Primes payées et création de valeur pour les actionnaires | MAB | Prime payée et étude d'événement sur un échantillon (SDC/LSEG, CRSP) ; test du RAC moyen ; régression | Moeller et Schlingemann (2005) |
+| 09 | Les alliances | MAB | Description de bases d'annonces (SDC/LSEG, *Capital IQ – Key Developments*) ; participation au capital ou contrat | — |
 | 10 | Groupes stratégiques | RF | Analyse de grappes | *à compléter* |
 | 11 | Rémunération des dirigeants et R-D | RF | Panel : effets fixes et aléatoires ; endogénéité | *à compléter* |
 | 12 | Coaching : le travail individuel | RF, MAB, TW | Résultats, méthode ; préparation de l'oral | — |
@@ -104,15 +104,22 @@ individuel, oui (fichier de code). L'accès à WRDS passe par l'abonnement de HE
 ## 8. Références
 
 - Anscombe, F. J. (1973). Graphs in Statistical Analysis. *The American Statistician*, 27(1), 17–21. <https://doi.org/10.1080/00031305.1973.10478966>
+- Bertrand, O., Betschinger, M.-A. et Settles, A. (2016). The relevance of political affinity for the initial acquisition premium in cross-border acquisitions. *Strategic Management Journal*, 37(10), 2071–2091. <https://doi.org/10.1002/smj.2438>
 - Bosma, B. et van Witteloostuijn, A. (2024). Machine Learning in International Business. *Journal of International Business Studies*, 55(6), 676–702. <https://doi.org/10.1057/s41267-024-00687-6>
 - Cleveland, W. S. et McGill, R. (1984). Graphical Perception. *Journal of the American Statistical Association*, 79(387), 531–554. <https://doi.org/10.1080/01621459.1984.10478080>
+- Eccles, R. G., Lanes, K. L. et Wilson, T. C. (1999). Are You Paying Too Much for That Acquisition? *Harvard Business Review*, 77(4). <https://hbsp.harvard.edu/tu/b4fb13cc>
+- Ertug, G., Cuypers, I. R. P., Dow, D. et Edman, J. (2024). The Effect of Nationalism on Governance Choices in Cross-Border Collaborations. *Journal of Management*, 50(7), 2597–2640. <https://doi.org/10.1177/01492063231172757>
+- Fieberg, C., Lopatta, K., Tammen, T. et Tideman, S. A. (2021). Political affinity and investors' response to the acquisition premium in cross-border M&A transactions — A moderation analysis. *Strategic Management Journal*, 42(13), 2477–2492. <https://doi.org/10.1002/smj.3325>
 - Kengelbach, J. et al. (2023). *Bold Moves for Dealmakers in Volatile Markets*. 2023 M&A Report. Boston Consulting Group.
 - MacKinlay, A. C. (1997). Event Studies in Economics and Finance. *Journal of Economic Literature*, 35(1), 13–39.
 - McKinney, W. (2010). Data Structures for Statistical Computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61. <https://doi.org/10.25080/Majora-92bf1922-00a>
 - McKinney, W. (2022). *Python for Data Analysis* (3ᵉ éd.). O'Reilly. Accès libre : <https://wesmckinney.com/book/>
 - Miller, C. C. et Bamberger, P. (2016). Exploring Emergent and Poorly Understood Phenomena in the Strangest of Places. *Academy of Management Discoveries*, 2(4), 313–319. <https://doi.org/10.5465/amd.2016.0115>
 - Miller, D. (2007). Paradigm Prison, or In Praise of Atheoretic Research. *Strategic Organization*, 5(2), 177–184. <https://doi.org/10.1177/1476127007077558>
+- Moeller, S. B. et Schlingemann, F. P. (2005). Global diversification and bidder gains: A comparison between cross-border and domestic acquisitions. *Journal of Banking & Finance*, 29(3), 533–564. <https://www.sciencedirect.com/science/article/pii/S0378426604000470>
 - Porter, M. E. (2008). The Five Competitive Forces That Shape Strategy. *Harvard Business Review*, 86(1), 78–93.
 - Teodorescu, M. (2017). *Machine Learning Methods for Strategy Research*. Harvard Business School Research Paper No. 18-011.
 - Wasserstein, R. L. et Lazar, N. A. (2016). The ASA Statement on p-Values. *The American Statistician*, 70(2), 129–133. <https://doi.org/10.1080/00031305.2016.1154108>
+- Whittington, R. et al. *Stratégique*. Pearson. Chapitre sur les fusions, acquisitions et partenariats.
 - Wickham, H. (2014). Tidy Data. *Journal of Statistical Software*, 59(10), 1–23. <https://doi.org/10.18637/jss.v059.i10>
+- Wiedemann, M., zu Knyphausen-Aufseß, D. et Ippendorf, N. (2025). Revisiting Shimizu et al. (2004): What do we know and what should we know about cross-border mergers and acquisitions? *Review of Managerial Science*, 19(8), 2373–2421. <https://doi.org/10.1007/s11846-024-00813-6>

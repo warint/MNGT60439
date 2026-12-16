@@ -4,21 +4,20 @@
 
 | | Avant le cours | Durée |
 |---|---|---|
-| **1** | Lire l'orientation 4 (partenariats étrangers) de la [Stratégie québécoise pour la valorisation des minéraux critiques et stratégiques 2025-2031](https://www.quebec.ca/gouvernement/ministeres-organismes/ressources-naturelles-forets/publications/strategie-quebecoise-valorisation-mineraux-critiques-strategiques) | 30 min |
-| **2** | Lire le **cas** Louis Vuitton × Supreme (*document à déposer*) | 20 min |
-| **3** | Lire l'**article** de recherche associé (*à compléter*) | 45–60 min |
-| **4** | Revoir la [séance 6](../../06-scraping-et-textes/README.md) : dictionnaire, `classer(texte)`, validation | 20 min |
-| **5** | Répondre aux questions de préparation | 20 min |
+| **1** | Répondre aux questions de préparation | 20 min |
+| **2** | Revoir les regroupements et les graphiques : [séance 3](../../03-dataframe-et-import/README.md), [séance 4](../../04-manipuler-et-representer/README.md) et [aide-mémoire de la séance](https://warint.github.io/MNGT60439/aide-memoire-09.pdf) | 30 min |
+
+Il n'y a **pas de lecture obligatoire**. Lectures supplémentaires : [README de la séance](../README.md#lectures).
 
 ### Questions de préparation
 
-1. Le Québec veut renforcer ses partenariats étrangers dans les minéraux critiques. Avec quel type de partenaire, et sous quelle forme (coentreprise, alliance contractuelle, prise de participation) ? Que retenez-vous de l'échec de Northvolt ?
-2. Une base de données qui enregistre des **annonces** d'alliances : que permet-elle de savoir, et que ne dit-elle pas ?
-3. Louis Vuitton × Supreme : innovation ou perte d'authenticité ? Quels mots, dans un commentaire, trahiraient l'une ou l'autre lecture ?
+1. Choisissez une alliance internationale que vous connaissez : qui sont les partenaires, pour faire quoi, et sous quelle forme ?
+2. Quand une entreprise devrait-elle prendre une participation au capital plutôt que de collaborer par simple contrat ? Donnez un argument dans chaque sens.
+3. Une base de données qui enregistre des **annonces** d'alliances : que permet-elle de savoir, et que ne dit-elle pas ?
 
 ### Données
 
-Les données d'alliances (SDC/LSEG, éventuellement *Key Developments* de Capital IQ) et les
-commentaires en ligne sont **fournis déjà extraits** pour la séance.
+Les données d'alliances (SDC/LSEG et *Capital IQ – Key Developments*) sont **fournies déjà
+extraites** pour la séance.
 
 [← Retour à la séance 09](../README.md)

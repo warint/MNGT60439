@@ -2,7 +2,7 @@
 
 > ✏️ **À compléter par l'enseignante** : fichier de départ commenté et données.
 
-**Question :** *Notre entreprise doit-elle craindre une « pénalité de la frontière » ?*
+**Question :** *Cible nationale ou cible étrangère : quelle prime notre entreprise devrait-elle s'attendre à payer, et comment ses actionnaires risquent-ils de réagir ?*
 
 En **équipes de trois**. Un fichier Python commenté, que l'on peut suivre seul·e, guide chaque
 étape (*à déposer dans `starter/`*, sur le modèle des séances 2 à 6 : cellules `# %%`, exécutées
@@ -12,10 +12,10 @@ une à une dans VS Code). Les données de F&A et de CRSP sont fournies **déjà 
 | Minutes | Étape |
 |---|---|
 | 00–15 | **Apparier** : les opérations (SDC/LSEG) et les rendements (CRSP) ; combien d'opérations survivent à la fusion des deux tables ? |
-| 15–30 | **Calculer** les RAC de chaque acquéreur (modèle de marché, fenêtres fixées d'avance) |
-| 30–40 | **Tester** le RAC moyen : toutes les opérations, puis domestiques contre transfrontalières |
-| 40–55 | **Régresser** : le RAC sur l'indicatrice « transfrontalière », seule ; puis avec les caractéristiques de la transaction, de l'acquéreur et de la cible |
-| 55–65 | **Le prix payé** : le prendre comme variable dépendante ; comparer les deux régressions — la pénalité liée à la frontière passe-t-elle en partie par le prix ? |
+| 15–30 | **La prime payée** : la comparer entre cibles nationales et étrangères ; puis la régresser sur l'indicatrice « transfrontalière », avec les caractéristiques de la transaction, de l'acquéreur et de la cible |
+| 30–45 | **Calculer** les RAC de chaque acquéreur (modèle de marché, fenêtres fixées d'avance) et **tester** le RAC moyen : toutes les opérations, puis nationales contre transfrontalières |
+| 45–55 | **Régresser** le RAC sur l'indicatrice « transfrontalière », seule, puis avec les mêmes caractéristiques |
+| 55–65 | **Relier les deux** : ajouter la prime à la régression du RAC — comment les actionnaires réagissent-ils à une prime plus élevée ? |
 | 65–80 | **Présenter** : deux minutes par équipe, la recommandation à l'entreprise du scénario |
 | 80–90 | **Débattre** : ce que les données disent, ce qu'elles ne disent pas, les prochaines étapes |
 

@@ -2,14 +2,14 @@
 
 > ✏️ **À compléter par l'enseignante.**
 
-**Question :** Quand une entreprise américaine achète à l'étranger plutôt qu'aux États-Unis, ses actionnaires y gagnent-ils autant ?
+**Question :** Quelle prime faut-il s'attendre à payer, et comment les actionnaires risquent-ils de réagir ?
 
 | Partie | Contenu |
 |---|---|
-| 1 | Le cas : quatre F&A récentes d'un même secteur, par des acquéreurs américains — deux cibles à l'étranger, deux aux États-Unis — et des réactions boursières différentes |
-| 2 | Le scénario : l'équipe de développement corporatif d'une entreprise cotée hésite entre une cible domestique et une cible étrangère |
-| 3 | Les bases de données : SDC/LSEG M&A et Orbis M&A (les opérations) ; CRSP par WRDS (les cours) |
-| 4 | La démarche : de l'anecdote à l'échantillon — RAC, test du RAC moyen, régression, prix payé |
+| 1 | Le scénario : l'équipe de développement corporatif d'une entreprise cotée fictive hésite entre une cible nationale et une cible étrangère ; la direction entend des avis contradictoires |
+| 2 | Ce que dit la recherche : Moeller et Schlingemann (2005) |
+| 3 | Les bases de données : SDC/LSEG (les opérations et les primes) ; CRSP par WRDS (les cours) |
+| 4 | La démarche : de l'anecdote à l'échantillon — prime payée, RAC, test du RAC moyen, régression |
 
 L'étude d'événement elle-même (modèle de marché, rendements anormaux, RAC) a été introduite à
 la [séance 4](../../04-manipuler-et-representer/README.md) ; elle n'est que rappelée ici.

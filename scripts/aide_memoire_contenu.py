@@ -169,8 +169,8 @@ d'environnement — `os.environ["MA_CLE"]` — et ne l'écrivez jamais dans le f
 DONNEES["08"] = r'''
 ## Obtenir les données de la séance : des opérations, et un rendement anormal pour chacune
 
-La question du cas — acheter à l'étranger rapporte-t-il autant aux actionnaires de l'acquéreur
-qu'acheter au pays ? — demande deux tables : les **opérations** (qui achète qui, quand, où est la
+Les questions du cas — quelle prime s'attendre à payer, et comment les actionnaires de
+l'acquéreur risquent-ils de réagir, selon que la cible est nationale ou étrangère ? — demandent deux tables : les **opérations** (qui achète qui, quand, où est la
 cible) et les **rendements** boursiers des acquéreurs. En séance, elles viennent de SDC/LSEG et
 de CRSP, déjà téléchargées. L'exemple ci-dessous fait la même chose en petit, avec quatre
 opérations du secteur des semi-conducteurs et Yahoo Finance.
@@ -229,8 +229,8 @@ print(modele.params.round(4))                            # l'écart lié à la f
 
 **Quatre opérations ne prouvent rien** : c'est l'anecdote que la séance demande de dépasser.
 Avec l'échantillon de la séance, la même régression reçoit des contrôles — taille relative, mode
-de paiement, secteur — puis on prend le **prix payé** (la prime) comme variable dépendante, pour
-voir si la pénalité liée à la frontière passe en partie par lui :
+de paiement, secteur. On prend aussi la **prime payée** comme variable dépendante (`m3`), puis on
+l'ajoute à la régression du RAC (`m4`) pour voir comment les actionnaires y réagissent :
 
 ```python
 # non exécuté ici : `echantillon` est la table de la séance (SDC/LSEG appariée à CRSP)
@@ -245,7 +245,7 @@ m4 = smf.ols("rac ~ transfrontaliere + prime + taille_relative + C(paiement) + C
 
 ### 4. Les vraies sources
 
-SDC/LSEG et Orbis M&A sont des bases commerciales, consultées par la bibliothèque : on en
+SDC/LSEG est une base commerciale, consultée par la bibliothèque : on en
 exporte un fichier Excel ou CSV, lu avec `pd.read_excel` ou `pd.read_csv`. CRSP s'interroge par
 WRDS (séance 3) et conserve les titres retirés de la cote, que Yahoo Finance perd. L'appariement
 des deux tables se fait par un identifiant commun (CUSIP, puis PERMNO) — jamais par le nom de
@@ -256,22 +256,17 @@ performance de l'opération.
 '''
 
 DONNEES["09"] = r'''
-## Obtenir les données de la séance : des annonces d'alliances, et des commentaires
+## Obtenir les données de la séance : des annonces d'alliances
 
-La séance a deux parties, donc deux sortes de données : une base d'**annonces d'alliances**
-(ce que les entreprises font) et des **commentaires en ligne** (comment une alliance est perçue).
-
-### Partie 1 — une base d'annonces : qui s'allie avec qui ?
-
-SDC/LSEG (alliances et coentreprises) et les *Key Developments* de Capital IQ sont des bases
-commerciales : on y filtre un secteur, on exporte un fichier, et le travail commence. En séance,
-le fichier est fourni.
+Qui s'allie avec qui, pour faire quoi et sous quelle forme ? SDC/LSEG et *Capital IQ – Key
+Developments* (S&P Global Market Intelligence) sont des bases commerciales : on y filtre des
+annonces, on exporte un fichier, et le travail commence. En séance, le fichier est fourni.
 
 ```python
 # non exécuté ici : le nom du fichier et des colonnes dépend de l'export
 import pandas as pd
 
-alliances = pd.read_excel("donnees/alliances_batteries.xlsx", parse_dates=["date_annonce"])
+alliances = pd.read_excel("donnees/alliances.xlsx", parse_dates=["date_annonce"])
 print(alliances.shape)
 print(alliances.isna().mean().round(2))                  # ce que la base ne renseigne pas
 ```
@@ -286,68 +281,23 @@ alliances = pd.DataFrame({
     "annee":      [2019, 2021, 2021, 2022, 2023, 2023],
     "pays_a":     ["Canada", "Canada", "États-Unis", "Allemagne", "Canada", "Corée du Sud"],
     "pays_b":     ["Corée du Sud", "États-Unis", "Japon", "Suède", "Allemagne", "États-Unis"],
-    "etape":      ["cellules", "extraction", "cellules", "cellules", "raffinage", "cathodes"],
-    "forme":      ["coentreprise", "contrat", "coentreprise", "participation", "contrat", "coentreprise"],
+    "activite":   ["production", "R-D", "production", "production", "commercialisation", "R-D"],
+    "forme":      ["participation", "contrat", "participation", "participation", "contrat", "contrat"],
 })
 
-print(alliances.groupby("annee").size())                          # à quel moment ?
-print(pd.crosstab(alliances["etape"], alliances["forme"]))        # quelle étape, quelle forme ?
 paires = alliances.apply(lambda l: " – ".join(sorted([l["pays_a"], l["pays_b"]])), axis=1)
 print(paires.value_counts().head())                               # qui avec qui ?
+print(alliances["activite"].value_counts())                       # pour faire quoi ?
+print(pd.crosstab(alliances["activite"], alliances["forme"]))     # sous quelle forme ?
+
+# la part des alliances avec participation au capital, par activité
+alliances["participation"] = (alliances["forme"] == "participation").astype(int)
+print(alliances.groupby("activite")["participation"].agg(["mean", "count"]).round(2))
 ```
 
 Une base d'annonces enregistre ce qui est **annoncé**, pas ce qui est réalisé ni ce qui réussit,
-et elle couvre mieux les grandes entreprises et certains pays.
-
-### Partie 2 — des commentaires : dictionnaire, puis modèle de langage
-
-Les commentaires sont fournis, extraits à l'avance. Les trois ci-dessous sont **inventés**.
-
-```python
-import pandas as pd
-
-commentaires = pd.DataFrame({"id": [1, 2, 3], "texte": [
-    "Une collaboration audacieuse, enfin du nouveau dans le luxe.",
-    "Ils ont vendu leur héritage pour un logo, ce n'est plus exclusif.",
-    "J'ai vu le sac en vitrine hier.",
-]})
-
-INNOVATION = ["audacieu", "nouveau", "créati", "frais", "innov"]
-AUTHENTICITE = ["héritage", "vendu", "exclusi", "dilu", "authenti"]
-
-# pour chaque commentaire : combien de racines du dictionnaire il contient
-commentaires["innovation"] = [sum(mot in t.lower() for mot in INNOVATION) for t in commentaires["texte"]]
-commentaires["authenticite"] = [sum(mot in t.lower() for mot in AUTHENTICITE) for t in commentaires["texte"]]
-commentaires["dictionnaire"] = "ni l'un ni l'autre"
-commentaires.loc[commentaires["innovation"] > commentaires["authenticite"], "dictionnaire"] = "innovation"
-commentaires.loc[commentaires["authenticite"] > commentaires["innovation"], "dictionnaire"] = "perte d'authenticité"
-print(commentaires[["texte", "dictionnaire"]])
-```
-
-Le modèle de langage classe les mêmes textes avec la fonction de la séance 6 ; on croise ensuite
-les deux classements et on lit les désaccords un par un.
-
-```python
-# non exécuté ici : il faut un modèle local (Ollama) ou une clé d'API — voir la séance 6
-ETIQUETTES = ["innovation", "perte d'authenticité", "ni l'un ni l'autre"]
-SCHEMA = {"type": "object",                       # remplace le schéma de la séance 6
-          "properties": {"raison": {"type": "string"},
-                         "etiquette": {"type": "string", "enum": ETIQUETTES}},
-          "required": ["raison", "etiquette"]}
-CONSIGNE = (
-    "Voici un commentaire sur la collaboration Louis Vuitton x Supreme : « {texte} ». "
-    "Donne ta raison en une phrase, puis une seule étiquette : "
-    "innovation, perte d'authenticité, ou ni l'un ni l'autre."
-)
-commentaires["llm"] = [classer(texte, CONSIGNE)["etiquette"] for texte in commentaires["texte"]]
-
-print(pd.crosstab(commentaires["dictionnaire"], commentaires["llm"]))
-desaccords = commentaires[commentaires["dictionnaire"] != commentaires["llm"]]
-print(desaccords[["texte", "dictionnaire", "llm"]])
-```
-
-Aucune des deux mesures n'est « la vérité » : classez vous-même un échantillon à la main, et
-comparez chacune à votre lecture (séance 6 : accord, kappa de Cohen).
+et elle couvre mieux les grandes entreprises et certains pays. Une forme plus fréquente n'est pas
+pour autant la meilleure : les entreprises choisissent la forme selon leur situation.
 '''
 
 DONNEES["10"] = r'''

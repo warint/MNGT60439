@@ -697,8 +697,8 @@ LLM : **l'erreur dépend-elle de ce que j'étudie ?**
 
 La dernière ligne est la plus importante. Une allégation n'est pas un mensonge. Pour parler
 d'écoblanchiment, il faut la confronter à ce que l'entreprise fait — ses émissions, ses
-investissements. La même démarche, un dictionnaire puis un modèle de langage, resservira à la
-séance 9, sur la perception d'une alliance.
+investissements. La même démarche, un dictionnaire puis un modèle de langage, peut resservir
+dans votre travail individuel, sur d'autres textes.
 
 ::: {.step}
 **Pour votre travail.** Si la proposition du travail individuel, à remettre avant la séance 7,
