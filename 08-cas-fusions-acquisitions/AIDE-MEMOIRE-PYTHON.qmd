@@ -525,8 +525,8 @@ variable produite contient une erreur de mesure : dites-le quand vous l'utilisez
 
 ## Obtenir les données de la séance : des opérations, et un rendement anormal pour chacune
 
-La question du cas — acheter à l'étranger rapporte-t-il autant aux actionnaires de l'acquéreur
-qu'acheter au pays ? — demande deux tables : les **opérations** (qui achète qui, quand, où est la
+Les questions du cas — quelle prime s'attendre à payer, et comment les actionnaires de
+l'acquéreur risquent-ils de réagir, selon que la cible est nationale ou étrangère ? — demandent deux tables : les **opérations** (qui achète qui, quand, où est la
 cible) et les **rendements** boursiers des acquéreurs. En séance, elles viennent de SDC/LSEG et
 de CRSP, déjà téléchargées. L'exemple ci-dessous fait la même chose en petit, avec quatre
 opérations du secteur des semi-conducteurs et Yahoo Finance.
@@ -585,8 +585,8 @@ print(modele.params.round(4))                            # l'écart lié à la f
 
 **Quatre opérations ne prouvent rien** : c'est l'anecdote que la séance demande de dépasser.
 Avec l'échantillon de la séance, la même régression reçoit des contrôles — taille relative, mode
-de paiement, secteur — puis on prend le **prix payé** (la prime) comme variable dépendante, pour
-voir si la pénalité liée à la frontière passe en partie par lui :
+de paiement, secteur. On prend aussi la **prime payée** comme variable dépendante (`m3`), puis on
+l'ajoute à la régression du RAC (`m4`) pour voir comment les actionnaires y réagissent :
 
 ```python
 # non exécuté ici : `echantillon` est la table de la séance (SDC/LSEG appariée à CRSP)
@@ -601,7 +601,7 @@ m4 = smf.ols("rac ~ transfrontaliere + prime + taille_relative + C(paiement) + C
 
 ### 4. Les vraies sources
 
-SDC/LSEG et Orbis M&A sont des bases commerciales, consultées par la bibliothèque : on en
+SDC/LSEG est une base commerciale, consultée par la bibliothèque : on en
 exporte un fichier Excel ou CSV, lu avec `pd.read_excel` ou `pd.read_csv`. CRSP s'interroge par
 WRDS (séance 3) et conserve les titres retirés de la cote, que Yahoo Finance perd. L'appariement
 des deux tables se fait par un identifiant commun (CUSIP, puis PERMNO) — jamais par le nom de
